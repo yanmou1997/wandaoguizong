@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+
+const ccMock=`
+export class Component {}
+export class Vec3 { constructor(x,y,z){this.x=x;this.y=y;this.z=z;} }
+export class UITransform {}
+export const _decorator={ccclass:()=>target=>target};
+export const input={},Input={},Node={},Canvas={},Camera={},Layers={},view={},ResolutionPolicy={},Color={},Graphics={},Label={},Font={},Sprite={},SpriteFrame={},Texture2D={},resources={},UIOpacity={},tween={},Tween={stopAllByTarget(){}},isValid={},sys={},Rect={},Size={},Vec2={},AudioSource={},AudioClip={},game={},Game={},Mask={},assetManager={},profiler={hideStats(){}};
+`;
+const stubs={
+  CompactGraphics:'export class CompactGraphics {}',
+  RogueRenderer:'export class RogueRenderer {}',
+  SelectionMotion:'export const selectionMotion=()=>({});',
+  HomeController:'export class HomeController {}',
+  TraitData:'export const TRAITS={};',
+  HomeView:'export const iconLines=()=>[];',
+  SafeAreaAdapter:'export const SafeAreaAdapter={};',
+  PressScale:'export const installPressScale=()=>{};',
+  AlchemyIcons:'export const alchemyIconCrop=()=>({x:0,y:0,w:1,h:1});',
+};
+const output=await build({stdin:{contents:"export {GameApp} from './assets/scripts/app/GameApp.ts';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,plugins:[{name:'mock-cocos',setup(builder){
+  builder.onResolve({filter:/^cc$/},()=>({path:'cc',namespace:'mock'}));
+  builder.onResolve({filter:/^\.\.\//},args=>({path:args.path.split('/').at(-1).replace(/\.ts$/,''),namespace:'stub'}));
+  builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:ccMock,loader:'js'}));
+  builder.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:stubs[args.path],loader:'js'}));
+}}]});
+const {GameApp}=await import('data:text/javascript;base64,'+Buffer.from(output.outputFiles[0].text).toString('base64'));
+const app=new GameApp();
+app.content={getComponent:()=>({convertToNodeSpaceAR:point=>({x:point.x,y:-point.y})})};
+const run={paused:false,choices:[],status:'playing',bossIntro:0,moves:[],setMove(x,y){this.moves.push([x,y]);}};
+app.model={rogue:{run},height:1334,screen:'dungeon'};
+const touch=(id,x,y)=>({getID:()=>id,getUILocation:()=>({x,y})});
+app.touchStart(touch(1,110,1000));
+app.touchMove(touch(1,175,1000));
+assert.ok(run.moves.at(-1)[0]>.99,'first finger moves the disciple');
+app.touchStart(touch(2,160,1000));
+app.touchMove(touch(2,160,1100));
+app.touchEnd(touch(2,160,1100));
+assert.ok(run.moves.at(-1)[0]>.99,'second finger cannot change or release the joystick');
+app.touchEnd(touch(1,175,1000));
+assert.deepEqual(run.moves.at(-1),[0,0],'owning finger releases the joystick');
+app.touchStart(touch(3,340,600));
+app.touchMove(touch(3,356,600));
+assert.ok(run.moves.at(-1)[0]>.44,'short drag gives responsive movement in expanded left zone');
+app.touchMove(touch(3,372,600));
+assert.equal(run.moves.at(-1)[0],1,'32 design pixels reach full speed');
+app.touchMove(touch(3,341,600));
+assert.deepEqual(run.moves.at(-1),[0,0],'finger jitter stays inside dead zone');
+app.touchEnd(touch(3,341,600));
+app.touchStart(touch(4,100,1000));app.touchMove(touch(4,132,1000));
+run.choices=[{}];app.syncJoystick();assert.deepEqual(run.moves.at(-1),[0,0]);
+assert.equal(app.joystick.id,4,'upgrade preserves held finger');
+app.touchStart(touch(5,150,700));app.touchEnd(touch(5,150,700));
+run.choices=[];app.syncJoystick();assert.deepEqual(run.moves.at(-1),[1,0],'held finger resumes immediately after selection');
+run.choices=[{}];app.touchEnd(touch(4,132,1000));run.choices=[];app.syncJoystick();assert.deepEqual(run.moves.at(-1),[0,0],'released finger never resumes');
+console.log('PASS joystick: independent touches do not hijack or release movement.');

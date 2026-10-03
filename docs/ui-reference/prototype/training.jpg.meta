@@ -1,0 +1,42 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "c5041afd-c1e7-4480-95af-e40b1ba73fec",
+  "files": [
+    ".jpg",
+    ".json"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "uuid": "c5041afd-c1e7-4480-95af-e40b1ba73fec@6c48a",
+      "files": [
+        ".json"
+      ],
+      "id": "6c48a",
+      "ver": "1.0.22",
+      "subMetas": {},
+      "userData": {
+        "anisotropy": 0,
+        "wrapModeS": "clamp-to-edge",
+        "mipfilter": "none",
+        "minfilter": "linear",
+        "isUuid": true,
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "c5041afd-c1e7-4480-95af-e40b1ba73fec",
+        "visible": false,
+        "magfilter": "linear"
+      },
+      "importer": "texture",
+      "imported": true,
+      "name": "texture",
+      "displayName": "training"
+    }
+  },
+  "userData": {
+    "hasAlpha": false,
+    "type": "texture",
+    "fixAlphaTransparencyArtifacts": false,
+    "redirect": "c5041afd-c1e7-4480-95af-e40b1ba73fec@6c48a"
+  }
+}

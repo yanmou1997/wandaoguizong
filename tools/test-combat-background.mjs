@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const out=await build({entryPoints:['assets/scripts/home/HomeController.ts'],bundle:true,platform:'node',format:'esm',write:false});
+const {HomeController}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+const saved=new Map();
+const home=new HomeController(1334,56,32,{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)});
+home.screen='dungeon';home.rogue.action('rogue:start');
+home.rogue.run.paused=true;
+const now=Date.now();
+home.alchemy.state.job={endsAt:now+120000};
+home.tick(now);
+let rebuilds=0;home.onChange=()=>rebuilds++;
+for(let second=1;second<120;second++)home.tick(now+second*1000);
+assert.equal(rebuilds,0,'background alchemy countdown must not destroy combat touch targets');
+console.log('PASS combat background: 119 countdown ticks preserve the HUD.');

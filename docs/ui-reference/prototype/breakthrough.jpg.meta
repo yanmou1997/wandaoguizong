@@ -1,0 +1,42 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "455bf490-4681-4d0f-ae67-aedade549e52",
+  "files": [
+    ".jpg",
+    ".json"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "uuid": "455bf490-4681-4d0f-ae67-aedade549e52@6c48a",
+      "files": [
+        ".json"
+      ],
+      "id": "6c48a",
+      "ver": "1.0.22",
+      "subMetas": {},
+      "userData": {
+        "anisotropy": 0,
+        "wrapModeS": "clamp-to-edge",
+        "mipfilter": "none",
+        "minfilter": "linear",
+        "isUuid": true,
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "455bf490-4681-4d0f-ae67-aedade549e52",
+        "visible": false,
+        "magfilter": "linear"
+      },
+      "importer": "texture",
+      "imported": true,
+      "name": "texture",
+      "displayName": "breakthrough"
+    }
+  },
+  "userData": {
+    "hasAlpha": false,
+    "type": "texture",
+    "fixAlphaTransparencyArtifacts": false,
+    "redirect": "455bf490-4681-4d0f-ae67-aedade549e52@6c48a"
+  }
+}

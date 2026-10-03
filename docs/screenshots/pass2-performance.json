@@ -1,0 +1,5 @@
+{
+  "scope": "Windows Chrome headless, 750x1334, homepage, three seconds; not WeChat device performance",
+  "averageFPS": 117,
+  "p95FrameMs": 14.700000000000045
+}

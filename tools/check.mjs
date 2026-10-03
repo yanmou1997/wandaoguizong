@@ -1,0 +1,20 @@
+import './test-preserved.mjs';
+await import('./test-final-systems.mjs');
+await import('./test-exploration-artifacts.mjs');
+await import('./test-ux-seal.mjs');
+await import('./test-four-path.mjs');
+await import('./test-sword-vfx.mjs');
+await import('./test-scholar-beast-vfx.mjs');
+await import('./test-combat-final.mjs');
+await import('./test-realm-dungeons.mjs');
+await import('./test-compact-graphics.mjs');
+await import('./test-rogue-renderer.mjs');
+await import('./test-combat-background.mjs');
+await import('./test-joystick.mjs');
+await import('./test-upgrade-transition.mjs');
+await import('./test-four-browser.mjs');
+await import('./test-realm-browser.mjs');
+await import('./test-exploration-browser.mjs');
+await import('./test-outgame-ui.mjs');
+await import('./test-preview-assets.mjs');
+

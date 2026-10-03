@@ -1,0 +1,25 @@
+{
+  "name": "qingyun-sect",
+  "version": "0.7.25",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "creator": {
+    "version": "3.8.8"
+  },
+  "uuid": "2a1a6daf-446d-4c3b-a131-96b0cd0dc996",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "preview": "node tools/preview.mjs",
+    "test": "node tools/check.mjs",
+    "prepare:wechat": "node tools/prepare-wechat-upload.mjs",
+    "verify:wechat": "node tools/verify-wechat-bundles.mjs"
+  },
+  "devDependencies": {
+    "@cocos/creator-types": "3.8.8",
+    "typescript": "5.8.3",
+    "esbuild": "0.25.10",
+    "playwright": "1.55.1"
+  }
+}

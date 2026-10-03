@@ -1,0 +1,434 @@
+import {CompactGraphics} from '../ui/CompactGraphics';
+import {RogueRenderer} from '../rogue/RogueRenderer';
+import {selectionMotion} from '../ui/SelectionMotion';
+import { _decorator, Component, Node, UITransform, Canvas, Camera, Layers, view, ResolutionPolicy, Color, Graphics, Label, Font, Sprite, SpriteFrame, Texture2D, resources, UIOpacity, tween, Tween, isValid, sys, Rect, Size, Vec2, AudioSource, AudioClip, game, Game, Mask, assetManager, input, Input, EventTouch, Vec3, profiler } from 'cc';
+import { HomeController } from '../home/HomeController';
+import {GameModule} from './PhaseConfig';
+import { TRAITS } from '../disciple/TraitData';
+import { Element, iconLines } from '../ui/HomeView';
+import { SafeAreaAdapter, WechatWindow } from '../ui/SafeAreaAdapter';
+import { installPressScale } from '../ui/PressScale';
+import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
+const { ccclass } = _decorator;
+function color(value: string) { return new Color().fromHEX(value); }
+
+@ccclass('GameApp')
+export class GameApp extends Component {
+  private model!: HomeController;
+  private canvas!: Node;
+  private content!: Node;
+  private camera!: Camera;
+  private sprites = new Map<string,SpriteFrame>();
+  private brushFont:Font|null=null;
+  private fontLoadingComplete=false;
+  private croppedFrames = new Map<string,SpriteFrame>();
+  private animated: {node: Node; item: Element; index: number}[] = [];
+  private pageCache=new Map<string,{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]}>();
+  private activePageKey='';
+  private combatHudNodes=new Map<string,{node:Node;item:Element}>();
+  private combatHudElapsed=0;
+  private worldLayer:Node|null=null;private worldRenderer:RogueRenderer|null=null;private joystick:{id:number|null;x:number;y:number;dx:number;dy:number}|null=null;private recipeSwipe:{id:number|null;x:number;y:number}|null=null;private rosterSwipe:{id:number|null;x:number;y:number}|null=null;
+  private touchPoint=(event:EventTouch)=>{const p=event.getUILocation(),v=this.content.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x,p.y,0));return {x:v.x,y:-v.y};};
+  private touchStart=(event:EventTouch)=>{const p=this.touchPoint(event),id=event.getID(),run=this.model.rogue.run;if(run&&!this.joystick&&!run.paused&&!run.choices.length&&run.status==='playing'&&run.bossIntro<=0&&p.x<375&&p.y>this.model.height*.40)this.joystick={...p,id,dx:0,dy:0};else if(!this.recipeSwipe&&this.model.screen==='alchemy'&&this.model.layout().some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))this.recipeSwipe={...p,id};else if(!this.rosterSwipe&&this.model.screen==='disciple'&&!this.model.selectedId&&!this.model.training&&!this.model.modal&&!this.model.picker&&p.y>this.model.top+250&&p.y<this.model.height-this.model.bottom-130)this.rosterSwipe={...p,id};};
+  private touchMove=(event:EventTouch)=>{const id=event.getID();if(this.joystick?.id===id){const p=this.touchPoint(event),dx=p.x-this.joystick.x,dy=p.y-this.joystick.y,m=Math.max(1,Math.hypot(dx,dy)/65);this.joystick.dx=dx/m;this.joystick.dy=dy/m;this.syncJoystick();}if(this.recipeSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.recipeSwipe.x)>45){this.model.activate(p.x<this.recipeSwipe.x?'recipes:next':'recipes:prev');this.model.lockUntil=Date.now()+180;this.recipeSwipe=null;}}if(this.rosterSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.rosterSwipe.x)>55&&Math.abs(p.x-this.rosterSwipe.x)>Math.abs(p.y-this.rosterSwipe.y)*1.3){this.model.activate(p.x<this.rosterSwipe.x?'page:next':'page:prev');this.rosterSwipe=null;}}};
+  private touchEnd=(event:EventTouch)=>{const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
+  private renderPending = false;
+  private startupError='';
+  private failedSprites=new Set<string>();
+  private requiredNames(module:GameModule){
+    const required:Record<string,string[]>={home:['sect','guide'],disciple:['discipleLandscape','discipleFemale','discipleMale','discipleFemaleV2','discipleMaleV2','ritualFemale','ritualMale','successFemale','successMale','alchemyItems','artifactAtlas'],alchemy:['furnaceScene','discipleFemale','discipleMale'],exploration:['gameplayAtlas','discipleFemale','discipleMale'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const names=[...(required[module]??[])];
+    if(module===GameModule.DISCIPLE&&this.model?.training)names.push('ritualFemale','ritualMale');
+    if(this.model?.breakthroughResult)names.push('successFemale','successMale');
+    return names;
+  }
+  private startupReady(){return !this.model.disciples.notice&&!this.model.alchemy.notice&&!this.model.adventure.notice&&this.model.pageReady(GameModule.HOME)&&this.model.pageReady(this.model.screen);}
+  private startupItems():Element[]{const h=this.model.height,issue=this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice,needed=[...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)],resourceFailed=needed.some(name=>this.failedSprites.has(name)),failed=!!issue||!!this.startupError||resourceFailed;return [{id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#18383B'}, {id:'startup-title',kind:'text',x:80,y:h*.34,w:590,h:75,text:'青 云 仙 宗',size:46,color:'#F4E3B4',align:'center'}, {id:'startup-state',kind:'text',x:76,y:h*.46,w:598,h:78,text:issue?'存档读取失败 · 原记录已保留':this.startupError||(resourceFailed?'资源加载失败，请重试':this.model.screen===GameModule.HOME?'正在载入宗门画卷与任务记录':'正在载入当前页面资源'),size:25,color:'#E4D7AD',align:'center'},...(failed?[{id:'startup-retry',kind:'panel' as const,x:191,y:h*.59,w:368,h:72,fill:'#3D766D',stroke:'#D8BD7E',radius:12,action:'page:retry'},{id:'startup-retry-label',kind:'text' as const,x:191,y:h*.59,w:368,h:72,text:'重试',size:28,color:'#FFF2D4',align:'center' as const}]:[])];}
+  private syncJoystick() {
+    const run=this.model.rogue.run,j=this.joystick;
+    if(!j)return;
+    if(!run||run.paused||run.status!=='playing'){this.joystick=null;run?.setMove(0,0);return;}
+    // Upgrade selection suspends movement, not ownership of the held left finger.
+    if(run.choices.length||run.bossIntro>0){run.setMove(0,0);return;}
+    const distance=Math.hypot(j.dx,j.dy),strength=Math.min(1,Math.max(0,(distance-3)/29));
+    run.setMove(distance?j.dx/distance*strength:0,distance?j.dy/distance*strength:0);
+  }
+  private elapsed = 0;
+  private lastModal = false;
+  private lastToast = '';
+  private musicAudio!:AudioSource;
+  private effectAudio!:AudioSource;
+  private effectClips=new Map<string,AudioClip>();
+  private musicDuckUntil=0;
+  private audioUnlocked=false;
+  private hidden=false;
+  private lastAlchemyReady=0;
+  private lastExploreStart=0;
+  private lastExploreEventCount=0;
+  private lastRun:HomeController['rogue']['run']=null;
+  private lastRunStatus='';
+  private pauseAudio=()=>{this.hidden=true;this.musicAudio?.pause();if(this.model.rogue.run){this.model.rogue.run.paused=true;this.model.rogue.run.setMove(0,0);this.joystick=null;this.render();}};
+  private resumeAudio=()=>{this.hidden=false;this.disableDebugOverlay();this.syncAudio();};
+  private disableDebugOverlay(){
+    profiler.hideStats();
+    const wx=(globalThis as unknown as {wx?:{setEnableDebug?:(options:{enableDebug:boolean})=>void}}).wx;
+    try{wx?.setEnableDebug?.({enableDebug:false});}catch{/* Some desktop runtimes do not expose the WeChat debug switch. */}
+  }
+  private syncAudio(){if(!this.musicAudio)return;if(this.audioUnlocked&&!this.hidden&&this.model.music&&this.musicAudio.clip){if(!this.musicAudio.playing)this.musicAudio.play();}else this.musicAudio.pause();}
+  private playEffect(name:string,volume=.4){
+    if(!this.audioUnlocked||this.hidden||!this.model.sound)return;
+    const clip=this.effectClips.get(name)??this.effectAudio.clip;
+    if(clip)this.effectAudio.playOneShot(clip,volume);
+  }
+  private actionEffect(action:string,before:{job:number;expedition:number;trainingAt:number;run:boolean}){
+    if(action==='confirm-recruit'&&this.model.modal?.kind==='result'){
+      const disciple=this.model.disciples.find(this.model.modal.id),rarity=disciple?TRAITS[disciple.trait].rarity:'';
+      return rarity==='red'?'reveal-red':rarity==='gold'?'reveal-gold':'reveal-common';
+    }
+    const module=/^(?:nav|module|card):([a-z]+)$/.exec(action)?.[1];
+    if(module&&['home','disciple','alchemy','exploration','dungeon'].includes(module))return 'nav-'+module;
+    if(action==='alchemy-confirm')return this.model.alchemy.state.job?.id!==before.job?'alchemy-start':'chime';
+    if(action==='alchemy-collect')return before.job&&!this.model.alchemy.state.job?(this.model.receipt?.title==='丹 火 未 成'?'alchemy-fail':'alchemy-claim'):'chime';
+    if(action==='explore:start')return !before.expedition&&!!this.model.adventure.state.expedition?'explore-start':'chime';
+    if(action==='explore:collect')return before.expedition&&!this.model.adventure.state.expedition?'explore-return':'chime';
+    if(action==='rogue:start')return !before.run&&!!this.model.rogue.run?'dungeon-enter':'chime';
+    if(action==='breakthrough:begin')return this.model.breakthroughResult?.success?'disciple-breakthrough':'disciple-dismiss';
+    if(action.startsWith('train:'))return this.model.trainingAt!==before.trainingAt?'disciple-train':'chime';
+    if(action==='confirm-dismiss')return 'disciple-dismiss';
+    if(action.startsWith('alchemy:quantity:')||action.startsWith('recipe:')||action.startsWith('recipes:')||action.startsWith('alchemist:')||action.startsWith('pill:'))return 'alchemy-select';
+    if(action.startsWith('map:')||action.startsWith('route:')||action.startsWith('journal:'))return 'explore-event';
+    if(action.startsWith('rogue:upgrade:')||action==='rogue:use')return 'disciple-train';
+    if(action.startsWith('rogue:'))return 'nav-dungeon';
+    if(action.startsWith('detail:')||action.startsWith('candidate:')||action.startsWith('pick:')||action.startsWith('filter:')||action==='sort')return 'disciple-select';
+    if(action==='recruit')return 'disciple-select';
+    return 'chime';
+  }
+
+  onLoad() {
+    this.disableDebugOverlay();
+    view.setDesignResolutionSize(750,1334,ResolutionPolicy.FIXED_WIDTH);
+    this.canvas = new Node('Canvas');
+    this.canvas.layer = Layers.Enum.UI_2D;
+    this.node.addChild(this.canvas);
+    this.canvas.addComponent(UITransform);
+    const canvas = this.canvas.addComponent(Canvas);
+    const cameraNode = new Node('UICamera');
+    this.canvas.addChild(cameraNode);
+    cameraNode.setPosition(0,0,1000);
+    this.camera = cameraNode.addComponent(Camera);
+    this.camera.projection = Camera.ProjectionType.ORTHO;
+    this.camera.near = 0.1;
+    this.camera.far = 2000;
+    this.camera.visibility = Layers.Enum.UI_2D;
+    this.camera.clearColor = color('#18383B');
+    canvas.cameraComponent = this.camera;
+    canvas.alignCanvasWithScreen = false;
+    this.model = new HomeController(1334,56,32,{getItem:key=>sys.localStorage.getItem(key),setItem:(key,value)=>sys.localStorage.setItem(key,value)});
+    this.model.pageReady=(module:GameModule)=>this.requiredNames(module).every(name=>this.sprites.has(name))&&(module!==GameModule.DISCIPLE||this.fontLoadingComplete);
+    const musicNode=new Node('MountainMusic'),effectNode=new Node('UIChime');this.node.addChild(musicNode);this.node.addChild(effectNode);
+    this.musicAudio=musicNode.addComponent(AudioSource);this.musicAudio.playOnAwake=false;this.musicAudio.loop=true;this.musicAudio.volume=.3;this.effectAudio=effectNode.addComponent(AudioSource);this.effectAudio.playOnAwake=false;this.effectAudio.volume=.65;
+    game.on(Game.EVENT_HIDE,this.pauseAudio);game.on(Game.EVENT_SHOW,this.resumeAudio);
+    this.model.onChange = () => { this.renderPending = true; };
+    this.resize();
+    input.on(Input.EventType.TOUCH_START,this.touchStart,this);input.on(Input.EventType.TOUCH_MOVE,this.touchMove,this);input.on(Input.EventType.TOUCH_END,this.touchEnd,this);input.on(Input.EventType.TOUCH_CANCEL,this.touchEnd,this);
+    view.on('canvas-resize',this.resize,this);
+    // Load each WeChat subpackage once. Parallel loadBundle calls for assets in the
+    // same package race through wx.loadSubpackage before Cocos caches the Bundle.
+    const bundleAssets:Record<string,{path:string;name:string}[]> = {
+      'art-home':[
+        {path:'backgrounds/sect/spriteFrame',name:'sect'},
+        {path:'backgrounds/disciple-landscape/texture',name:'discipleLandscape'},
+        {path:'character/guide/spriteFrame',name:'guide'},
+        {path:'disciple/female/spriteFrame',name:'discipleFemale'},
+        {path:'disciple/male/spriteFrame',name:'discipleMale'},
+        {path:'disciple/female-v2/texture',name:'discipleFemaleV2'},
+        {path:'disciple/male-v2/texture',name:'discipleMaleV2'},
+        {path:'cultivation/ritual-female/texture',name:'ritualFemale'},
+        {path:'cultivation/ritual-male/texture',name:'ritualMale'},
+        {path:'cultivation/success-female/texture',name:'successFemale'},
+        {path:'cultivation/success-male/texture',name:'successMale'},
+        {path:'ui/paper/spriteFrame',name:'uiPaper'},
+        {path:'ui/jade/spriteFrame',name:'uiJade'},
+        {path:'ui/gold/spriteFrame',name:'uiGold'},
+        {path:'alchemy/spirit-herb-v2/spriteFrame',name:'spiritHerb'},
+        {path:'alchemy/alchemy-flame-v2/spriteFrame',name:'alchemyFlame'},
+        {path:'alchemy/alchemy-items-v3/texture',name:'alchemyItems'},
+        {path:'artifacts/artifact-atlas/texture',name:'artifactAtlas'},
+      ],
+      'art-world':[
+        {path:'gameplay-atlas/spriteFrame',name:'gameplayAtlas'},
+        {path:'arena-ground/spriteFrame',name:'arenaGround'},
+      ],
+      'art-sprites':[
+        {path:'sprites-cutout/spriteFrame',name:'spriteAtlas'},
+        {path:'enemy-atlas/spriteFrame',name:'enemyAtlas'},
+        {path:'summon-atlas/spriteFrame',name:'summonAtlas'},
+        {path:'combat-ink-atlas/spriteFrame',name:'combatInkAtlas'},
+        {path:'beast-motion-atlas/spriteFrame',name:'beastMotionAtlas'},
+        {path:'battle-calligraphy/spriteFrame',name:'battleCalligraphy'},
+      ],
+      'art-furnace':[
+        {path:'furnace-wide/spriteFrame',name:'furnaceScene'},
+      ],
+    };
+    const requestBundle=(bundleName:string,assets:{path:string;name:string}[])=>{
+      assetManager.loadBundle(bundleName,(error,bundle)=>{
+        if(!isValid(this.node))return;
+        if(error){console.error('资源分包加载失败：'+bundleName,error);if(bundleName==='art-home')this.startupError=/network|timeout|fetch|download/i.test(String(error))?'网络失败，请检查连接后重试':'资源加载失败，请重试';this.model.onChange();return;}
+        for(const asset of assets){
+          if(this.sprites.has(asset.name))continue;
+          const resolved=(loadError:Error|null,frame:SpriteFrame|null)=>{
+            if(!isValid(this.node))return;
+            if(loadError){this.failedSprites.add(asset.name);console.error('绘图资源加载失败：'+bundleName+'/'+asset.path,loadError);if(bundleName==='art-home'&&(asset.name==='sect'||asset.name==='guide'))this.startupError='资源加载失败，请重试';}
+            else if(frame){this.failedSprites.delete(asset.name);this.sprites.set(asset.name,frame);this.invalidatePageCache();if(this.model.pageReady(GameModule.HOME))this.startupError='';}
+            this.render();
+          };
+          if(asset.path.endsWith('/texture'))bundle.load(asset.path,Texture2D,(loadError,texture)=>{
+            if(loadError||!texture){resolved(loadError??new Error('纹理为空'),null);return;}
+            const frame=new SpriteFrame();frame.texture=texture;frame.rect=new Rect(0,0,texture.width,texture.height);frame.originalSize=new Size(texture.width,texture.height);resolved(null,frame);
+          });
+          else bundle.load(asset.path,SpriteFrame,(loadError,frame)=>resolved(loadError,frame??null));
+        }
+        if(bundleName==='art-home'){
+          bundle.load('fonts/ma-shan-zheng-ui',Font,(loadError,font)=>{if(!isValid(this.node))return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体资源加载失败，请重试';this.render();return;}this.brushFont=font;this.fontLoadingComplete=true;this.invalidatePageCache();this.render();});
+          bundle.load('audio/mountain',AudioClip,(loadError,clip)=>{if(!isValid(this.node))return;if(loadError){console.warn('背景音乐加载失败',loadError);return;}this.musicAudio.clip=clip;this.syncAudio();});
+          const cues=['chime','nav-home','nav-disciple','nav-alchemy','nav-exploration','nav-dungeon','reveal-common','reveal-gold','reveal-red','disciple-select','disciple-train','disciple-breakthrough','disciple-dismiss','alchemy-select','alchemy-start','alchemy-ready','alchemy-claim','alchemy-fail','explore-start','explore-event','explore-return','dungeon-enter','dungeon-victory','dungeon-defeat','combat-sword','combat-scholar','combat-beast','combat-warning'];
+          for(const name of cues)bundle.load('audio/'+name,AudioClip,(loadError,clip)=>{if(!isValid(this.node))return;if(loadError){console.warn('音效加载失败：'+name,loadError);return;}this.effectClips.set(name,clip);if(name==='chime')this.effectAudio.clip=clip;});
+        }
+      });
+    };
+    for(const [bundleName,assets] of Object.entries(bundleAssets))requestBundle(bundleName,assets);
+    this.model.retryPageAssets=()=>{if(this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice){game.restart();return;}this.startupError='';for(const [bundleName,assets] of Object.entries(bundleAssets))if(assets.some(asset=>!this.sprites.has(asset.name))||(bundleName==='art-home'&&!this.fontLoadingComplete))requestBundle(bundleName,assets);};
+  }
+  private resize() {
+    const frame = view.getFrameSize();
+    const wx = (globalThis as unknown as { wx?: WechatWindow }).wx;
+    const safe = SafeAreaAdapter.measure(frame.width,frame.height,wx);
+    this.model.height = safe.height; this.model.top = safe.top; this.model.bottom = safe.bottom;
+    this.canvas.getComponent(UITransform)!.setContentSize(750,safe.height);
+    this.canvas.setPosition(375,safe.height/2);
+    this.camera.orthoHeight = safe.height/2;
+    this.render();
+  }
+  private cacheKey(){
+    if(!this.startupReady())return '';
+    if(this.model.breakthroughResult)return 'breakthrough/'+(Date.now()-this.model.breakthroughAt<1350?'ritual':'result');
+    if(this.model.rogue.run||this.model.pendingScreen||this.model.modal||this.model.modalGhost.length||this.model.picker||this.model.receipt||this.model.journalOpen||this.model.toast)return '';
+    return [this.model.screen,this.model.training?'training':'',this.model.breakthroughOpen?'breakthrough':'',this.model.training?this.model.trainingId:this.model.selectedId,this.model.rogue.menu].join('/');
+  }
+  private invalidatePageCache(){for(const entry of this.pageCache.values())if(entry.node!==this.content&&isValid(entry.node))entry.node.destroy();this.pageCache.clear();this.activePageKey='';}
+  private swapPage(old:Node|undefined,oldKey:string,next:Node,nextKey:string){
+    if(!old||old===next)return;
+    // The bottom navigation is inside each page. A whole-page tween moves it and
+    // causes a visible jump when opening the disciple module; swap these pages in place.
+    if(oldKey.startsWith('disciple/')||nextKey.startsWith('disciple/')){old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;}
+    if(oldKey.startsWith('disciple/training/')&&nextKey.startsWith('disciple/training/')&&oldKey!==nextKey){Tween.stopAllByTarget(old);const opacity=old.getComponent(UIOpacity);if(opacity)Tween.stopAllByTarget(opacity);old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;}
+    if(nextKey.startsWith('breakthrough/')){old.removeFromParent();if(!oldKey)old.destroy();return;}
+    const tabSwitch=!!nextKey&&((!!oldKey&&oldKey!==nextKey)||(!oldKey&&Date.now()-this.model.leaveAt<300));
+    if(!tabSwitch){old.removeFromParent();if(!oldKey)old.destroy();return;}
+    const mode=this.model.transitionMode,duration=mode==='tab'?.20:.24,shift=mode==='push'?24:mode==='pop'?-24:0,baseX=next.position.x,baseY=next.position.y;
+    const nextOpacity=next.getComponent(UIOpacity)??next.addComponent(UIOpacity);nextOpacity.opacity=0;tween(nextOpacity).to(duration,{opacity:255}).start();
+    if(shift){next.setPosition(baseX+shift,baseY);tween(next).to(duration,{position:new Vec3(baseX,baseY,0)},{easing:'cubicOut'}).start();}
+    const oldX=old.position.x,oldY=old.position.y;if(shift)tween(old).to(.12,{position:new Vec3(oldX-shift/2,oldY,0)},{easing:'cubicOut'}).start();
+    const oldOpacity=old.getComponent(UIOpacity)??old.addComponent(UIOpacity);oldOpacity.opacity=255;tween(oldOpacity).to(.12,{opacity:0}).call(()=>{if(isValid(old)&&old!==this.content){old.removeFromParent();old.setPosition(oldX,oldY);oldOpacity.opacity=255;if(!this.pageCache.has(oldKey))old.destroy();}}).start();
+  }
+  private redrawPanel(node:Node,item:Element){
+    const g=node.getComponent(CompactGraphics);if(!g)return;g.clear();g.fillColor=color(item.fill??'#8BA9A4');g.strokeColor=color(item.stroke??'#00000000');g.lineWidth=item.strokeWidth??1.5;
+    if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}
+    else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
+    g.fill();
+    if(item.gradient){const a=color(item.gradient[0]),b=color(item.gradient[1]);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),255);g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=color(item.stroke??'#00000000');if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
+    if(item.stroke)g.stroke();
+  }
+  private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
+    if(cached.items.length!==items.length)return false;
+    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||old.motion!==item.motion||old.clip!==item.clip||old.fit!==item.fit||old.rotation!==item.rotation)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    for(let i=0;i<items.length;i++){
+      const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
+      if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}
+      if(item.kind==='text'){const label=node.getComponent(Label)!;if(label.string!==item.text)label.string=item.text??'';if(old.color!==item.color)label.color=color(item.color!);if(old.size!==item.size)label.fontSize=item.size!;}
+      else if(item.kind==='panel'&&(old.fill!==item.fill||old.stroke!==item.stroke||old.w!==item.w||old.h!==item.h||old.strokeWidth!==item.strokeWidth||JSON.stringify(old.gradient)!==JSON.stringify(item.gradient)))this.redrawPanel(node,item);
+      if(old.opacity!==item.opacity){const opacity=node.getComponent(UIOpacity);if(opacity)opacity.opacity=(item.opacity??1)*255;}
+    }
+    cached.items=items;for(const entry of cached.animated){const item=items.find(v=>v.id===entry.item.id);if(item)entry.item=item;}
+    return true;
+  }
+  private render() {
+    this.renderPending = false;
+    if(!this.model.rogue.run&&this.worldRenderer){this.worldLayer?.removeFromParent();this.worldRenderer.destroy();this.worldRenderer=null;this.worldLayer=null;this.joystick=null;}
+    const items=(this.startupReady()?this.model.layout():this.startupItems()).filter(item=>!item.id.startsWith('leaving-')),key=this.cacheKey(),cached=key?this.pageCache.get(key):undefined;
+    for(const item of items)if(item.transition&&(item.transition.at===this.model.enterAt||Date.now()>=item.transition.at+item.transition.duration))delete item.transition;
+    if(cached&&this.patchPage(cached,items)){
+      if(this.content!==cached.node){const old=this.content,oldKey=this.activePageKey;this.canvas.addChild(cached.node);this.content=cached.node;this.swapPage(old,oldKey,cached.node,key);}
+      this.pageCache.delete(key);this.pageCache.set(key,cached);
+      this.activePageKey=key;this.animated=cached.animated;return;
+    }
+    if(cached){cached.node.removeFromParent();cached.node.destroy();this.pageCache.delete(key);if(this.content===cached.node)this.content=undefined!;}
+    const oldContent=this.content,oldKey=this.activePageKey;
+    this.activePageKey=key;
+    this.combatHudNodes.clear();
+    if(this.model.rogue.run&&!this.worldLayer){this.worldLayer=new Node('RogueWorld');this.worldLayer.layer=Layers.Enum.UI_2D;this.canvas.addChild(this.worldLayer);this.worldRenderer=new RogueRenderer(this.worldLayer,this.sprites);}
+    if(this.worldLayer){this.worldLayer.active=!!this.model.rogue.run;this.worldLayer.setPosition(-375,this.model.height/2);}
+    this.content = new Node('HomeUI'); this.content.layer = Layers.Enum.UI_2D;
+    this.canvas.addChild(this.content);this.content.addComponent(UITransform); this.content.setPosition(-375,this.model.height/2);
+    this.swapPage(oldContent,oldKey,this.content,key);
+    this.animated = [];
+    const groups: {item:Element;node:Node}[] = [];
+    const nodeById=new Map<string,Node>();
+    for(const item of items) {
+      // Modal content must never be parented under a clickable card from the
+      // page beneath it: that parent is covered by the scrim and hides its ink.
+      if(item.id==='modal-scrim')groups.length=0;
+      if(item.transition&&Date.now()>=item.transition.at+item.transition.duration)delete item.transition;
+      const node = new Node(item.id); node.layer = Layers.Enum.UI_2D;
+      nodeById.set(item.id,node);
+      let group: {item:Element;node:Node}|undefined;
+      if(!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition);
+      (group?.node ?? this.content).addChild(node);
+      const ox=group?group.item.x+group.item.w/2:0, oy=group?group.item.y+group.item.h/2:0;
+      node.setPosition(item.x+item.w/2-ox,-(item.y+item.h/2-oy));
+      if(item.rotation)node.setRotationFromEuler(0,0,item.rotation);
+      node.addComponent(UITransform).setContentSize(item.w,item.h);
+      if(item.kind==='text') {
+        const label = node.addComponent(Label);
+        label.string=item.text!; label.fontSize=item.size!; label.lineHeight=item.lineHeight??item.size!*1.5;
+        if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else label.fontFamily='KaiTi'; label.color=color(item.color!);
+        label.horizontalAlign=item.align==='left'?Label.HorizontalAlign.LEFT:Label.HorizontalAlign.CENTER;
+        label.verticalAlign=Label.VerticalAlign.CENTER; label.overflow=Label.Overflow.SHRINK;
+      } else if(item.kind==='panel'&&item.skin&&this.sprites.has('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))){
+        const sprite=node.addComponent(Sprite),frame=this.sprites.get('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))!;
+        frame.insetLeft=16;frame.insetRight=16;frame.insetTop=16;frame.insetBottom=16;
+        sprite.spriteFrame=frame;sprite.type=Sprite.Type.SLICED;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+        node.getComponent(UITransform)!.setContentSize(item.w,item.h);
+      } else if(item.kind==='image' && this.sprites.has(item.image!)) {
+        let imageNode=node;
+        if(item.clip){node.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
+        const sprite = imageNode.addComponent(Sprite); sprite.spriteFrame=this.sprites.get(item.image!)!;
+        if(item.crop){
+          const key=item.image+JSON.stringify(item.crop);
+          if(!this.croppedFrames.has(key)){
+            const source=sprite.spriteFrame, size=source.originalSize,c=item.crop;
+            const frame=source.clone();frame.rect=new Rect(c.x*size.width,c.y*size.height,c.w*size.width,c.h*size.height);
+            frame.originalSize=new Size(c.w*size.width,c.h*size.height);frame.offset=new Vec2(0,0);
+            this.croppedFrames.set(key,frame);
+          }
+          sprite.spriteFrame=this.croppedFrames.get(key)!;
+        }
+        sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+        const original=sprite.spriteFrame.originalSize;
+        // Fit character; fill scene without stretching. Overscan is intentional behind fixed UI.
+        const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');
+        const scale=cover?Math.max(item.w/original.width,item.h/original.height):Math.min(item.w/original.width,item.h/original.height);
+        imageNode.getComponent(UITransform)!.setContentSize(original.width*scale,original.height*scale);
+      } else if(item.kind==='icon'&&item.icon==='stone'&&this.sprites.has('alchemyItems')){
+        const crop=alchemyIconCrop('spirit_stone'),key='alchemyItems'+JSON.stringify(crop);
+        if(!this.croppedFrames.has(key)){
+          const source=this.sprites.get('alchemyItems')!,size=source.originalSize;
+          const frame=source.clone();frame.rect=new Rect(crop.x*size.width,crop.y*size.height,crop.w*size.width,crop.h*size.height);
+          frame.originalSize=new Size(crop.w*size.width,crop.h*size.height);frame.offset=new Vec2(0,0);
+          this.croppedFrames.set(key,frame);
+        }
+        const sprite=node.addComponent(Sprite);sprite.spriteFrame=this.croppedFrames.get(key)!;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+        node.getComponent(UITransform)!.setContentSize(item.w,item.h);
+      } else if(item.kind==='icon'&&item.icon==='herb'&&this.sprites.has('spiritHerb')){
+        const sprite=node.addComponent(Sprite);sprite.spriteFrame=this.sprites.get('spiritHerb')!;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+        node.getComponent(UITransform)!.setContentSize(item.w,item.h);
+      } else {
+        const g=node.addComponent(CompactGraphics);
+        if(item.kind==='icon') {
+          g.strokeColor=color(item.color!);g.lineWidth=2.2;
+          for(const line of iconLines(item.icon!)) { g.moveTo((line[0]/48-0.5)*item.w,(0.5-line[1]/48)*item.h); for(let k=2;k<line.length;k+=2) g.lineTo((line[k]/48-0.5)*item.w,(0.5-line[k+1]/48)*item.h); g.stroke(); }
+        } else if(item.kind==='cloud') {
+          g.fillColor=color('#F7F3E8');
+          for(let j=0;j<7;j++) {g.ellipse(-item.w/2+j*item.w/6,Math.sin(j*2)*12,item.w/5,item.h/2);g.fill();}
+        } else {
+          g.fillColor=color(item.fill??'#8BA9A4');g.strokeColor=color(item.stroke??'#00000000');g.lineWidth=item.strokeWidth??1.5;
+          if(item.points){g.moveTo((item.points[0]-0.5)*item.w,(0.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-0.5)*item.w,(0.5-item.points[i+1])*item.h);g.close();}
+          else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
+          g.fill();
+          if(item.gradient){
+            const a=color(item.gradient[0]),b=color(item.gradient[1]);
+            for(let j=0;j<24;j++){
+              const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?0.07*Math.abs(2*t0-1):0,inset1=item.points?0.07*Math.abs(2*t1-1):0;
+              g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),255);
+              g.moveTo((inset0-0.5)*item.w,(0.5-t0)*item.h);g.lineTo((0.5-inset0)*item.w,(0.5-t0)*item.h);
+              g.lineTo((0.5-inset1)*item.w,(0.5-t1)*item.h);g.lineTo((inset1-0.5)*item.w,(0.5-t1)*item.h);g.close();g.fill();
+            }
+            if(item.points){g.moveTo((item.points[0]-0.5)*item.w,(0.5-item.points[1])*item.h);for(let j=2;j<item.points.length;j+=2)g.lineTo((item.points[j]-0.5)*item.w,(0.5-item.points[j+1])*item.h);g.close();}
+            else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
+          }
+          if(item.stroke)g.stroke();
+        }
+      }
+      if(item.opacity!==undefined) node.addComponent(UIOpacity).opacity=item.opacity*255;
+      if(item.motion||item.transition||item.counter){if(!node.getComponent(UIOpacity))node.addComponent(UIOpacity);}
+      if(item.motion||item.transition||item.counter) this.animated.push({node,item,index:this.animated.length});
+      if(item.action) {
+        if(item.hit){const tr=node.getComponent(UITransform)!;tr.setContentSize(item.hit.w,item.hit.h);tr.setAnchorPoint((item.x+item.w/2-item.hit.x)/item.hit.w,1-(item.y+item.h/2-item.hit.y)/item.hit.h);}
+        groups.push({item,node});
+        if(item.action!=='blocked'&&!item.disabled)installPressScale(node,()=>{const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action!);this.audioUnlocked=true;const cue=this.actionEffect(item.action!,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();});
+        // Prevent scene interactions from passing through a modal or a resource/button.
+        node.on(Node.EventType.TOUCH_START,(event:{propagationStopped:boolean})=>{event.propagationStopped=true;});
+      }
+      if(this.model.rogue.run)this.combatHudNodes.set(item.id,{node,item});
+      if((item.id.startsWith('modal-') && !this.lastModal)||(item.id.startsWith('toast-')&&this.model.toast!==this.lastToast)) {
+        const opacity=node.getComponent(UIOpacity)??node.addComponent(UIOpacity);opacity.opacity=0;tween(opacity).to(0.18,{opacity:255}).start();
+      }
+    }
+    this.lastModal=!!this.model.modal;this.lastToast=this.model.toast;
+    if(key){this.pageCache.set(key,{node:this.content,items,nodes:nodeById,animated:this.animated});while(this.pageCache.size>7){const first=this.pageCache.keys().next().value as string;if(first===key)break;const stale=this.pageCache.get(first)!;stale.node.removeFromParent();stale.node.destroy();this.pageCache.delete(first);}}
+  }
+  private refreshCombatHud(){
+    if(!this.model.rogue.run||!this.content)return;
+    for(const item of this.model.layout()){
+      const entry=this.combatHudNodes.get(item.id);if(!entry||entry.item.kind!==item.kind)continue;
+      const {node}=entry,old=entry.item;
+      if(item.kind==='text'){
+        const label=node.getComponent(Label);if(label&&label.string!==item.text)label.string=item.text??'';
+      }else if(item.kind==='panel'&&(old.w!==item.w||old.h!==item.h||old.fill!==item.fill||old.stroke!==item.stroke)){
+        const width=item.w-old.w,height=item.h-old.h;
+        if(width||height)node.setPosition(node.position.x+width/2,node.position.y-height/2);
+        node.getComponent(UITransform)!.setContentSize(item.w,item.h);
+        const g=node.getComponent(Graphics)!;g.clear();g.fillColor=color(item.fill??'#8BA9A4');g.strokeColor=color(item.stroke??'#00000000');g.lineWidth=item.strokeWidth??1.5;
+        g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));g.fill();if(item.stroke)g.stroke();
+      }
+      entry.item=item;
+    }
+  }
+  update(dt: number) {
+    this.elapsed+=dt;this.syncJoystick();this.model.tick(Date.now());
+    const now=Date.now(),alchemyJob=this.model.alchemy.state.job;
+    if(alchemyJob&&now>=alchemyJob.endsAt&&this.lastAlchemyReady!==alchemyJob.id&&this.model.screen===GameModule.ALCHEMY){this.lastAlchemyReady=alchemyJob.id;this.playEffect('alchemy-ready',.45);}else if(!alchemyJob)this.lastAlchemyReady=0;
+    const expedition=this.model.adventure.state.expedition;
+    if(expedition){const visited=expedition.events.filter(event=>event.at<=now).length;if(this.lastExploreStart!==expedition.startedAt){this.lastExploreStart=expedition.startedAt;this.lastExploreEventCount=visited;}else if(visited>this.lastExploreEventCount){this.lastExploreEventCount=visited;if(this.model.screen===GameModule.EXPLORATION)this.playEffect('explore-event',.32);}}
+    else {this.lastExploreStart=0;this.lastExploreEventCount=0;}
+    const currentRun=this.model.rogue.run;
+    if(currentRun!==this.lastRun){this.lastRun=currentRun;this.lastRunStatus=currentRun?.status??'';}
+    else if(currentRun&&currentRun.status!==this.lastRunStatus){this.lastRunStatus=currentRun.status;if(currentRun.status==='win'||currentRun.status==='lose')this.playEffect(currentRun.status==='win'?'dungeon-victory':'dungeon-defeat',.65);}
+    if(this.renderPending)this.render();
+    this.syncJoystick();
+    this.combatHudElapsed+=dt;if(this.combatHudElapsed>=.1){this.combatHudElapsed=0;this.refreshCombatHud();}
+    const run=this.model.rogue.run;
+    if(run){for(const cue of run.combatCues.splice(0)){if(cue==='warning')this.musicDuckUntil=Date.now()+1100;this.playEffect('combat-'+cue,cue==='warning'?.7:.34);}}
+    const musicVolume=Date.now()<this.musicDuckUntil?.1:.3;if(this.musicAudio.volume!==musicVolume)this.musicAudio.volume=musicVolume;
+    if(this.model.rogue.run&&this.worldRenderer){const elements=this.model.rogue.world(this.model.height);if(this.joystick){const j=this.joystick;elements.push({id:'joy-ring',kind:'panel',x:j.x-65,y:j.y-65,w:130,h:130,fill:'#75A9A433',stroke:'#D4D8AD',radius:65},{id:'joy-knob',kind:'panel',x:j.x+j.dx-26,y:j.y+j.dy-26,w:52,h:52,fill:'#AACFC2AA',stroke:'#EAE1B9',radius:26});}this.worldRenderer.draw(elements);}
+    for(const {node,item,index} of this.animated) {
+      const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;if(numeric)node.getComponent(Label)!.string=display;
+      if(item.transition){const t=selectionMotion(item.transition,Date.now());const ox=item.transition.originX??item.x+item.w/2,oy=item.transition.originY??item.y+item.h/2;node.setPosition(ox+(item.x+item.w/2-ox)*t.scale+t.dx,-(oy+(item.y+item.h/2-oy)*t.scale+t.dy));node.setScale(t.scale,t.scale,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??1)*255*t.alpha;if(t.done)delete item.transition;}
+      if(item.motion==='float')node.setPosition(item.x+item.w/2,-(item.y+item.h/2+Math.sin(this.elapsed*2.22)*9));
+      if(item.motion==='flame'){const pulse=Math.sin(this.elapsed*6.1+item.x*.11);node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*3.8+index)*2,-(item.y+item.h/2+pulse*5));node.setScale(1+pulse*.075,1-pulse*.09,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??.72)*255*(.78+.22*Math.sin(this.elapsed*5.1+item.x*.17)**2);}
+      if(item.motion==='cloud') node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*(0.04+index*0.015)+index)*70,-(item.y+item.h/2));
+      if(item.motion==='breath') node.getComponent(UIOpacity)!.opacity=(item.opacity??.28)*(.72+.28*(Math.sin(this.elapsed*Math.PI)+1)/2)*255;
+      if(item.motion==='impact')node.getComponent(UIOpacity)!.opacity=128*Math.max(0,1-(Date.now()-(item.effectAt??0))/650);
+      if(item.motion==='spark') { const t=(this.elapsed*0.23+index*0.23)%1;node.setPosition(item.x+item.w/2+Math.sin(t*6)*9,-item.y+t*65);node.getComponent(UIOpacity)!.opacity=Math.sin(t*Math.PI)*220; }
+      if(item.motion==='journey'&&item.journey){const j=item.journey,progress=Math.min(1,Math.max(0,(Date.now()-j.startedAt)/Math.max(1,j.endsAt-j.startedAt))),segment=Math.min(j.points.length-2,Math.floor(progress*(j.points.length-1))),blend=progress*(j.points.length-1)-segment,a=j.points[segment],b=j.points[segment+1];node.setPosition(a.x+(b.x-a.x)*blend,-(a.y+(b.y-a.y)*blend));}
+    }
+    if(this.model.toast) {
+      const opacity=Math.min(1,(this.model.toastUntil-Date.now())/200)*255;
+      for(const id of ['toast-panel','toast-text']) { const n=this.content.getChildByName(id); if(n) (n.getComponent(UIOpacity)??n.addComponent(UIOpacity)).opacity=opacity; }
+    }
+  }
+  onDestroy() { input.off(Input.EventType.TOUCH_START,this.touchStart,this);input.off(Input.EventType.TOUCH_MOVE,this.touchMove,this);input.off(Input.EventType.TOUCH_END,this.touchEnd,this);input.off(Input.EventType.TOUCH_CANCEL,this.touchEnd,this);this.worldRenderer?.destroy(); view.off('canvas-resize',this.resize,this);game.off(Game.EVENT_HIDE,this.pauseAudio);game.off(Game.EVENT_SHOW,this.resumeAudio);for(const entry of this.pageCache.values())if(isValid(entry.node))entry.node.destroy();this.pageCache.clear();for(const frame of this.croppedFrames.values())frame.destroy(); }
+}
+
+

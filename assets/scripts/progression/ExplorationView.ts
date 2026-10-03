@@ -1,0 +1,16 @@
+import type {Element} from '../ui/HomeView';
+import type {Expedition} from './ExplorationData';
+import {EXPLORATION_AREAS,EXPLORATION_ROUTES} from './ExplorationData';
+import {artifactDefinition,ArtifactInstance,ARTIFACT_COLORS,ARTIFACT_QUALITY_NAMES,qualityIndex} from './ArtifactData';
+import {MATERIALS} from '../alchemy/MaterialData';
+
+export function journalView(job:Expedition,now:number,height:number):Element[]{const e:Element[]=[],top=Math.max(52,(height-1030)/2),panel=(id:string,x:number,y:number,w:number,h:number,fill:string,action='blocked',stroke='#D7BD81')=>e.push({id,kind:'panel',x,y,w,h,fill,stroke,radius:12,action}),text=(id:string,value:string,x:number,y:number,w:number,h:number,size=22,color='#F8ECCC')=>e.push({id,kind:'text',text:value,x,y,w,h,size,color,align:'center'});
+ panel('journal-scrim',0,0,750,height,'#071D24DE');panel('journal-scroll',32,top,686,1030,'#1B3D43');text('journal-title','山 河 游 历 · 游 历 见 闻',52,top+24,646,51,34,'#F8DC9D');text('journal-place',`${EXPLORATION_AREAS[job.map].name} · ${EXPLORATION_ROUTES[job.route].name}`,55,top+84,640,31,24);text('journal-progress',`已行经 ${job.events.filter(v=>now>=v.at).length} / ${job.events.length} 处机缘`,62,top+124,626,32,21,'#B6D8C5');
+ job.events.forEach((v,i)=>{const y=top+177+i*102,visible=now>=v.at,materials=MATERIALS.filter(m=>v.materials[m.id]).map(m=>`${m.name} ×${v.materials[m.id]}`).join('、');panel('journal-event-'+i,56,y,638,92,visible?'#315B5A':'#364A4B',undefined,visible?'#D9BE80':'#6F8884');text('journal-index-'+i,String(i+1),65,y+12,55,64,31,visible?'#F2D890':'#9BACAA');text('journal-name-'+i,visible?v.title:'前路未明',125,y+6,555,35,25,visible?'#F8ECCC':'#A1B2AC');text('journal-detail-'+i,visible?`${v.detail} ${materials} · 灵草 ${v.herbs} · 修为 ${v.xp}`:'行至此处后揭晓',125,y+43,555,39,18,visible?'#C7DCCB':'#98AAA5');});
+ const ready=now>=job.endsAt;panel('journal-close',186,top+941,378,66,'#A3844C',ready?'explore:collect':'journal:close');text('journal-close-label',ready?'领 取 全 部':'返 回 游 历',186,top+941,378,66,29);
+ return e;
+}
+export function artifactRevealView(item:ArtifactInstance,height:number,at:number):Element[]{const def=artifactDefinition(item.id);if(!def||qualityIndex(item.quality)<4)return [];const red=item.quality==='红',color=ARTIFACT_COLORS[qualityIndex(item.quality)],e:Element[]=[],y=height*.31,panel=(id:string,x:number,yy:number,w:number,h:number,fill:string,stroke=color)=>e.push({id,kind:'panel',x,y:yy,w,h,fill,stroke,radius:16}),text=(id:string,value:string,x:number,yy:number,w:number,h:number,size=26,c='#FFF5DC')=>e.push({id,kind:'text',text:value,x,y:yy,w,h,size,color:c,align:'center'});
+ panel('reveal-artifact-aura',118,y-18,514,287,red?'#702B35D9':'#655129D9');panel('reveal-artifact-card',145,y,460,252,red?'#442630':'#423A28');for(let i=0;i<6;i++){const x=170+i*80;panel('reveal-artifact-ray-'+i,x,y+13,3,211,red?'#F9A7A488':'#F9E5AE88');}
+ text('reveal-artifact-quality',red?'至 宝 现 世':'灵 宝 现 世',161,y+15,428,44,32,color);text('reveal-artifact-glyph',def.icon,299,y+55,152,100,78,color);text('reveal-artifact-name',def.name,160,y+163,430,43,36);text('reveal-artifact-path',`${def.path} · ${ARTIFACT_QUALITY_NAMES[item.quality]} · 已归宗门法宝库`,165,y+204,420,33,19,'#F0DEBD');for(const part of e)part.transition={at:at+180,duration:red?680:520,fade:true,scale:red?1.15:1.08};return e;
+}

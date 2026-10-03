@@ -1,0 +1,18 @@
+{
+  "__version__": "1.3.9",
+  "common": {
+    "name": "qingyun-sect",
+    "mainBundleCompressionType": "subpackage",
+    "platform": "wechatgame",
+    "scenes": [
+      {
+        "url": "db://assets/scenes/Home.scene",
+        "uuid": "ca14b85e-c0a7-4878-83e6-9e8aa6522999"
+      }
+    ],
+    "startScene": "ca14b85e-c0a7-4878-83e6-9e8aa6522999"
+  },
+  "wechatgame": {
+    "orientation": "portrait"
+  }
+}

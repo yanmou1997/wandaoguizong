@@ -1,0 +1,115 @@
+import {selectionMotion} from '../assets/scripts/ui/SelectionMotion';
+import { HomeController } from '../assets/scripts/home/HomeController';
+import { SafeAreaAdapter } from '../assets/scripts/ui/SafeAreaAdapter';
+import { Element, iconLines } from '../assets/scripts/ui/HomeView';
+const canvas=document.querySelector('canvas')!;
+const ctx=canvas.getContext('2d')!;
+const root=document.querySelector<HTMLElement>('#game')!;
+const controls=document.querySelector<HTMLElement>('#controls')!;
+const params=new URLSearchParams(location.search);
+if(params.has('full')) root.style.width='100vw';
+const images: Record<string,HTMLImageElement>={};
+let arenaCache:HTMLCanvasElement|null=null;
+// Access localStorage inside the adapter so privacy/security errors are handled by the store.
+const model=new HomeController(1334,56,32,{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
+const music=new Audio('/assets/gameplay-art/home/audio/mountain.wav'),chime=new Audio('/assets/gameplay-art/home/audio/chime.wav');music.loop=true;music.volume=.3;chime.volume=.4;
+music.preload='none';chime.preload='none';
+const combatAudio=Object.fromEntries(['sword','scholar','beast','warning'].map(key=>{const audio=new Audio('/assets/gameplay-art/home/audio/combat-'+key+'.wav');audio.preload='none';audio.volume=key==='warning'?.35:.18;return [key,audio];}));
+let audioUnlocked=false;
+function audioAction(){audioUnlocked=true;if(model.sound){chime.currentTime=0;void chime.play().catch(()=>{});}if(model.music)void music.play().catch(()=>{});else music.pause();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(audioUnlocked&&model.music)void music.play().catch(()=>{});});
+let released='',releasedAt=0;let joy:{x:number;y:number;dx:number;dy:number}|null=null;let swipe:{x:number;y:number}|null=null;let suppressClick=false;const keys=new Set<string>();
+let elements:Element[]=[], pressed='',pressTime=0,modalTime=0,toastTime=0,lastModal=false,lastToast='';
+function rebuild() {
+  elements=model.layout();
+  if(model.modal&&!lastModal)modalTime=performance.now();
+  if(model.toast!==lastToast)toastTime=performance.now();
+  lastModal=!!model.modal;lastToast=model.toast;
+  controls.replaceChildren();
+  for(const item of elements.filter(e=>e.action)) {
+    const button=document.createElement('button');
+    button.dataset.action=item.action;button.dataset.id=item.id;
+    const label=elements.find(e=>e.kind==='text'&&e.x>=item.x&&e.y>=item.y&&e.x+e.w<=item.x+item.w&&e.y+e.h<=item.y+item.h);
+    button.setAttribute('aria-label',item.id==='guide'?'首席弟子':label?.text??item.id);
+    const hit=item.hit??item;button.style.cssText=`left:${hit.x/750*100}%;top:${hit.y/model.height*100}%;width:${hit.w/750*100}%;height:${hit.h/model.height*100}%`;
+    button.disabled=!!item.disabled||!model.isActionAllowed(item.action!);
+    if(item.action==='blocked')button.tabIndex=-1;
+    button.onpointerdown=()=>{pressed=item.id;pressTime=performance.now();};
+    button.onpointerup=button.onpointercancel=()=>{released=pressed;releasedAt=performance.now();pressed='';};
+    button.onpointerleave=()=>{pressed='';};
+    button.onclick=()=>{if(suppressClick){suppressClick=false;return;}model.activate(item.action!);if(item.action!=='blocked')audioAction();};
+    controls.appendChild(button);
+  }
+}
+model.onChange=rebuild;
+function resize(){
+  const rect=root.getBoundingClientRect();
+  const wx=params.has('capsule')?{getWindowInfo:()=>({windowWidth:rect.width,windowHeight:rect.height,safeArea:{top:44,bottom:rect.height-34}}),getMenuButtonBoundingClientRect:()=>({bottom:88})}:undefined;
+  const safe=SafeAreaAdapter.measure(rect.width,rect.height,wx);
+  model.height=safe.height;model.top=safe.top;model.bottom=safe.bottom;
+  canvas.width=750;canvas.height=Math.round(safe.height);rebuild();
+}
+function round(x:number,y:number,w:number,h:number,r:number){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function paintSkin(image:HTMLImageElement,x:number,y:number,w:number,h:number){
+  const edge=16,source=96,center=source-edge*2,dw=Math.min(edge,w/3),dh=Math.min(edge,h/3);
+  const sx=[0,edge,source-edge],sy=[0,edge,source-edge],sw=[edge,center,edge],sh=[edge,center,edge];
+  const dx=[x,x+dw,x+w-dw],dy=[y,y+dh,y+h-dh],ww=[dw,w-2*dw,dw],hh=[dh,h-2*dh,dh];
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++)if(ww[col]>0&&hh[row]>0)ctx.drawImage(image,sx[col],sy[row],sw[col],sh[row],dx[col],dy[row],ww[col],hh[row]);
+}
+function paint(item:Element,time:number,button?:Element) {
+  ctx.save();ctx.globalAlpha=item.opacity??1;
+  if(item.id.startsWith('modal-'))ctx.globalAlpha*=Math.min(1,(time-modalTime)/180);
+  if(item.id.startsWith('toast-'))ctx.globalAlpha*=Math.min(1,(time-toastTime)/180,(model.toastUntil-Date.now())/200);
+  if(button && item.x>=button.x && item.y>=button.y && item.x+item.w<=button.x+button.w && item.y+item.h<=button.y+button.h){const s=pressed?1-0.04*Math.min(1,(time-pressTime)/70):.96+.04*Math.min(1,(time-releasedAt)/150);ctx.translate(button.x+button.w/2,button.y+button.h/2);ctx.scale(s,s);ctx.translate(-button.x-button.w/2,-button.y-button.h/2);}
+  let {x,y,w,h}=item;
+  if(item.transition){const t=selectionMotion(item.transition,Date.now());x+=t.dx;y+=t.dy;ctx.globalAlpha*=t.alpha;const ox=item.transition.originX??(x+w/2),oy=item.transition.originY??(y+h/2);ctx.translate(ox,oy);ctx.scale(t.scale,t.scale);ctx.translate(-ox,-oy);}
+  if(item.motion==='float')y+=Math.sin(time/450)*9;
+  if(item.motion==='flame'){y+=Math.sin(time/130+x)*5;ctx.globalAlpha*=.65+.35*Math.sin(time/180+x)**2;}
+  if(item.motion==='cloud')x+=Math.sin(time*0.00005+Number(item.id.slice(-1)))*70;
+  if(item.motion==='breath')ctx.globalAlpha=(item.opacity??.28)*(.72+.28*(Math.sin(time/1000*Math.PI)+1)/2);
+  if(item.motion==='impact')ctx.globalAlpha=.5*Math.max(0,1-(Date.now()-(item.effectAt??0))/650);
+  if(item.motion==='spark'){const t=(time*0.00023+Number(item.id.slice(-1))*0.23)%1;y-=t*65;x+=Math.sin(t*6)*9;ctx.globalAlpha=Math.sin(t*Math.PI)*0.86;}
+  if(item.rotation||item.flipX){ctx.translate(x+w/2,y+h/2);if(item.rotation)ctx.rotate(item.rotation*Math.PI/180);if(item.flipX)ctx.scale(-1,1);ctx.translate(-x-w/2,-y-h/2);}
+  if(item.kind==='panel'){
+    const skin=item.skin&&images['ui'+item.skin[0].toUpperCase()+item.skin.slice(1)];
+    if(skin)paintSkin(skin,x,y,w,h);
+    else{
+      if(item.points){ctx.beginPath();ctx.moveTo(x+item.points[0]*w,y+item.points[1]*h);for(let i=2;i<item.points.length;i+=2)ctx.lineTo(x+item.points[i]*w,y+item.points[i+1]*h);ctx.closePath();}else round(x,y,w,h,item.radius??4);
+      if(item.gradient){const gradient=ctx.createLinearGradient(x,y,x,y+h);gradient.addColorStop(0,item.gradient[0]);gradient.addColorStop(1,item.gradient[1]);ctx.fillStyle=gradient;}else ctx.fillStyle=item.fill??'#8BA9A4';
+      ctx.fill();if(item.stroke){ctx.strokeStyle=item.stroke;ctx.lineWidth=item.strokeWidth??1.5;ctx.stroke();}
+    }
+  }
+  if(item.kind==='image'){
+    if(item.clip){ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();}
+    if(item.image==='arenaGround'&&arenaCache){const sx=Math.max(0,-x),sy=Math.max(0,-y),dx=Math.max(0,x),dy=Math.max(0,y),sw=Math.min(w-sx,canvas.width-dx),sh=Math.min(h-sy,canvas.height-dy);if(sw>0&&sh>0)ctx.drawImage(arenaCache,sx,sy,sw,sh,dx,dy,sw,sh);ctx.restore();return;}
+    const im=images[item.image!];
+    if(im){const crop=item.crop??{x:0,y:0,w:1,h:1},sw=im.width*crop.w,sh=im.height*crop.h;const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');const scale=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);ctx.drawImage(im,im.width*crop.x,im.height*crop.y,sw,sh,x+(w-sw*scale)/2,y+(h-sh*scale)/2,sw*scale,sh*scale);}
+    else{ctx.fillStyle='#8BA9A4';ctx.fillRect(x,y,w,h);}
+  }
+  if(item.kind==='text'){
+    ctx.font=item.font==='brush'?`${item.size}px MaShanZheng,"STKaiti",serif`:`${item.size}px "STKaiti","KaiTi","Microsoft YaHei",serif`;ctx.fillStyle=item.color!;ctx.textAlign=item.align==='left'?'left':'center';ctx.textBaseline='middle';
+    const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;const lines=display.split('\n');lines.forEach((line,i)=>ctx.fillText(line,item.align==='left'?x:x+w/2,y+h/2+(i-(lines.length-1)/2)*(item.lineHeight??item.size!*1.5),w));
+  }
+  if(item.kind==='icon'){ctx.strokeStyle=item.color!;ctx.lineWidth=2.2;ctx.lineJoin='round';for(const line of iconLines(item.icon!)){ctx.beginPath();ctx.moveTo(x+line[0]/48*w,y+line[1]/48*h);for(let i=2;i<line.length;i+=2)ctx.lineTo(x+line[i]/48*w,y+line[i+1]/48*h);ctx.stroke();}}
+  if(item.kind==='cloud'){for(let i=0;i<7;i++){const cx=x+i*w/6,cy=y+h/2+Math.sin(i*2)*12;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,w/5);g.addColorStop(0,'#F7F3E8');g.addColorStop(1,'#F7F3E800');ctx.fillStyle=g;ctx.save();ctx.translate(cx,cy);ctx.scale(1,h/w*3);ctx.beginPath();ctx.arc(0,0,w/5,0,Math.PI*2);ctx.fill();ctx.restore();}}
+  ctx.restore();
+}
+function frame(time:number){if(model.rogue.run&&!joy){model.rogue.run.setMove((keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0),(keys.has('s')||keys.has('ArrowDown')?1:0)-(keys.has('w')||keys.has('ArrowUp')?1:0));}model.tick(Date.now());if(model.rogue.run){for(const cue of model.rogue.run.combatCues.splice(0)){if(audioUnlocked&&model.sound){const audio=combatAudio[cue];audio.currentTime=0;void audio.play().catch(()=>{});}}}ctx.clearRect(0,0,canvas.width,canvas.height);if(model.rogue.run){for(const item of model.rogue.world(model.height))paint(item,time);if(joy){paint({id:'joystick-ring',kind:'panel',x:joy.x-65,y:joy.y-65,w:130,h:130,fill:'#75A9A433',stroke:'#D4D8AD',radius:65},time);paint({id:'joystick-knob',kind:'panel',x:joy.x+joy.dx-26,y:joy.y+joy.dy-26,w:52,h:52,fill:'#AACFC2AA',stroke:'#EAE1B9',radius:26},time);}}const button=pressed?elements.find(e=>e.id===pressed):time-releasedAt<150?elements.find(e=>e.id===released):undefined;for(const item of elements)paint(item,time,button);requestAnimationFrame(frame);}
+async function boot(){await Promise.all(Object.entries({discipleLandscape:'/assets/gameplay-art/home/backgrounds/disciple-landscape.png',furnaceScene:'/assets/gameplay-art/furnace/furnace-wide.png',gameplayAtlas:'/assets/gameplay-art/world/gameplay-atlas.jpg',arenaGround:'/assets/gameplay-art/world/arena-ground.jpg',spriteAtlas:'/assets/gameplay-art/sprites/sprites-cutout.png',enemyAtlas:'/assets/gameplay-art/sprites/enemy-atlas.png',summonAtlas:'/assets/gameplay-art/sprites/summon-atlas.png',beastMotionAtlas:'/assets/gameplay-art/sprites/beast-motion-atlas.png',combatInkAtlas:'/assets/gameplay-art/sprites/combat-ink-atlas.png',battleCalligraphy:'/assets/gameplay-art/sprites/battle-calligraphy.png',sect:'/assets/gameplay-art/home/backgrounds/sect.jpg',guide:'/assets/gameplay-art/home/character/guide.png',discipleFemale:'/assets/gameplay-art/home/disciple/female.jpg',discipleMale:'/assets/gameplay-art/home/disciple/male.jpg',discipleFemaleV2:'/assets/gameplay-art/home/disciple/female-v2.jpg',discipleMaleV2:'/assets/gameplay-art/home/disciple/male-v2.jpg',ritualFemale:'/assets/gameplay-art/home/cultivation/ritual-female.jpg',ritualMale:'/assets/gameplay-art/home/cultivation/ritual-male.jpg',successFemale:'/assets/gameplay-art/home/cultivation/success-female.jpg',successMale:'/assets/gameplay-art/home/cultivation/success-male.jpg',alchemyItems:'/assets/gameplay-art/home/alchemy/alchemy-items-v3.png',artifactAtlas:'/assets/gameplay-art/home/artifacts/artifact-atlas.png',uiPaper:'/assets/gameplay-art/home/ui/paper.png',uiJade:'/assets/gameplay-art/home/ui/jade.png',uiGold:'/assets/gameplay-art/home/ui/gold.png'}).map(([name,path])=>new Promise<void>(resolve=>{const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>{console.error(`预览绘图资源加载失败：${name} ${path}`);resolve();};im.src=path;})));await document.fonts.load('36px MaShanZheng');const ground=images.arenaGround;if(ground){arenaCache=document.createElement('canvas');arenaCache.width=2200;arenaCache.height=2200;const context=arenaCache.getContext('2d')!;const scale=Math.max(2200/ground.width,2200/ground.height),width=ground.width*scale,height=ground.height*scale;context.drawImage(ground,(2200-width)/2,(2200-height)/2,width,height);}resize();const view=params.get('view');if(view&&['alchemy','exploration','dungeon','disciple'].includes(view))model.activate('nav:'+view);if(view==='training')model.activate('training:open');const requested=params.get('disciple');if(requested){model.activate('nav:disciple');model.tick(Date.now()+400);model.activate('detail:'+(model.disciples.find(requested)?.id??model.disciples.state.disciples[0].id));}requestAnimationFrame(frame);document.documentElement.dataset.ready='true';}
+const local=(ev:PointerEvent)=>{const rect=root.getBoundingClientRect();return {x:(ev.clientX-rect.left)/rect.width*750,y:(ev.clientY-rect.top)/rect.height*model.height};};
+root.addEventListener('pointerdown',ev=>{const p=local(ev);if(model.rogue.run&&!model.rogue.run.paused&&!model.rogue.run.choices.length&&model.rogue.run.status==='playing'&&p.x<430&&p.y>model.height*.45&&!(ev.target instanceof HTMLButtonElement)){joy={...p,dx:0,dy:0};root.setPointerCapture(ev.pointerId);ev.preventDefault();}else if(model.screen==='alchemy'&&elements.some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))swipe=p;},true);
+root.addEventListener('pointermove',ev=>{if(swipe&&Math.abs(local(ev).x-swipe.x)>45)root.setPointerCapture(ev.pointerId);if(!joy)return;const p=local(ev),dx=p.x-joy.x,dy=p.y-joy.y,m=Math.max(1,Math.hypot(dx,dy)/65);joy.dx=dx/m;joy.dy=dy/m;model.rogue.run?.setMove(joy.dx/65,joy.dy/65);});
+const release=(ev:PointerEvent)=>{if(swipe){const dx=local(ev).x-swipe.x;if(Math.abs(dx)>45){suppressClick=true;setTimeout(()=>suppressClick=false,0);model.activate(dx<0?'recipes:next':'recipes:prev');}swipe=null;}joy=null;model.rogue.run?.setMove(0,0);};
+root.addEventListener('pointerup',release,true);root.addEventListener('pointercancel',release,true);
+window.addEventListener('keydown',ev=>{if(model.rogue.run&&['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){keys.add(ev.key);ev.preventDefault();}});window.addEventListener('keyup',ev=>keys.delete(ev.key));window.addEventListener('blur',()=>{keys.clear();joy=null;if(model.rogue.run){model.rogue.run.paused=true;model.onChange();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&model.rogue.run){model.rogue.run.paused=true;model.rogue.run.setMove(0,0);model.onChange();}});
+window.addEventListener('resize',resize);
+(window as unknown as {home:HomeController}).home=model;
+void boot();
+
+
+
+
+
+
+
