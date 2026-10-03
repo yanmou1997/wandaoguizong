@@ -1,0 +1,197 @@
+import {build} from 'esbuild';
+import assert from 'node:assert/strict';
+
+// Geometry is checked on the shared render model, so this covers both preview
+// and Cocos without launching a browser or asserting individual pixel offsets.
+const bundle=await build({stdin:{contents:`
+export * from './assets/scripts/disciple/PrototypeDisciple';
+export * from './assets/scripts/disciple/DiscipleData';
+export * from './assets/scripts/disciple/DiscipleView';
+export * from './assets/scripts/progression/RealmData';
+export * from './assets/scripts/progression/FormalTraining';
+export * from './assets/scripts/progression/AdventureView';
+export * from './assets/scripts/home/HomeController';
+`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
+const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const disk=()=>{const values=new Map();return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};};
+const get=(items,id)=>{const item=items.find(value=>value.id===id);assert.ok(item,`missing ${id}`);return item;};
+const end=item=>item.y+item.h;
+const epsilon=.01;
+function contained(outer,inner,label=inner.id){
+ assert.ok(inner.x>=outer.x-epsilon&&inner.y>=outer.y-epsilon&&inner.x+inner.w<=outer.x+outer.w+epsilon&&end(inner)<=end(outer)+epsilon,`${label} escapes ${outer.id}`);
+}
+function before(upper,lower){assert.ok(end(upper)<=lower.y+epsilon,`${upper.id} overlaps ${lower.id}`);}
+function separate(left,right){
+ assert.ok(left.x+left.w<=right.x+epsilon||right.x+right.w<=left.x+epsilon||end(left)<=right.y+epsilon||end(right)<=left.y+epsilon,`${left.id} overlaps ${right.id}`);
+}
+function geometry(label,items,height,navTop){
+ const ids=new Set();
+ for(const item of items){
+  assert.ok(!ids.has(item.id),`${label}: duplicate ${item.id}`);ids.add(item.id);
+  for(const key of ['x','y','w','h'])assert.ok(Number.isFinite(item[key])&&item[key]>=0,`${label}: ${item.id}.${key}=${item[key]}`);
+  assert.ok(item.x+item.w<=750+epsilon,`${label}: ${item.id} exceeds width`);
+  assert.ok(end(item)<=height+epsilon,`${label}: ${item.id} exceeds height`);
+  if(item.kind==='text'&&item.text?.includes('\n')){
+   const lines=item.text.split('\n').length,needed=(lines-1)*(item.lineHeight??item.size*1.5)+item.size;
+   assert.ok(needed<=item.h+epsilon,`${label}: ${item.id} has ${lines} lines in ${item.h}px, needs ${needed}px`);
+  }
+  if(navTop!==undefined&&item.id!=='disciple-scene-bg'&&!item.id.startsWith('disciple-nav-'))assert.ok(end(item)<=navTop+epsilon,`${label}: ${item.id} is under navigation`);
+ }
+ if(navTop!==undefined){
+  assert.equal(get(items,'disciple-nav-bg').y,navTop,`${label}: custom safe area ignored`);
+  assert.equal(items.filter(item=>item.id.startsWith('disciple-nav-hit-')).length,5);
+ }
+ const actions=items.filter(item=>item.action&&item.w>1&&item.h>1);
+ for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++)separate(actions[i],actions[j]);
+}
+function rosterSections(items){
+ const cards=items.filter(item=>/^roster-card-\d+$/.test(item.id));
+ for(let i=0;i<cards.length;i++){
+  const card=cards[i];
+  for(const item of items.filter(item=>new RegExp(`^roster-(name|motto|portrait|path|realm|status|quality|stat-(label|value|icon|seal))-${i}(?:-|$)`).test(item.id)))contained(card,item);
+  before(get(items,'roster-name-'+i),get(items,'roster-motto-'+i));
+  before(get(items,'roster-motto-'+i),get(items,'roster-stat-label-'+i+'-0'));
+  if(i)before(cards[i-1],card);
+ }
+ if(cards.length)before(cards.at(-1),get(items,'roster-recruit'));
+}
+function detailSections(items){
+ const paper=get(items,'detail-info-paper');
+ for(let i=0;i<3;i++){
+  const box=get(items,'detail-stat-box-'+i);contained(paper,box);
+  for(const kind of ['icon','label','value'])contained(box,get(items,`detail-stat-${kind}-${i}`));
+  before(box,get(items,'detail-combat-box'));
+ }
+ contained(paper,get(items,'detail-combat-box'));
+ contained(paper,get(items,'detail-artifact'));
+ before(get(items,'detail-combat-box'),get(items,'detail-progress-title'));
+ before(get(items,'detail-progress-track'),get(items,'detail-artifact'));
+ before(get(items,'detail-artifact'),get(items,'detail-cultivate'));
+ before(get(items,'detail-cultivate'),get(items,'detail-return'));
+}
+function trainingSections(items){
+ const paper=get(items,'training-paper');
+ for(const id of ['training-progress-title','training-progress-value','training-progress-track','training-resource-title','training-stone-resource','training-pill-resource'])contained(paper,get(items,id));
+ before(get(items,'training-progress-track'),get(items,'training-resource-title'));
+ const action=items.find(item=>['train-stone','breakthrough-open','training-view-task','training-change'].includes(item.id));
+ assert.ok(action,'training requires an actionable next step');
+ before(get(items,'training-stone-resource'),action);
+ before(get(items,'training-pill-resource'),action);
+}
+function breakthroughSections(items){
+ const paper=get(items,'break-paper');
+ for(const id of ['break-current','break-target','break-requirement','break-progress-track','break-chance-panel','break-cost-stones','break-cost-herbs'])contained(paper,get(items,id));
+ before(get(items,'break-current'),get(items,'break-requirement'));
+ before(get(items,'break-progress-track'),get(items,'break-chance-panel'));
+ before(get(items,'break-chance-panel'),get(items,'break-cost-stones'));
+ for(const item of items.filter(item=>/^break-pill-\d+$/.test(item.id)||item.id==='break-guaranteed-panel')){contained(paper,item);before(item,get(items,'break-begin'));}
+ contained(paper,get(items,'break-begin'));
+ contained(paper,get(items,'break-return'));
+}
+function successSections(items){
+ const paper=get(items,'success-paper');
+ for(const id of ['break-result-heading','success-from','success-to','success-stats-title','success-stats-paper'])contained(paper,get(items,id));
+ for(const id of ['break-hp','success-attack'])contained(get(items,'success-stats-paper'),get(items,id));
+ before(get(items,'success-from'),get(items,'success-stats-title'));
+ before(paper,get(items,'success-continue'));
+}
+
+const home=new m.HomeController(1334,56,32,disk());
+const disciples=home.disciples.state.disciples,d=disciples[0];
+const state={majorRealm:'foundation',stage:'early',cultivationExp:2154,cultivationExpRequired:m.stageRequirement('foundation','early'),cultivationOverflow:0,breakthroughInsightBonus:0};
+const stats={...m.realmStats(state,d.talent),hp:826,xp:state.cultivationExp,cultivation:state,status:'空闲'};
+let scenarios=0;
+const layoutErrors=[];
+function checkPage(label,items,height,navTop,sections){
+ scenarios++;
+ try{geometry(label,items,height,navTop);sections(items);}catch(error){layoutErrors.push(`${label}: ${error.message}`);}
+}
+for(const height of [1200,1334,1624])for(const bottomInset of [140,185]){
+ const navTop=height-bottomInset;
+ const roster=m.approvedRoster(disciples,height,1,0,'全部','境界',{[d.id]:state},()=>m.ActivityState.IDLE,navTop);
+ checkPage(`roster ${height}/${bottomInset}`,roster,height,navTop,rosterSections);
+ const detail=m.approvedDetail(d,height,stats,navTop);
+ checkPage(`detail ${height}/${bottomInset}`,detail,height,navTop,detailSections);
+ const training=m.approvedTraining(d,height,m.realmName(state),2154,state.cultivationExpRequired,30871,2,53,396,false,false,navTop);
+ checkPage(`training ${height}/${bottomInset}`,training,height,navTop,trainingSections);
+ const breakthrough=m.approvedBreakthrough(d,height,'元婴后期','化神初期',10500,10500,.67,.08,30580,3200,490,32,2,true,navTop,{baseChance:.52,insight:.07,pillStocks:[0,1,0,2],guaranteed:false,forced:false});
+ checkPage(`breakthrough ${height}/${bottomInset}`,breakthrough,height,navTop,breakthroughSections);
+ const success=m.approvedSuccess(height,'元婴后期','化神初期',2420,2904,242,290,d.name,'discipleMale');
+ checkPage(`success ${height}`,success,height,undefined,successSections);
+}
+assert.deepEqual(layoutErrors,[],'responsive layout regressions:\n'+layoutErrors.join('\n'));
+
+// User-facing values must come from the selected disciple and cultivation state.
+const detail=m.approvedDetail(d,1334,stats);
+for(const [i,value] of [d.talent,d.alchemy,d.luck].entries())assert.equal(get(detail,'detail-stat-value-'+i).text,String(value));
+assert.match(get(detail,'detail-progress-value').text,/2154/);
+assert.match(get(detail,'detail-progress-value').text,new RegExp(String(state.cultivationExpRequired)));
+assert.equal(get(detail,'detail-name').text,d.name);
+const training=m.approvedTraining(d,1334,m.realmName(state),2154,state.cultivationExpRequired,30871,2,53,396,false,false);
+assert.equal(get(training,'training-stones').text,'30871');
+assert.equal(get(training,'training-pills').text,'2');
+assert.match(get(training,'train-stone-note').text,/53/);
+assert.match(get(training,'train-pill-note').text,/396/);
+const empty=m.approvedTraining(d,1334,m.realmName(state),2154,state.cultivationExpRequired,99,0,53,396,false,false);
+assert.equal(get(empty,'train-stone').action,'training:stones');
+assert.equal(get(empty,'train-pill').action,'training:alchemy');
+
+// Busy and completed disciples keep meaningful next steps at compact heights.
+const busy=m.approvedTraining(d,1200,'元婴后期',10500,10500,5000,2,53,396,true,true,1015,{busyLabel:'游历中'});
+geometry('busy training',busy,1200,1015);trainingSections(busy);
+assert.equal(get(busy,'training-view-task').action,'training:task');
+assert.ok(!busy.some(item=>item.action==='breakthrough:open'));
+const immortal=m.approvedTraining(d,1200,'飞升成仙',0,0,5000,2,53,396,false,false,1015,{immortal:true});
+geometry('immortal training',immortal,1200,1015);trainingSections(immortal);
+assert.ok(!immortal.some(item=>item.action==='train:stone'||item.action==='train:pill'));
+assert.ok(!immortal.some(item=>item.text?.includes('0 / 0')));
+
+// The adapter must carry real chance components and real inventory into the UI.
+const late={majorRealm:'nascent_soul',stage:'late',cultivationExp:10500,cultivationExpRequired:10500,cultivationOverflow:0,breakthroughInsightBonus:.10};
+home.adventure.state.training[d.id]=late;
+d.talent=60;d.trait='plain';
+Object.assign(home.alchemy.state.inventory.break,{凡品:0,良品:1,上品:3,极品:2});
+const breakView=pill=>m.breakthroughPage(home.adventure,d.id,0,1302,pill,1334,1149);
+const real=breakView('上品');
+geometry('live breakthrough',real,1334,1149);breakthroughSections(real);
+assert.equal(get(real,'break-chance').text,'82%');
+assert.match(get(real,'break-basis').text,/60%/);
+assert.match(get(real,'break-insight-bonus').text,/\+10%/);
+assert.match(get(real,'break-source-bonus').text,/\+12%/);
+for(const [index,count] of [0,1,3,2].entries())assert.match(get(real,'break-pill-stock-'+(index+1)).text,new RegExp(String(count)+'$'));
+assert.match(get(real,'break-cost-stones').text,new RegExp(String(home.adventure.breakthroughCost(d.id).stones)));
+assert.match(get(real,'break-cost-stones').text,new RegExp(String(home.alchemy.state.stones)));
+
+// Reaching 100% with a selected pill must keep that pill selected and usable.
+d.talent=82;
+const assisted=breakView('极品');
+assert.equal(get(assisted,'break-chance').text,'100%');
+assert.ok(!assisted.some(item=>item.id==='break-no-pill'));
+assert.match(get(assisted,'break-source-bonus').text,/\+18%/);
+
+// A depleted selection cannot begin; guaranteed traits never spend pills.
+home.alchemy.state.inventory.break.极品=0;
+const depleted=breakView('极品');
+assert.notEqual(get(depleted,'break-begin').action,'breakthrough:begin');
+assert.ok(get(depleted,'break-keep-note').text.includes('库存不足'));
+d.trait='tribulationless_body';
+const forced=breakView('上品');
+assert.equal(get(forced,'break-chance').text,'100%');
+assert.ok(get(forced,'break-no-pill').text.includes('无需使用破境丹'));
+assert.match(get(forced,'break-source-bonus').text,/\+0%/);
+assert.ok(!forced.some(item=>/^breakthrough:pill:[1-4]$/.test(item.action??'')&&!item.disabled));
+
+home.adventure.state.training[d.id]={...state};d.trait='plain';
+Object.assign(home.alchemy.state.inventory.qi,{凡品:0,良品:1,上品:0,极品:0});
+const qualityTraining=m.trainingScene(home.adventure,d.id,0,1302,Date.now(),0,null,0,0,1334,1149);
+assert.match(get(qualityTraining,'train-pill-note').text,new RegExp(String(home.adventure.cultivationGain(d.id,600))));
+
+const success=m.approvedSuccess(1334,'元婴后期','化神初期',2420,2904,242,290,d.name,'discipleMale');
+assert.equal(get(success,'break-hp').text,'2420');
+assert.equal(get(success,'break-hp-after').text,'2904');
+assert.match(get(success,'break-hp-delta').text,/\+484/);
+assert.equal(get(success,'success-attack').text,'242');
+assert.equal(get(success,'success-attack-after').text,'290');
+assert.match(get(success,'success-attack-delta').text,/\+48/);
+
+console.log(`PASS disciple prototype: ${scenarios} responsive page layouts, safe areas, section containment, separate controls, live stats/resources and accurate breakthrough chance/stock.`);

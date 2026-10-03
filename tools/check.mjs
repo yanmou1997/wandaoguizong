@@ -12,6 +12,8 @@ await import('./test-rogue-renderer.mjs');
 await import('./test-combat-background.mjs');
 await import('./test-joystick.mjs');
 await import('./test-upgrade-transition.mjs');
+await import('./test-disciple-prototype.mjs');
+await import('./test-disciple-layout.mjs');
 await import('./test-four-browser.mjs');
 await import('./test-realm-browser.mjs');
 await import('./test-exploration-browser.mjs');

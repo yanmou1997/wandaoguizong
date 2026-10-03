@@ -242,7 +242,7 @@ export class GameApp extends Component {
   }
   private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
     if(cached.items.length!==items.length)return false;
-    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||old.motion!==item.motion||old.clip!==item.clip||old.fit!==item.fit||old.rotation!==item.rotation)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||old.motion!==item.motion||old.clip!==item.clip||old.fit!==item.fit||old.rotation!==item.rotation)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
     for(let i=0;i<items.length;i++){
       const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
       if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}

@@ -19,7 +19,7 @@ export class Graphics {
  _uploadData(){for(let i=0;i<this.data.length;i++){const a=this.model.subModels[i].inputAssembler,d=this.data[i];if(a.vertexBuffers[0].size<d.vertexStart*32||a.indexBuffer.size<d.indexStart*2)throw Error('buffer overflow');}}
 }
 `;
-const out=await build({entryPoints:['assets/scripts/ui/CompactGraphics.ts'],bundle:true,format:'esm',write:false,plugins:[{name:'cc',setup(b){b.onResolve({filter:/^cc$/},()=>({path:'cc',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:mock}));}}]});
+const out=await build({entryPoints:['assets/scripts/ui/CompactGraphics.ts'],tsconfig:'tsconfig.check.json',bundle:true,format:'esm',write:false,plugins:[{name:'cc',setup(b){b.onResolve({filter:/^cc$/},()=>({path:'cc',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:mock}));}}]});
 const {CompactGraphics}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const shape=new CompactGraphics();shape.activeSubModel(0);shape._uploadData();
 const ia=shape.model.subModels[0].inputAssembler;

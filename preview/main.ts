@@ -30,7 +30,7 @@ function rebuild() {
     const button=document.createElement('button');
     button.dataset.action=item.action;button.dataset.id=item.id;
     const label=elements.find(e=>e.kind==='text'&&e.x>=item.x&&e.y>=item.y&&e.x+e.w<=item.x+item.w&&e.y+e.h<=item.y+item.h);
-    button.setAttribute('aria-label',item.id==='guide'?'首席弟子':label?.text??item.id);
+    button.setAttribute('aria-label',item.id==='guide'?'首席弟子':item.text??label?.text??item.id);
     const hit=item.hit??item;button.style.cssText=`left:${hit.x/750*100}%;top:${hit.y/model.height*100}%;width:${hit.w/750*100}%;height:${hit.h/model.height*100}%`;
     button.disabled=!!item.disabled||!model.isActionAllowed(item.action!);
     if(item.action==='blocked')button.tabIndex=-1;
@@ -49,7 +49,7 @@ function resize(){
   model.height=safe.height;model.top=safe.top;model.bottom=safe.bottom;
   canvas.width=750;canvas.height=Math.round(safe.height);rebuild();
 }
-function round(x:number,y:number,w:number,h:number,r:number){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function round(x:number,y:number,w:number,h:number,r:number){ctx.beginPath();ctx.roundRect(x,y,w,h,Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2)));}
 function paintSkin(image:HTMLImageElement,x:number,y:number,w:number,h:number){
   const edge=16,source=96,center=source-edge*2,dw=Math.min(edge,w/3),dh=Math.min(edge,h/3);
   const sx=[0,edge,source-edge],sy=[0,edge,source-edge],sw=[edge,center,edge],sh=[edge,center,edge];
