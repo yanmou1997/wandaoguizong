@@ -49,12 +49,13 @@ for(const [height,bottom] of [[1200,32],[1334,16],[1624,68]]){
  const h=fresh();act(h,'detail:d1');
  assert.equal(item(h,'detail-more').action,'detail:more');
  for(const action of ['detail:portrait','detail:biography'])assert.ok(h.layout().some(e=>e.action===action));
+ act(h,'detail:technique');assert.match(h.modal.title,/功法/);assert.match(h.modal.body,/剑修/);act(h,'close');
  act(h,'detail:more');assert.equal(h.modal.kind,'options');
  assert.ok(item(h,'modal-option-lock'));assert.ok(item(h,'modal-option-dismiss'));
  act(h,'dismiss:d1');assert.equal(h.modal.kind,'options');assert.match(h.toast,/保护/);
  act(h,'lock:d1');assert.equal(h.disciples.find('d1').locked,false);assert.equal(h.modal.kind,'options');
  act(h,'dismiss:d1');assert.equal(h.modal.kind,'dismiss');act(h,'close');assert.ok(h.disciples.find('d1'));
- act(h,'detail:portrait');assert.equal(h.modal.kind,'portrait');assert.equal(item(h,'modal-disciple-portrait').image,'discipleMale');
+ act(h,'detail:portrait');assert.equal(h.modal.kind,'portrait');assert.equal(item(h,'modal-disciple-portrait').image,h.disciples.find('d1').appearanceId);
  act(h,'lock:d1');assert.equal(h.disciples.find('d1').locked,false,'portrait only permits close');
  act(h,'close');act(h,'detail:biography');assert.equal(h.modal.kind,'biography');assert.match(item(h,'modal-record').text,/82/);assert.match(item(h,'modal-trait').text,/剑心通明/);
  act(h,'close');assert.ok(h.adventure.setTeamMember('squad',0,'d1').ok);assert.ok(h.adventure.startExplore(0,Date.now(),0).ok);
@@ -71,7 +72,7 @@ for(const [height,bottom] of [[1200,32],[1334,16],[1624,68]]){
  assert.equal(item(h,'detail-artifact-model').opacity,1);
  act(h,'artifact:open');assert.equal(h.rogue.selected,'d1');assert.equal(h.rogue.menu,'artifacts');
  act(h,'rogue:back');assert.equal(h.selectedId,'d1');assert.equal(h.screen,'disciple');
- assert.ok(h.adventure.equipArtifact('d1',null).ok);assert.equal(item(h,'artifact-slot-label').text,'法宝 · 尚未装备');
+ assert.ok(h.adventure.equipArtifact('d1',null).ok);assert.equal(item(h,'artifact-slot-label').text,'法宝 · 尚未装备');assert.equal(item(h,'detail-artifact-model').opacity,0);assert.equal(item(h,'detail-artifact-empty').opacity,1);
 }
 
 console.log('PASS disciple prototype: independent filters, live total count, safe-area route bounds, covered control removal, resource flow, portrait/biography, artifact details, and protected/task dismissal confirmation.');

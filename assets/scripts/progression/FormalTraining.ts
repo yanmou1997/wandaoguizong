@@ -12,7 +12,7 @@ export function trainingScene(store:AdventureStore,id:string,top:number,bottom:n
  // Training consumes the first stocked quality, so its preview uses the same quality order.
  const qualityIndex=PILL_QUALITIES.findIndex(q=>store.alchemy.state.inventory.qi[q]>0),pillBase=[300,600,1200,2400][Math.max(0,qualityIndex)];
  const busyLabel=activity===ActivityState.ALCHEMY?'主炉中':activity===ActivityState.EXPLORING?'游历中':'副本中';
- const e=approvedTraining(d,actualHeight,realmName(state),store.xp(d.id),state.cultivationExpRequired,store.alchemy.state.stones,store.alchemy.count('qi'),store.cultivationGain(d.id,40),store.cultivationGain(d.id,pillBase),ready,busy,navTop,{busyLabel,immortal:state.majorRealm==='immortal',overflow:state.cultivationOverflow});
+ const e=approvedTraining(d,actualHeight,realmName(state),store.xp(d.id),state.cultivationExpRequired,store.alchemy.state.stones,store.alchemy.count('qi'),store.cultivationGain(d.id,40),store.cultivationGain(d.id,pillBase),ready,busy,navTop,{busyLabel,immortal:state.majorRealm==='immortal',overflow:state.cultivationOverflow},top+52);
  const heroH=Math.round(actualHeight*.495);
  if(trainingAt&&now-trainingAt<1050){
   if(!rise){

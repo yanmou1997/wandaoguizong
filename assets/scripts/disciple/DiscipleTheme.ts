@@ -2,7 +2,8 @@ import {Element,IconName} from '../ui/HomeView';
 import {Disciple,Quality} from './DiscipleData';
 // Live layout only. Prototype screenshots are never rendered.
 export const W=750,ink='#183C3B',jade='#20554F',gold='#C7A768',lightGold='#E8D5A1',muted='#63766F';
-export const portrait=(d:Disciple):Element['image']=>d.order%4===0?'discipleFemaleV2':d.order%4===1?'discipleMale':d.order%4===2?'discipleFemale':'discipleMaleV2';
+import {disciplePortrait as portrait} from './DiscipleAppearance';
+export {portrait};
 export const motto=(d:Disciple)=>d.id==='d2'?'心有明月，落笔生花。':d.id==='d3'?'与山海为伴，听万物之声。':d.id==='d4'?'与剑同行，心向云巅。':'以道养人，与天同修。';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 export const pathIcon=(d:Disciple):IconName=>d.path==='剑修'?'sword':d.path==='儒修'?'book':'beast';
@@ -12,7 +13,7 @@ export class Page {
   items:Element[]=[];navY:number;
   constructor(readonly h:number,navTop=h-140){this.navY=navTop;this.image('disciple-scene-bg','discipleLandscape',0,0,W,h);}
   panel(id:string,x:number,y:number,w:number,h:number,fill:string,stroke?:string,radius=0,action?:string,gradient?:[string,string]){
-    this.items.push({id,kind:'panel',x,y,w,h,fill,stroke,strokeWidth:stroke?1.5:0,radius,action,gradient});
+    this.items.push({id,kind:'panel',x,y,w,h,fill,stroke,strokeWidth:stroke?2.5:0,radius,action,gradient});
   }
   text(id:string,value:string,x:number,y:number,w:number,h:number,size=23,color=ink,align:'left'|'center'='center'){
     this.items.push({id,kind:'text',x,y,w,h,text:value,size,color,align,font:/^(disciple-header-title|roster-name-|detail-name$|training-realm$|break-vertical-title$|success-glyph$)/.test(id)?'brush':undefined});
@@ -20,7 +21,7 @@ export class Page {
   image(id:string,image:Element['image'],x:number,y:number,w:number,h:number,extra:Partial<Element>={}){
     this.items.push({id,kind:'image',image,x,y,w,h,fit:'cover',clip:true,...extra});
   }
-  icon(id:string,name:IconName,x:number,y:number,w:number,h:number,color=jade){this.items.push({id,kind:'icon',icon:name,x,y,w,h,color});}
+  icon(id:string,name:IconName,x:number,y:number,w:number,h:number,color=jade){this.items.push({id,kind:'icon',icon:name,x,y,w,h,color,strokeWidth:3.5});}
   diamond(id:string,x:number,y:number,s:number,color=gold){this.panel(id,x,y,s,s,'#FFFFFF00',color,0);const e=this.items[this.items.length-1];e.points=[.5,0,1,.5,.5,1,0,.5];}
   flower(id:string,x:number,y:number,s=16){
     for(let i=0;i<5;i++){const a=i*Math.PI*2/5;this.panel(id+'-petal-'+i,x+Math.cos(a)*s*.3-s*.23,y+Math.sin(a)*s*.3-s*.23,s*.46,s*.46,'#F9E9BFCC',undefined,s*.23);}

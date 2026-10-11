@@ -1,3 +1,5 @@
+import type {DisciplePortrait} from '../disciple/DiscipleAppearance';
+import type {RosterArtName} from '../disciple/RosterArt';
 export type IconName = 'home' | 'disciple' | 'alchemy' | 'exploration' | 'dungeon' | 'stone' | 'herb' | 'token' | 'settings' | 'sword' | 'book' | 'beast' | 'heart' | 'shield' | 'gift' | 'scroll' | 'moon' | 'lotus' | 'meditate';
 export interface Element {
   id: string; kind: 'panel' | 'text' | 'image' | 'icon' | 'cloud';
@@ -8,11 +10,15 @@ export interface Element {
   strokeWidth?:number;
   counter?:{from:number;to:number;at:number;duration:number;prefix?:string;suffix?:string};
   size?: number; color?: string; align?: 'left' | 'center';
-  font?: 'brush';
-  image?: 'sect' | 'guide' | 'discipleLandscape' | 'discipleFemale' | 'discipleMale' | 'discipleFemaleV2' | 'discipleMaleV2' | 'ritualFemale' | 'ritualMale' | 'successFemale' | 'successMale' | 'artifactAtlas' | 'gameplayAtlas' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  font?: 'brush' | 'serif' | 'roster';
+  bold?: boolean;
+  image?: DisciplePortrait | RosterArtName | 'sect' | 'guide' | 'discipleLandscape' | 'artifactAtlas' | 'gameplayAtlas' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  /** Camera moves only the artwork inside its fixed clipping viewport. */
+  camera?:{at:number;duration:number;scale:number;dx:number;dy:number};
   crop?: { x:number; y:number; w:number; h:number };
-  fit?: 'cover' | 'contain';
+  fit?: 'cover' | 'contain' | 'stretch';
   clip?:boolean;
+  clipShape?:'ellipse';
   points?: number[];
   /** Vertical jewel gradient, used with the six-sided action buttons. */
   gradient?: [string,string];

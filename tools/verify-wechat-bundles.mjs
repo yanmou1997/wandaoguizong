@@ -51,6 +51,12 @@ const importEngineAt = gameEntry.indexOf("System.import('cc')");
 assert.ok(loadInternalAt >= 0 && importEngineAt > loadInternalAt,
   'internal 分包必须在导入 Cocos 引擎前加载，避免 iOS 读取 config.json 失败');
 console.log('PASS startup: internal 分包在 Cocos 引擎初始化前显式加载');
+const firstScreen = readFileSync(join(output, 'first-screen.js'), 'utf8');
+assert.ok(firstScreen.includes('// Qingyun startup v2')&&firstScreen.includes('let useLogo = false;'), '正式包必须使用仙阵动画启动画面');
+assert.ok(firstScreen.includes('now - startupFrameAt >= 50'), '启动动画必须在等待资源时持续重绘');
+assert.ok(firstScreen.includes('QingyunBoot.drawStartupCanvas')&&firstScreen.includes('val * .35'), '引擎加载必须接续宗门资源加载进度');
+assert.ok(gameEntry.includes('启动连接超时')&&gameEntry.includes('attempts < 3')&&gameEntry.includes('启动未完成'), '引擎启动缺少超时、有限重试或错误提示');
+console.log('PASS startup presentation: 品牌首屏、进度衔接与启动失败恢复提示');
 
 const spriteConfig = JSON.parse(readFileSync(join(output, 'subpackages/art-sprites/config.json'), 'utf8'));
 for(const art of ['beast-motion-atlas','combat-ink-atlas'])assert.ok(Object.values(spriteConfig.paths).some(entry=>entry[0]===`${art}/spriteFrame`),`${art}: 正式战斗图集缺失`);
@@ -59,20 +65,32 @@ assert.ok(!/this\.showFPS\s*=\s*true|new\s+VConsole/.test(readFileSync(join(outp
 assert.ok(Object.values(spriteConfig.paths).some((entry) => entry[0] === 'battle-calligraphy/spriteFrame'),
   '战斗书法图缺少 SpriteFrame，儒修法印无法显示');
 const homeConfig = JSON.parse(readFileSync(join(output, 'subpackages/art-home/config.json'), 'utf8'));
-for (const scene of ['ritual-female', 'ritual-male', 'success-female', 'success-male']) {
-  assert.ok(Object.values(homeConfig.paths).some((entry) => entry[0] === `cultivation/${scene}/texture`),
-    `弟子修炼场景 ${scene} 未进入微信资源包`);
+for(const art of ['ornaments']){
+  assert.ok(Object.values(homeConfig.paths).some(entry=>entry[0]===`ui/cultivation/${art}/texture`),`修行页素材 ${art} 未进入微信分包`);
 }
+for (const art of ['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control']) {
+  assert.ok(Object.values(homeConfig.paths).some(entry => entry[0] === `ui/roster/${art}/texture`),
+    `弟子名册正式美术 ${art} 未进入微信资源包`);
+}
+for(let i=1;i<=36;i++){
+  const name='disciple/portraits/p'+String(i).padStart(2,'0')+'/texture';
+  assert.ok(Object.values(homeConfig.paths).some(entry=>entry[0]===name),`独立立绘 ${name} 缺失`);
+}
+assert.ok(!Object.values(homeConfig.paths).some(entry=>/^(disciple\/(female|male)|cultivation\/(ritual|success)-|ui\/cultivation\/(ritual|success)-scene)/.test(entry[0])),'旧通用角色应移出正式包');
 assert.ok(Object.values(homeConfig.paths).some((entry) => entry[0] === 'alchemy/alchemy-items-v3/texture'),
   '炼丹图鉴纹理未进入微信资源包');
 assert.ok(Object.values(homeConfig.paths).some((entry) => entry[0] === 'artifacts/artifact-atlas/texture'),
   '六件法宝模型图未进入微信资源包');
 assert.ok(Object.values(homeConfig.paths).some((entry) => entry[0] === 'fonts/ma-shan-zheng-ui'),
   '弟子书法字体未进入微信资源包');
+assert.ok(Object.values(homeConfig.paths).some(entry => entry[0] === 'fonts/qingyun-roster-text'),
+  '名册内嵌正文楷体未进入微信资源包');
+assert.ok(Object.values(homeConfig.paths).some(entry => entry[0] === 'fonts/qingyun-brush'),
+  '手机端书法位图字体未进入微信资源包');
 for (const cue of ['sword', 'scholar', 'beast', 'warning']) {
   assert.ok(Object.values(homeConfig.paths).some((entry) => entry[0] === `audio/combat-${cue}`),
     `战斗音效 combat-${cue} 未进入微信资源包`);
 }
 console.log('PASS battle art: 书法 SpriteFrame 与四类战斗音效均在分包中');
-console.log('PASS cultivation art: 男女冲关与成功场景、炼丹图鉴纹理均在分包中');
+console.log('PASS cultivation art: 36 张独立弟子立绘与炼丹图鉴纹理均在分包中');
 console.log('PASS disciple art: 六件法宝模型图与书法字体均在分包中');

@@ -1,3 +1,4 @@
+import {animateExploreMap,ExploreSwitch,EXPLORE_SWITCH_MS} from '../ui/ExploreMap';
 import {artifactArtCrop,artifactDefinition,artifactDescriptions,ARTIFACT_QUALITY_NAMES,qualityIndex} from '../progression/ArtifactData';
 import {ArtifactInstance} from '../progression/ArtifactData';
 import {journalView,artifactRevealView} from '../progression/ExplorationView';
@@ -15,7 +16,7 @@ import { HOME_MOCK as DATA } from '../data/HomeMockData';
 import { GameModule, MODULES, NAV_MODULES } from '../app/PhaseConfig';
 import { COLORS as C, Element, IconName } from '../ui/HomeView';
 import { DiscipleStore, SaveStorage } from '../disciple/DiscipleStore';
-import { ActivityState, PATHS, RECRUIT_RULES } from '../disciple/DiscipleData';
+import { ActivityState, PATHS, RECRUIT_RULES, TRAITS } from '../disciple/DiscipleData';
 import { discipleModal, DiscipleModal, disciplePage, RosterFilter, RosterPathFilter, RosterStateFilter, RosterSort, SORTS, sortedRoster } from '../disciple/DiscipleView';
 import { AlchemyStore } from '../alchemy/AlchemyStore';
 import { MAX_ALCHEMY_BATCH, PILL_QUALITIES, PillQuality, RecipeId, RECIPES, qualityChances, remainingSeconds, timeLabel } from '../alchemy/AlchemyData';
@@ -46,6 +47,7 @@ export class HomeController {
   pageReady:(module:GameModule)=>boolean=()=>true;
   retryPageAssets:()=>void=()=>{};
   enterAt=0; lockUntil=0;
+  exploreSwitch:ExploreSwitch|null=null;
   exploreAt=0;alchemyAt=0;trainingAt=0;trainingXpFrom=0;trainingProgressFrom=0;
   trainingRise:{from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};at:number}|null=null;
   music = true;
@@ -129,7 +131,7 @@ export class HomeController {
     if(!this.modal)return true;
     if(action==='close'||action==='blocked')return true;
     if(this.modal.kind==='recruit')return action==='confirm-recruit'||action.startsWith('candidate:');
-    if(this.modal.kind==='result')return action==='view-recruited'||action==='recruit:again';
+    if(this.modal.kind==='result')return action==='view-recruited'||action==='recruit:again'||action==='recruit:roster';
     if(this.modal.kind==='dismiss')return action==='confirm-dismiss';
     if(this.modal.kind==='options')return action==='lock:'+this.modal.id||action==='dismiss:'+this.modal.id;
     if(this.modal.kind==='portrait'||this.modal.kind==='biography')return false;
@@ -207,11 +209,11 @@ export class HomeController {
     if(action==='training:task'){const activity=this.adventure.activityState(this.trainingId);if(activity===ActivityState.ALCHEMY)this.openModule(GameModule.ALCHEMY);else if(activity===ActivityState.EXPLORING)this.openModule(GameModule.EXPLORATION);else this.openModule(GameModule.DUNGEON);return;}
     if(action==='training:stones'){this.showToast('灵石不足：打坐消耗100灵石，可通过游历或宗门静修获取。');return;}
     if(action==='training:resources'){this.modal={title:'修行资源',body:`持有灵石 ${this.alchemy.state.stones} · 聚气丹 ${this.alchemy.count('qi')} 颗\n打坐每次消耗 100 灵石。\n游历与宗门静修可获得灵石，聚气丹可在炼丹阁炼制。`};this.onChange();return;}
-    if(action==='training:alchemy'){const d=this.disciples.find(this.trainingId);if(!d)return;const context:ReturnContext={source:'DISCIPLE_CULTIVATION',discipleId:d.id,requiredItemId:'qi',requiredRecipeId:'qi',page:'TRAINING'};if(!this.saveReturnContext(context))return;this.recipeId='qi';this.recipePage=0;this.openModule(GameModule.ALCHEMY);return;}
+    if(action==='training:alchemy'){const d=this.disciples.find(this.training?this.trainingId:this.selectedId||this.rogue.selected);if(!d)return;const context:ReturnContext={source:'DISCIPLE_CULTIVATION',discipleId:d.id,requiredItemId:'qi',requiredRecipeId:'qi',page:'TRAINING'};if(!this.saveReturnContext(context))return;this.recipeId='qi';this.recipePage=0;this.openModule(GameModule.ALCHEMY);return;}
     if(action.startsWith('train:')){const id=this.trainingId,d=this.disciples.find(id)!;if(this.adventure.busy(id)){this.showToast('弟子任务进行中，完成后才能培养。');return;}if(readyToBreakthrough(this.adventure.cultivation(id))){this.activate('breakthrough:open');return;}const from=realmName(this.adventure.cultivation(id)),before=this.adventure.level(id),statsBefore=this.rogue.store.snapshot(id),oldState=this.adventure.cultivation(id);this.trainingXpFrom=this.adventure.xp(id);this.trainingProgressFrom=this.trainingXpFrom/Math.max(1,oldState.cultivationExpRequired);const r=this.adventure.train(id,action==='train:pill',this.actionId('train',id));if(!r.ok){report(r);return;}if(id===this.tutorialDiscipleId)this.advanceTutorial(4);this.trainingFeedbackId=id;this.trainingAt=Date.now();this.lockUntil=this.trainingAt+850;if(this.adventure.level(id)>before){const statsAfter=this.rogue.store.snapshot(id);this.trainingRise={from,to:realmName(this.adventure.cultivation(id)),before:{maxHp:statsBefore.maxHp,attack:statsBefore.attack},after:{maxHp:statsAfter.maxHp,attack:statsAfter.attack},at:this.trainingAt};this.lockUntil=this.trainingAt+1100;}else this.trainingRise=null;this.toast='';this.onChange();return;}
     if(action.startsWith('squad:')||action.startsWith('formation:')){const [kind,slot]=action.split(':') as ['squad'|'formation',string];if(slot==='auto'){const r=this.adventure.autoTeam(kind);if(r.ok)this.changed(kind);else report(r);}else if(kind==='squad'?this.adventure.state.expedition:this.adventure.state.battle)this.showToast('任务进行中，归队后可更换弟子。');else {this.picker={kind,slot:Number(slot),page:0,at:Date.now()};this.toast='';this.onChange();}return;}
-    if(action.startsWith('map:')){if(this.adventure.state.expedition){this.showToast('探索进行中，归队后可切换地点。');return;}const i=Number(action.slice(4));if(Number.isInteger(i)&&i>=0&&i<=3)this.exploreMap=i;this.changed('map');this.rememberExploreSelection();return;}
-    if(action.startsWith('route:')){if(this.adventure.state.expedition){this.showToast('游历进行中，归来后可切换路线。');return;}const i=Number(action.slice(6));if(Number.isInteger(i)&&i>=0&&i<=2)this.adventure.exploreRoute=i;this.changed('map');this.rememberExploreSelection();return;}
+    if(action.startsWith('map:')){if(this.adventure.state.expedition){this.showToast('探索进行中，归队后可切换地点。');return;}const i=Number(action.slice(4));if(!Number.isInteger(i)||i<0||i>=MAPS.length||i===this.exploreMap)return;this.exploreSwitch={at:Date.now(),from:this.exploreMap,to:i,kind:'map'};this.exploreMap=i;this.clockNow=Date.now();this.changed('explore-map');this.rememberExploreSelection();return;}
+    if(action.startsWith('route:')){if(this.adventure.state.expedition){this.showToast('游历进行中，归来后可切换路线。');return;}const i=Number(action.slice(6));if(!Number.isInteger(i)||i<0||i>2||i===this.adventure.exploreRoute)return;this.adventure.exploreRoute=i;if(!this.exploreSwitch||Date.now()-this.exploreSwitch.at>=EXPLORE_SWITCH_MS)this.exploreSwitch={at:Date.now(),from:this.exploreMap,to:this.exploreMap,kind:'route'};this.clockNow=Date.now();this.changed('explore-route');this.rememberExploreSelection();return;}
     if(action.startsWith('stage:')){const i=Number(action.slice(6));if(Number.isInteger(i)&&i>=0&&i<=2)this.dungeonStage=i;this.changed('stage');return;}
     if(action==='explore:start'){const r=this.adventure.startExplore(this.exploreMap,Date.now(),this.adventure.exploreRoute,`explore:start:${this.adventure.state.explored+1}`);if(!r.ok){report(r);return;}this.exploreAt=Date.now();this.lockUntil=this.exploreAt+950;this.toast='';this.onChange();return;}
     if(action==='explore:collect'){const job=this.adventure.state.expedition,firstArtifact=this.adventure.state.nextArtifactSerial,result=this.adventure.collectExplore(Date.now(),job?`explore:claim:${job.startedAt}:${job.ids[0]}`:undefined);if(result.ok&&job){this.advanceTutorial(2);this.journalOpen=false;this.exploreMap=job.map;this.adventure.exploreRoute=job.route;const mult=job.ids.some(id=>this.disciples.find(id)?.trait==='fortune_child')?2:1,artifactCount=job.events.filter(e=>e.artifact).length,rewards:RewardReceipt['rewards']=[{icon:'disciple',label:'修为',value:this.adventure.cultivationGain(job.ids[0],job.reward.xp*mult)}];if(artifactCount)rewards.push({icon:'exploration',label:'法宝',value:artifactCount});rewards.push({icon:'herb',label:'灵草',value:job.reward.herbs*mult});this.explorePortrait=discipleArt(this.disciples.find(job.ids[0])??this.disciples.state.disciples[0]);this.receipt={title:'游 历 归 来',subtitle:MAPS[job.map].name+' · '+job.ids.map(id=>this.disciples.find(id)?.name).join('、')+(mult===2?' · 气运之子 ×2':''),detail:result.value,rewards,at:Date.now()};this.artifactReveal=this.adventure.state.artifacts.filter(a=>Number(a.uid.slice(1))>=firstArtifact).sort((a,b)=>qualityIndex(b.quality)-qualityIndex(a.quality)).find(a=>a.quality==='金'||a.quality==='红')??null;if(this.artifactReveal?.quality==='红')(globalThis as any).wx?.vibrateShort?.({type:'heavy'});this.modal={title:'游历归来',body:result.value};this.toast='';this.onChange();}else report(result);return;}
@@ -270,9 +272,10 @@ export class HomeController {
     }
     if(action==='confirm-recruit' && this.modal?.kind==='recruit') {
       const result=this.disciples.recruit(this.recruitChoice,`recruit:${this.disciples.state.nextId}`);
-      if(!result.ok){this.modal=null;this.showToast(result.message);return;}
+      if(!result.ok){this.showToast(result.message);return;}
       this.advanceTutorial(1,result.value.id);this.revealAt=Date.now();this.lockUntil=this.revealAt+750;this.toast='';this.modal={kind:'result',id:result.value.id};this.onChange();return;
     }
+    if(action==='recruit:roster'&&this.modal?.kind==='result'){this.modal=null;this.screen=GameModule.DISCIPLE;this.selectedId='';this.training=false;this.breakthroughOpen=false;this.toast='';this.onChange();return;}
     if(action==='recruit:again'&&this.modal?.kind==='result'){if(this.disciples.state.disciples.length>=RECRUIT_RULES.capacity){this.modal=null;this.screen=GameModule.DISCIPLE;this.selectedId='';this.showToast('名额已满，请管理弟子。');return;}if(this.disciples.state.tokens<RECRUIT_RULES.cost){this.modal=null;this.showToast('招募令不足，可通过游历和试炼获得。');return;}this.modal={kind:'recruit'};this.recruitChoice=0;this.onChange();return;}
     if(action==='view-recruited' && this.modal?.kind==='result') {
       this.trainingId=this.modal.id;this.trainingOriginId=this.modal.id;this.selectedId='';this.modal=null;this.screen=GameModule.DISCIPLE;this.training=true;this.breakthroughOpen=false;this.trainingAt=0;this.trainingRise=null;this.onChange();return;
@@ -283,6 +286,11 @@ export class HomeController {
       this.showToast(result.ok?'弟子已离宗。':result.message);return;
     }
     if(action==='roster'){this.selectedId='';this.training=false;this.breakthroughOpen=false;this.toast='';this.onChange();return;}
+    if(action==='detail:technique'){
+      const d=this.disciples.find(this.selectedId);if(!d)return;
+      this.modal={title:d.name+' · 功法',body:`修行道途：${d.path}\n当前境界：${realmName(this.adventure.cultivation(d.id))}\n天赋：${d.talent}\n${TRAITS[d.trait].name}：${TRAITS[d.trait].description}`};
+      this.toast='';this.onChange();return;
+    }
     if(['detail:portrait','detail:biography','detail:more'].includes(action)){
       if(!this.disciples.find(this.selectedId))return;
       this.modal={kind:action==='detail:portrait'?'portrait':action==='detail:biography'?'biography':'options',id:this.selectedId};
@@ -344,6 +352,7 @@ export class HomeController {
     if(this.pendingScreen&&this.pageReady(this.pendingScreen))this.commitModule();
     if(this.lockUntil&&now>=this.lockUntil){this.lockUntil=0;this.onChange();}
     let changed = false;
+    if(this.exploreSwitch&&now>=this.exploreSwitch.at+EXPLORE_SWITCH_MS){this.exploreSwitch=null;changed=true;}
     const effectState=[now-this.impactAt<700,this.receipt&&now-this.receipt.at<900,now-this.feedback.at<800].join('/');if(effectState!==this.lastEffectState){this.lastEffectState=effectState;changed=true;}
     if(this.modalGhost.length&&now>=this.modalGhostAt+UI.motion.modal){this.modalGhost=[];changed=true;}
     if(this.leaving.length&&now>=this.leaveAt+UI.motion.exit){this.leaving=[];changed=true;}
@@ -363,7 +372,7 @@ export class HomeController {
     if(this.rogue?.run){const items=this.rogue.layout(this.top,this.height-this.bottom,this.height);if(this.toast)items.push({id:'rogue-toast',kind:'panel',x:115,y:this.height*.72,w:520,h:68,fill:'#18383BEF',stroke:'#C7A45B',radius:12},{id:'rogue-toast-text',kind:'text',text:this.toast,x:128,y:this.height*.72,w:494,h:68,size:21,color:'#F7F3E8',align:'center'});return items;}
     // The ritual owns the frame: rendering the underlying training page here
     // doubled its draw calls and kept a full interactive navigation tree alive.
-    if(this.breakthroughResult){const d=this.disciples.find(this.trainingId);return breakthroughOutcomeView(this.breakthroughResult,this.height,this.breakthroughAt,d?(d.order%2===0?'discipleFemale':'discipleMale'):undefined,d?.name??'');}
+    if(this.breakthroughResult){const d=this.disciples.find(this.trainingId);return breakthroughOutcomeView(this.breakthroughResult,this.height,this.breakthroughAt,d?discipleArt(d):undefined,d?.name??'');}
     if(this.modal&&this.receipt){if(this.receipt.title==='游 历 归 来')return exploreResultView(this.receipt,this.height,this.explorePortrait);if(this.receipt.title==='丹 成 入 匣'||this.receipt.title==='丹 火 未 成')return alchemyResultView(this.receipt,this.height,this.returnContext?this.disciples.find(this.returnContext.discipleId)?.name??'':'');}
     const e: Element[] = [];
     const add = (item: Element) => e.push(item);
@@ -466,6 +475,16 @@ export class HomeController {
     // These pages own the entire frame. Remove the covered home UI as well as
     // its invisible action targets before creating either browser or Cocos hits.
     if(approvedDisciplePage)e.splice(0,e.findIndex(item=>item.id==='disciple-scene-bg'));
+    if(approvedDisciplePage){
+      const stone=e.find(item=>item.id==='page-resource-value-0'),pill=e.find(item=>item.id==='page-resource-value-1');
+      if(stone)stone.text='灵石 '+this.alchemy.state.stones;
+      if(pill)pill.text='聚气丹 '+this.alchemy.count('qi');
+      const token=e.find(item=>item.id==='growth-token-value');
+      if(token)token.text='招募令 '+this.disciples.state.tokens+'  +';
+      const growthRealm=e.find(item=>item.id==='growth-realm');
+      const grown=this.disciples.find(this.rogue.selected);
+      if(growthRealm&&grown)growthRealm.text=realmName(this.adventure.cultivation(grown.id))+' · '+grown.path;
+    }
     if(this.screen!==GameModule.HOME&&!this.selectedId&&!approvedDisciplePage){
       const ids=['top-paper','portrait-ring','portrait','sect-name','sect-level','xp','motto','training-entry','settings','settings-icon'];
       for(let i=e.length-1;i>=0;i--)if(ids.includes(e[i].id)||e[i].id.startsWith('resource-')||e[i].id.startsWith('plus-'))e.splice(i,1);
@@ -489,11 +508,13 @@ export class HomeController {
       const slot=e.find(t=>t.id==='artifact-slot-label'),effect=e.find(t=>t.id==='artifact-slot-effect');
       const model=e.find(t=>t.id==='detail-artifact-model');
       if(slot)slot.text=def?`${ARTIFACT_QUALITY_NAMES[item!.quality]} · ${def.name}`:'法宝 · 尚未装备';
-      if(effect)effect.text=def?`${def.active} · ${artifactDescriptions(def,item!.quality).passive}`:'游历山河，寻得本门法宝';
-      if(model){model.crop=def?artifactArtCrop(def.id):model.crop;model.opacity=def?1:.78;}
+      if(effect){effect.text=def?`${def.active}\n${artifactDescriptions(def,item!.quality).passive}`:'游历山河\n寻得本门法宝';effect.lineHeight=(effect.size??19)*1.25;}
+      const empty=e.find(t=>t.id==='detail-artifact-empty');if(empty)empty.opacity=def?0:1;
+      if(model){model.crop=def?artifactArtCrop(def.id):model.crop;model.opacity=def?1:0;}
     }
-    const groups:Record<string,string[]>={breakthrough:['training-portrait','training-level'],detail:['detail-art','combat-','artifact-slot-','detail-name'],recipe:['recipe-','material-'],alchemist:['alchemist-'],squad:['squad-'],formation:['formation-'],map:['map-','explore-detail-title','route-'],stage:['dungeon-']};
+    const groups:Record<string,string[]>={breakthrough:['training-portrait','training-level'],detail:['detail-art','combat-','artifact-slot-','detail-name'],recipe:['recipe-','material-'],alchemist:['alchemist-'],squad:['squad-'],formation:['formation-'],stage:['dungeon-']};
     for(const item of e)if(groups[this.feedback.kind]?.some(prefix=>item.id.startsWith(prefix)))item.transition={at:this.feedback.at,duration:480,dx:22,fade:true};
+    if(this.screen===GameModule.EXPLORATION&&!this.training)animateExploreMap(e,this.exploreSwitch,this.clockNow);
     if(this.picker)e.push(...pickerView(this.picker,this.adventure,this.picker.kind==='alchemist'?this.alchemistId:this.picker.kind==='cultivation'?this.trainingId:this.adventure.state[this.picker.kind][this.picker.slot],H,this.recipeId,this.exploreMap));
     if(this.modal?.kind) {
       if(this.modal.kind==='recruit'||this.modal.kind==='result')e.push(...recruitPresentation(this.modal.kind==='result'?[this.disciples.find(this.modal.id)!]:this.disciples.candidates(),this.recruitChoice,H,this.modal.kind==='result',this.revealAt,this.disciples.state.tokens,this.disciples.state.disciples.length));
@@ -544,5 +565,3 @@ export class HomeController {
     return polishUI(e,this.screen,top,H,navY,this.enterAt,Date.now()<this.lockUntil,this.transitionMode);
   }
 }
-
-

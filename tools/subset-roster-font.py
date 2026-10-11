@@ -1,0 +1,31 @@
+"""Export an embedded roster text font with a project-specific family name."""
+from pathlib import Path
+import sys
+root = Path(__file__).parents[1]
+sys.path.insert(0, str(root / 'temp/python-packages'))
+from fontTools import subset
+from fontTools.ttLib import TTFont
+sources = list((root / 'assets/scripts/disciple').glob('*.ts')) + [
+    root / 'assets/scripts/progression/RealmData.ts',
+    root / 'assets/scripts/progression/ArtifactData.ts',
+    root / 'assets/scripts/progression/FormalTraining.ts',
+    root / 'assets/scripts/home/HomeController.ts',
+]
+characters = set('0123456789 ‹›▾◇·/：，。')
+for source in sources:
+    characters.update(source.read_text(encoding='utf-8'))
+font = TTFont(root / 'temp/fonts/LXGWWenKaiLite-Regular.ttf')
+options = subset.Options()
+options.layout_features = ['*']
+subsetter = subset.Subsetter(options=options)
+subsetter.populate(unicodes=[ord(char) for char in characters])
+subsetter.subset(font)
+# The upstream's reserved family names are not used for this game-only subset.
+for record in font['name'].names:
+    if record.nameID in (1, 3, 4, 6, 16, 21):
+        record.string = 'QingyunRosterText'.encode(record.getEncoding())
+    elif record.nameID in (2, 17, 22):
+        record.string = 'Regular'.encode(record.getEncoding())
+target = root / 'assets/gameplay-art/home/fonts/qingyun-roster-text.ttf'
+font.save(target)
+print(f'{len(characters)} characters, {target.stat().st_size} bytes')

@@ -9,7 +9,7 @@
 5. 保留已配置的小游戏 AppID，输出目录选 `build/wechatgame`，执行构建。命令行正式构建可使用 `CocosCreator.exe --project E:\qingyun --build "configPath=E:\qingyun\tools\wechat-build-release.json"`；配置将未使用的 3D 物理后端切为内置实现，给微信 4 MB 主包留出余量。
 6. Creator 构建完成后，在项目根目录执行 `npm run prepare:wechat`。该脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
 7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录，不是项目根目录。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
-8. 2026-10-03 的 0.7.25 构建主包 2,811,903 字节、全部文件 28,856,113 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
+8. 2026-10-05 的 0.7.26 构建主包 2,811,903 字节、全部文件 29,546,012 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
 
 ## 真实环境待验项目
 
@@ -38,3 +38,54 @@
 官方参考：[微信小游戏发布](https://docs.cocos.com/creator/3.8/manual/zh/editor/publish/publish-wechatgame.html)、[项目设置](https://docs.cocos.com/creator/3.8/manual/zh/editor/project/)。
 
 
+
+## 0.7.26 · 2026-10-05 弟子名册
+
+- 按新版参考重做标题牌、四行弟子卡片、品质吊牌、筛选与分页、仙鹤招募按钮；姓名和数值为真实动态内容。
+- 使用内置 imagegen 生成天赋、炼丹、气运三枚独立透明徽章及卡框等素材；原图、最终运行路径及提示词见 `docs/art-source/roster-20261005/README.md`。
+- 接入内嵌楷体及书法姓名，保持底部导航固定；750×1200、750×1334、750×1624 截图见 `docs/screenshots/roster-20261005/`。
+- 类型检查、30 项响应式布局检查、交互与预览资源检查通过；Creator 正式构建及微信分包验证通过。
+- 微信开发版 0.7.26 上传成功，报告 `temp/logs/wechat-upload-0.7.26.json`；主包 2,811,903 字节，总包 29,546,012 字节，全部六个分包齐全。
+- 预览成功，扫码图 `temp/logs/wechat-preview-0.7.26.png`，报告 `temp/logs/wechat-preview-0.7.26.json`。
+- 当前为开发版本；正式审核与上线仍需微信公众平台完成账号扫码登录后操作。
+
+## 0.7.27 · 2026-10-07 弟子培养页面
+
+- 重构详情、修行、培养丹、突破与成功页，三项资质复用弟子图册图标；页面文字、数值和按钮保持动态。
+- Creator 3.8.8 正式构建完成，新增场景与装饰纹理通过微信分包校验。不透明装饰图集转换为 JPEG 90，原始 PNG 保留在 `docs/art-source/cultivation-20261007/`。
+- 微信开发者工具上传 0.7.27 成功，报告 `temp/logs/wechat-upload-0.7.27.json`：主包 2,811,903 字节，总包 30,860,040 字节，低于 4 MB / 30 MB 限制。
+- 上传到现有 AppID `wxb140176ffc55da43`。尚未设为体验版：公众平台浏览器操作受到工具安全策略限制，需账号持有人在版本管理中将 0.7.27 设为体验版。开发者工具预览码与体验版二维码不是同一状态。
+
+## 0.7.28 · 2026-10-08 弟子四页修复
+
+- 修正名册、详情、修炼、突破页的布局与文字层级，以及微信安全区内的按钮触摸区域；修复突破页左上角返回按钮可见却无法点击的问题。对照与 Cocos 实际渲染截图见 `docs/disciple-phone-review-20261008.md`。
+- 类型检查、完整回归、Cocos 画面坐标点击、微信构建与六个分包校验通过。
+- 已使用微信开发者工具 CLI 上传开发版本 `0.7.28` 至 AppID `wxb140176ffc55da43`，回执 `temp/logs/wechat-upload-0.7.28.json`；主包 2,811,903 字节，总包 30,903,662 字节。上传不等于设为体验版、提交审核或正式发布。
+
+## 0.7.29 修炼破境游戏 UI（2026-10-08）
+
+已上传微信开发版，AppID `wxb140176ffc55da43`。上传回执 `temp/logs/wechat-upload-0.7.29.json`：主包 2,811,903 字节，总包 31,292,332 字节。未提交审核或发布正式版。修改与验收记录见 `docs/disciple-game-ui-20261008.md`。
+
+## 0.7.30 招募仙契 UI 与确认流程（2026-10-09）
+
+已上传微信开发版，未提交审核或发布。上传回执 `temp/logs/wechat-upload-0.7.30.json`：主包 2,811,903 字节，总包 31,307,634 字节。完整回归、招募专项及实际 Cocos 点击验证通过。详见 `docs/recruit-game-ui-20261009.md`。
+
+## 0.7.31 探索地图切换优化（2026-10-09）
+
+已用微信开发者工具 CLI 上传开发版 `0.7.31` 至 AppID `wxb140176ffc55da43`，回执 `temp/logs/wechat-upload-0.7.31.json`：主包 2,811,903 字节，总包 31,326,691 字节。预览码 `temp/logs/wechat-preview-0.7.31.png` 已生成，预览回执 `temp/logs/wechat-preview-0.7.31.json`。浏览器安全策略阻止访问微信公众平台，本次未设为体验版、未提交审核，也未正式发布。探索地图修改与验证详见 `docs/exploration-map-20261009.md`。
+
+## 初始加载重构（2026-10-09，本地待真机验收）
+
+引擎首屏与场景加载统一为宗门山水画面，加入真实任务进度、云雾动画、超时重试和首页淡入。构建后必须执行 `npm run prepare:wechat`，此步骤会替换 Creator 默认首屏模板；再执行 `npm run verify:wechat`。本地成品在 `build/wechatgame/`，已随 0.7.32 开发版上传。修改、截图与验收说明见 [初始加载重构](docs/startup-20261009.md)。
+
+## 弟子独立形象（2026-10-09，本地待真机验收）
+
+新增 36 张独立立绘并保存每位弟子的形象编号；宗门满员 30 人与三名候选人不重复，详情、修行与破境全流程沿用本人形象。旧通用素材保存在文档归档中。本地微信构建、分包整理及校验通过。详见 [独立形象验收记录](docs/disciple-portraits-20261009.md)。
+
+## 0.7.32 开发版上传（2026-10-09）
+
+已使用微信开发者工具 CLI 将包含初始加载重构和弟子独立形象的构建上传至小游戏 AppID `wxb140176ffc55da43`。CLI 返回 `√ upload`，回执为 `temp/logs/wechat-upload-0.7.32.json`：主包 2,815,616 字节，总包 31,098,731 字节，低于 4 MB / 30 MB 限制。上传开发版不代表已设为体验版、提交审核或正式发布，真机验收仍待进行。
+
+## 0.7.33 开发版上传（2026-10-10）
+
+首页初始化加载改为仙阵动画：双向旋转光点、五行符文、呼吸光晕、漂浮灵气及进度光点。微信引擎首屏在资源进度不变时仍持续播放。Creator 构建、分包验证和 WebGL 首屏检查通过。已使用微信开发者工具 CLI 上传至 AppID `wxb140176ffc55da43`，CLI 返回 `√ upload`，回执 `temp/logs/wechat-upload-0.7.33.json`：主包 2,820,991 字节、总包 31,108,546 字节。该版本仍是开发版，尚未设为体验版、提交审核或正式发布；手机真机验收待进行。

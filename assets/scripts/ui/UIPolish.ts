@@ -24,7 +24,12 @@ export function polishUI(items:Element[],screen:string,top:number,height:number,
  const targets=items.filter(e=>e.action&&e.action!=='blocked');
  for(const e of targets){let x=e.x-(Math.max(88,e.w)-e.w)/2,y=e.y-(Math.max(88,e.h)-e.h)/2,right=x+Math.max(88,e.w),bottom=y+Math.max(88,e.h);
   for(const other of targets){if(other===e)continue;if(other.y<e.y+e.h&&other.y+other.h>e.y){if(other.x>=e.x+e.w)right=Math.min(right,(e.x+e.w+other.x)/2);if(other.x+other.w<=e.x)x=Math.max(x,(other.x+other.w+e.x)/2);}if(other.x<e.x+e.w&&other.x+other.w>e.x){if(other.y>=e.y+e.h)bottom=Math.min(bottom,(e.y+e.h+other.y)/2);if(other.y+other.h<=e.y)y=Math.max(y,(other.y+other.h+e.y)/2);}}
-  e.hit={x:Math.max(0,x),y:Math.max(top-8,y),w:right-Math.max(0,x),h:bottom-Math.max(top-8,y)};
+  // `top` is the body inset below the WeChat capsule, not a boundary for
+  // headers placed safely to its left. Clamp only the enlarged touch padding;
+  // never cut away the visible control (which could produce negative height).
+  const left=Math.max(0,Math.min(e.x,x)),upper=Math.max(0,Math.min(e.y,Math.max(top-8,y)));
+  right=Math.min(750,Math.max(e.x+e.w,right));bottom=Math.min(height,Math.max(e.y+e.h,bottom));
+  e.hit={x:left,y:upper,w:right-left,h:bottom-upper};
   if(e.disabled){e.fill=UI.colors.disabled;e.gradient=undefined;e.opacity=.5;}
  }
  const toast=items.find(e=>e.id==='toast-panel');if(toast){const delta=Math.min(navY-120,height*.73)-toast.y;for(const e of items.filter(e=>e.id.startsWith('toast-')))e.y+=delta;}

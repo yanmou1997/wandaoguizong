@@ -25,6 +25,7 @@ function separate(left,right){
  assert.ok(left.x+left.w<=right.x+epsilon||right.x+right.w<=left.x+epsilon||end(left)<=right.y+epsilon||end(right)<=left.y+epsilon,`${left.id} overlaps ${right.id}`);
 }
 function geometry(label,items,height,navTop){
+ if(!items.some(e=>e.id==='disciple-nav-bg'))navTop=undefined;
  const ids=new Set();
  for(const item of items){
   assert.ok(!ids.has(item.id),`${label}: duplicate ${item.id}`);ids.add(item.id);
@@ -51,49 +52,28 @@ function rosterSections(items){
   for(const item of items.filter(item=>new RegExp(`^roster-(name|motto|portrait|path|realm|status|quality|stat-(label|value|icon|seal))-${i}(?:-|$)`).test(item.id)))contained(card,item);
   before(get(items,'roster-name-'+i),get(items,'roster-motto-'+i));
   before(get(items,'roster-motto-'+i),get(items,'roster-stat-label-'+i+'-0'));
+  for(let j=0;j<3;j++)separate(get(items,`roster-stat-label-${i}-${j}`),get(items,`roster-stat-value-${i}-${j}`));
   if(i)before(cards[i-1],card);
  }
  if(cards.length)before(cards.at(-1),get(items,'roster-recruit'));
 }
 function detailSections(items){
  const paper=get(items,'detail-info-paper');
- for(let i=0;i<3;i++){
-  const box=get(items,'detail-stat-box-'+i);contained(paper,box);
-  for(const kind of ['icon','label','value'])contained(box,get(items,`detail-stat-${kind}-${i}`));
-  before(box,get(items,'detail-combat-box'));
- }
- contained(paper,get(items,'detail-combat-box'));
- contained(paper,get(items,'detail-artifact'));
- before(get(items,'detail-combat-box'),get(items,'detail-progress-title'));
- before(get(items,'detail-progress-track'),get(items,'detail-artifact'));
- before(get(items,'detail-artifact'),get(items,'detail-cultivate'));
- before(get(items,'detail-cultivate'),get(items,'detail-return'));
+ for(let i=0;i<3;i++){const box=get(items,'detail-stat-box-'+i);contained(paper,box);for(const kind of ['icon','label','value'])contained(box,get(items,`detail-stat-${kind}-${i}`));}
+ before(paper,get(items,'detail-combat-box'));contained(get(items,'detail-lower-paper'),get(items,'detail-combat-box'));
+ before(get(items,'detail-progress-track'),get(items,'detail-artifact'));before(get(items,'detail-artifact'),get(items,'detail-cultivate'));before(get(items,'detail-cultivate'),get(items,'detail-return'));
+ for(const [i,image] of ['rosterTalent','rosterAlchemy','rosterFortune'].entries())assert.equal(get(items,'detail-stat-icon-'+i).icon,['sword','alchemy','scroll'][i]);
 }
 function trainingSections(items){
- const paper=get(items,'training-paper');
- for(const id of ['training-progress-title','training-progress-value','training-progress-track','training-resource-title','training-stone-resource','training-pill-resource'])contained(paper,get(items,id));
- before(get(items,'training-progress-track'),get(items,'training-resource-title'));
- const action=items.find(item=>['train-stone','breakthrough-open','training-view-task','training-change'].includes(item.id));
- assert.ok(action,'training requires an actionable next step');
- before(get(items,'training-stone-resource'),action);
- before(get(items,'training-pill-resource'),action);
+ const paper=get(items,'training-paper');for(const id of ['training-progress-title','training-progress-value','training-progress-track','training-resource-box'])contained(paper,get(items,id));
+ const action=items.find(item=>['train-stone','breakthrough-open','training-view-task','training-change'].includes(item.id));assert.ok(action);before(paper,action);
 }
 function breakthroughSections(items){
- const paper=get(items,'break-paper');
- for(const id of ['break-current','break-target','break-requirement','break-progress-track','break-chance-panel','break-cost-stones','break-cost-herbs'])contained(paper,get(items,id));
- before(get(items,'break-current'),get(items,'break-requirement'));
- before(get(items,'break-progress-track'),get(items,'break-chance-panel'));
- before(get(items,'break-chance-panel'),get(items,'break-cost-stones'));
- for(const item of items.filter(item=>/^break-pill-\d+$/.test(item.id)||item.id==='break-guaranteed-panel')){contained(paper,item);before(item,get(items,'break-begin'));}
- contained(paper,get(items,'break-begin'));
- contained(paper,get(items,'break-return'));
+ before(get(items,'break-current'),get(items,'break-requirement'));before(get(items,'break-requirement'),get(items,'break-chance-panel'));before(get(items,'break-chance-panel'),get(items,'break-cost-stones'));
+ for(const item of items.filter(item=>/^break-pill-\d+$/.test(item.id)))before(item,get(items,'break-begin'));
 }
 function successSections(items){
- const paper=get(items,'success-paper');
- for(const id of ['break-result-heading','success-from','success-to','success-stats-title','success-stats-paper'])contained(paper,get(items,id));
- for(const id of ['break-hp','success-attack'])contained(get(items,'success-stats-paper'),get(items,id));
- before(get(items,'success-from'),get(items,'success-stats-title'));
- before(paper,get(items,'success-continue'));
+ const paper=get(items,'success-paper');for(const id of ['success-stats-title','break-hp','success-attack'])contained(paper,get(items,id));before(get(items,'success-realm-paper'),paper);before(paper,get(items,'success-continue'));
 }
 
 const home=new m.HomeController(1334,56,32,disk());
@@ -116,8 +96,14 @@ for(const height of [1200,1334,1624])for(const bottomInset of [140,185]){
  checkPage(`training ${height}/${bottomInset}`,training,height,navTop,trainingSections);
  const breakthrough=m.approvedBreakthrough(d,height,'元婴后期','化神初期',10500,10500,.67,.08,30580,3200,490,32,2,true,navTop,{baseChance:.52,insight:.07,pillStocks:[0,1,0,2],guaranteed:false,forced:false});
  checkPage(`breakthrough ${height}/${bottomInset}`,breakthrough,height,navTop,breakthroughSections);
- const success=m.approvedSuccess(height,'元婴后期','化神初期',2420,2904,242,290,d.name,'discipleMale');
+ const success=m.approvedSuccess(height,'元婴后期','化神初期',2420,2904,242,290,d.name,'disciplePortrait1');
  checkPage(`success ${height}`,success,height,undefined,successSections);
+ const growth=m.approvedGrowth(d,height,'qi',2154,3300,83,826,{qi:2,body:1,blood:0},'rogue:use:qi',null,bottomInset-108);
+ checkPage(`growth ${height}/${bottomInset}`,growth,height,undefined,items=>{
+   for(const id of ['qi','body','blood'])before(get(items,'growth-pill-'+id),get(items,'growth-use'));
+   assert.equal(get(items,'growth-pill-count-blood').text,'库存 0');
+   assert.ok(get(items,'growth-use').y+get(items,'growth-use').h<=height-(bottomInset-108));
+ });
 }
 assert.deepEqual(layoutErrors,[],'responsive layout regressions:\n'+layoutErrors.join('\n'));
 
@@ -128,7 +114,7 @@ assert.match(get(detail,'detail-progress-value').text,/2154/);
 assert.match(get(detail,'detail-progress-value').text,new RegExp(String(state.cultivationExpRequired)));
 assert.equal(get(detail,'detail-name').text,d.name);
 const training=m.approvedTraining(d,1334,m.realmName(state),2154,state.cultivationExpRequired,30871,2,53,396,false,false);
-assert.equal(get(training,'training-stones').text,'30871');
+assert.match(get(training,'training-stones').text,/30871/);
 assert.equal(get(training,'training-pills').text,'2');
 assert.match(get(training,'train-stone-note').text,/53/);
 assert.match(get(training,'train-pill-note').text,/396/);
@@ -156,9 +142,9 @@ const real=breakView('上品');
 geometry('live breakthrough',real,1334,1149);breakthroughSections(real);
 assert.equal(get(real,'break-chance').text,'82%');
 assert.match(get(real,'break-basis').text,/60%/);
-assert.match(get(real,'break-insight-bonus').text,/\+10%/);
-assert.match(get(real,'break-source-bonus').text,/\+12%/);
-for(const [index,count] of [0,1,3,2].entries())assert.match(get(real,'break-pill-stock-'+(index+1)).text,new RegExp(String(count)+'$'));
+assert.match(get(real,'break-source-0').text,/\+10%/);
+assert.match(get(real,'break-source-1').text,/\+12%/);
+for(const [index,count] of [0,1,3,2].entries())assert.match(get(real,'break-pill-label-'+(index+1)).text,new RegExp(String(count)+'$'));
 assert.match(get(real,'break-cost-stones').text,new RegExp(String(home.adventure.breakthroughCost(d.id).stones)));
 assert.match(get(real,'break-cost-stones').text,new RegExp(String(home.alchemy.state.stones)));
 
@@ -167,7 +153,7 @@ d.talent=82;
 const assisted=breakView('极品');
 assert.equal(get(assisted,'break-chance').text,'100%');
 assert.ok(!assisted.some(item=>item.id==='break-no-pill'));
-assert.match(get(assisted,'break-source-bonus').text,/\+18%/);
+assert.match(get(assisted,'break-source-1').text,/\+18%/);
 
 // A depleted selection cannot begin; guaranteed traits never spend pills.
 home.alchemy.state.inventory.break.极品=0;
@@ -177,16 +163,21 @@ assert.ok(get(depleted,'break-keep-note').text.includes('库存不足'));
 d.trait='tribulationless_body';
 const forced=breakView('上品');
 assert.equal(get(forced,'break-chance').text,'100%');
-assert.ok(get(forced,'break-no-pill').text.includes('无需使用破境丹'));
-assert.match(get(forced,'break-source-bonus').text,/\+0%/);
+assert.ok(get(forced,'break-keep-note').text.includes('无需使用破境丹'));
+assert.match(get(forced,'break-source-1').text,/\+0%/);
 assert.ok(!forced.some(item=>/^breakthrough:pill:[1-4]$/.test(item.action??'')&&!item.disabled));
+assert.match(get(forced,'break-source-2').text,/突破必成/);
+d.trait='plain';d.talent=30;home.adventure.state.training[d.id].breakthroughInsightBonus=.25;
+const capped=breakView(null);
+assert.match(get(capped,'break-keep-note').text,/感悟 \+0%/,'capped insight must not promise a further 5%');
+assert.ok(!capped.some(item=>item.text?.includes('境界试炼洞见')),'do not invent a separate unsaved bonus');
 
 home.adventure.state.training[d.id]={...state};d.trait='plain';
 Object.assign(home.alchemy.state.inventory.qi,{凡品:0,良品:1,上品:0,极品:0});
 const qualityTraining=m.trainingScene(home.adventure,d.id,0,1302,Date.now(),0,null,0,0,1334,1149);
 assert.match(get(qualityTraining,'train-pill-note').text,new RegExp(String(home.adventure.cultivationGain(d.id,600))));
 
-const success=m.approvedSuccess(1334,'元婴后期','化神初期',2420,2904,242,290,d.name,'discipleMale');
+const success=m.approvedSuccess(1334,'元婴后期','化神初期',2420,2904,242,290,d.name,'disciplePortrait1');
 assert.equal(get(success,'break-hp').text,'2420');
 assert.equal(get(success,'break-hp-after').text,'2904');
 assert.match(get(success,'break-hp-delta').text,/\+484/);

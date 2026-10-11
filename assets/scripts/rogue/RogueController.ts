@@ -41,6 +41,6 @@ export class RogueController {
   if(hudState!==this.lastHudState){this.lastHudState=hudState;this.lastRevision=r.uiRevision;this.change();}
  }
  private hudState(r:PathRun){return [r.paused,r.choices.length,r.status,r.bossWarning,r.beastWarning,r.eliteWaveWarning,r.eliteWaveDefeated,r.cloneTriggered,r.bossIntro>0,!!r.boss,r.time>=40&&r.time<55,r.time>=100&&r.time<115,r.artifactCooldown<=0].join('/');}
- layout(top:number,bottom:number,height:number){return this.run?combatHud(this.run,height,top,this.selectionIndex):this.menu==='grow'?growthPage(this.store,this.selected,top,bottom,this.growthSelected,this.growthFeedback):preparation(this.store,this.selected,this.carry,top,bottom,this.menu,this.page,this.artifactFilter,this.selectedDungeon);}
+ layout(top:number,bottom:number,height:number){return this.run?combatHud(this.run,height,top,this.selectionIndex):this.menu==='grow'?growthPage(this.store,this.selected,top,bottom,this.growthSelected,this.growthFeedback,height):preparation(this.store,this.selected,this.carry,top,bottom,this.menu,this.page,this.artifactFilter,this.selectedDungeon);}
  world(height:number){return this.run?combatWorld(this.run,height):[];}
 }

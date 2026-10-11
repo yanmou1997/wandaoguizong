@@ -1,3 +1,4 @@
+import {exploreMapScene} from './ExploreMap';
 import {Element,IconName} from './HomeView';
 import {Disciple} from '../disciple/DiscipleData';
 import {discipleArt} from '../disciple/DiscipleDossier';
@@ -8,7 +9,7 @@ import {alchemyIconCrop,AlchemyArtId} from '../alchemy/AlchemyIcons';
 import {AdventureStore} from '../progression/AdventureStore';
 import {MAPS} from '../progression/AdventureData';
 import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
-import {MAJOR_REALMS,REALM_NAMES,realmName} from '../progression/RealmData';
+import {realmName} from '../progression/RealmData';
 import {RewardReceipt} from './RewardReceipt';
 const INK='#213C3A',JADE='#355F59',GOLD='#BE9D60',PAPER='#F6F0DF';
 class Page {
@@ -73,37 +74,26 @@ export function formalAlchemy(store:AlchemyStore,disciples:Disciple[],selectedRe
 export function formalExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number,exploreAt=0):Element[]{
  const p=new Page(top,bottom),job=store.state.expedition,selected=job?.map??map,area=MAPS[selected],seconds=job?Math.max(0,Math.ceil((job.endsAt-now)/1000)):0,routeIndex=job?.route??store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex];
  p.panel('explore-paper',17,0,716,1000,'#183633','#BFAA7B');p.header('山 河 游 历','一人入山河 · 行经诸缘 · 修为与法宝归宗');
- p.image('world-map-art','gameplayAtlas',24,81,702,610,{x:1/3,y:.08,w:1/3,h:.84});p.panel('explore-map-wash',24,81,702,610,'#F8F1DD0D');
- const coords:[[number,number],[number,number],[number,number],[number,number]]=[[133,178],[480,270],[202,424],[512,545]],progress=job?Math.min(1,Math.max(0,(now-job.startedAt)/(job.endsAt-job.startedAt))):0,visited=job?job.events.filter(v=>v.at<=now):[];
- const line=(id:string,a:[number,number],b:[number,number],color:string,width=5)=>{const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),item=p.panel(id,(a[0]+b[0]-len)/2,(a[1]+b[1]-width)/2,len,width,color);item.rotation=-Math.atan2(dy,dx)*180/Math.PI;};
- const destination=coords[selected],bend=(routeIndex-1)*56,midpoint:[number,number]=[(coords[0][0]+destination[0])/2+bend,(coords[0][1]+destination[1])/2-54],routePoints:[number,number][]=selected===0?[coords[0],[coords[0][0]+85+bend,coords[0][1]+58],coords[0]]:[coords[0],midpoint,destination];
- for(let i=0;i<routePoints.length-1;i++){line('explore-path-'+i,routePoints[i],routePoints[i+1],'#172F2BBD',10);line('explore-path-gold-'+i,routePoints[i],routePoints[i+1],'#F8D580D9',5);if(job&&progress>i/(routePoints.length-1))line('explore-lit-path-'+i,routePoints[i],routePoints[i+1],'#FFF5C0',3);}
+ const scene=exploreMapScene(store,selected,routeIndex,now,p.origin,p.scale);p.e.push(...scene.elements);
  const chosenDisciple=store.disciples.find(store.state.squad[0]),selectedRequirement=chosenDisciple?store.explorationRequirement(selected,chosenDisciple.id):'';
- MAPS.forEach((m,i)=>{const [x,y]=coords[i],chosen=i===selected,active=job&&chosen,done=!!job&&!seconds&&chosen,locked=!!chosenDisciple&&!!store.explorationRequirement(i,chosenDisciple.id),color=locked?'#5D6761':done?'#BA9854':active?'#36766D':chosen?'#C29E5B':'#507369';p.panel('map-halo-'+i,x-36,y-36,72,72,chosen?'#F4D88B71':'#E5D8AF5C',undefined,undefined,36);
-  const ring=p.panel('map-'+i,x-27,y-27,54,54,color,chosen?'#FAE6AD':'#D1D5BB',job?undefined:'map:'+i,27);ring.strokeWidth=chosen?3:1.5;if(active)ring.motion='breath';
-  p.text('map-number-'+i,['山','河','境','缘'][i],x-18,y-18,36,36,21,'#FFF3D0');p.panel('map-label-bg-'+i,x-83,y+37,166,34,'#183A33C9',chosen?'#E5CB8D':'#8FAF99');p.text('map-name-'+i,m.name,x-80,y+38,160,31,chosen?23:19,'#FFF0C8');if(chosen||locked)p.text('map-realm-'+i,locked?'需'+REALM_NAMES[MAJOR_REALMS[m.realmIndex]]+' · 未解锁':m.realm,x-84,y+73,168,24,18,locked?'#E9BEA9':'#F1E3BC');});
- p.panel('explore-map-seal',613,96,78,162,'#173D35D9','#DCC68D');p.text('explore-map-seal-label','山\n河\n游\n历',631,102,42,149,24,'#F8E7B7');
- if(job){const seg=Math.min(routePoints.length-2,Math.floor(progress*(routePoints.length-1))),t=Math.max(0,Math.min(1,progress*(routePoints.length-1)-seg)),a=routePoints[seg],b=routePoints[seg+1],x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
-  const journey={startedAt:job.startedAt,endsAt:job.endsAt,points:routePoints.map(([px,py])=>({x:px,y:p.y(py)}))};
-  const ring=p.panel('explore-disciple-ring',x-24,y-25,48,48,'#E9D692','#52796E',undefined,24);ring.motion='journey';ring.journey=journey;
-  p.icon('explore-disciple-marker','disciple',x-15,y-17,31,'#325F5A');const marker=p.e[p.e.length-1];marker.motion='journey';marker.journey=journey;
-  p.text('explore-current-node','第 '+Math.min(job.events.length,Math.max(1,visited.length+1))+' / '+job.events.length+' 处',318,599,223,35,21,'#315C54');
+ const visited=job?job.events.filter(v=>v.at<=now):[];
+ if(job){
   const earnedStones=visited.reduce((n,v)=>n+v.stones,0),earnedHerbs=visited.reduce((n,v)=>n+v.herbs,0),latest=visited[visited.length-1],traveler=store.disciples.find(job.ids[0]);
   p.panel('explore-live-paper',37,708,676,213,'#F8F0DDEB','#C4B07C');p.text('explore-live-heading',seconds?'游历进行中 · 归期 '+timeLabel(seconds):'终点已至 · 游历归来',54,720,644,40,26,INK,'left');
   p.text('explore-live-disciple',(traveler?.name??'弟子')+' · '+area.name+' · '+route.name,54,767,645,31,20,'#617C70','left');p.panel('explore-earnings-card',54,808,271,94,'#E0E8D9','#ABC2AF');
   p.text('explore-earnings-title','本 次 收 获',66,815,247,28,20,'#3B6B60');p.text('explore-live-loot','灵石 '+earnedStones+' · 灵草 '+earnedHerbs,66,848,247,35,22);
   p.text('explore-event-title','最近见闻',349,810,337,30,20,'#6B765D','left');p.text('explore-event-body',latest?latest.node+' · '+latest.title:'弟子正循墨线前行',349,844,339,43,20,INK,'left');
   p.button('journal-open','游 历 见 闻',493,926,203,54,'journal:open');if(seconds)p.text('explore-main-status','游历中 · '+timeLabel(seconds)+'后返回',54,926,423,54,24,'#E5D4AB');else p.button('explore-main','领 取 游 历 收 获',54,926,423,54,'explore:collect',true);
-  if(latest&&now-latest.at<1100){p.icon('explore-event-flight','herb',468,840,31,'#C89E5C');p.e[p.e.length-1].transition={at:latest.at,duration:700,dx:x-468,dy:p.y(y)-p.y(840),scale:.75};}
+  if(latest&&now-latest.at<1100){p.icon('explore-event-flight','herb',468,840,31,'#C89E5C');p.e[p.e.length-1].transition={at:latest.at,duration:700,dx:scene.points[Math.min(visited.length,scene.points.length-1)].x-468,dy:scene.points[Math.min(visited.length,scene.points.length-1)].y-p.y(840),scale:.75};}
  }else{p.panel('explore-route-stage',24,691,702,306,'#173A36','#BDA875');p.text('explore-area-title',area.name+' · '+area.realm,43,700,631,37,27,'#F5E8C2','left');p.text('explore-area-note',selectedRequirement?selectedRequirement:'可得修为、材料、灵草与法宝；遇险失利会减少单节点所得。',43,739,635,26,18,selectedRequirement?'#E9BEA9':'#C6D4BE','left');
-  EXPLORATION_ROUTES.forEach((r,i)=>{const x=39+i*226,chosen=i===routeIndex,y=775+(chosen?-4:0),card=p.panel('route-'+i,x,y,214,118,'#24453E',chosen?'#EBCB83':'#849E8B','route:'+i,10);card.strokeWidth=chosen?3:1.5;
+  EXPLORATION_ROUTES.forEach((r,i)=>{const x=39+i*226,chosen=i===routeIndex,y=767,card=p.panel('route-'+i,x,y,214,118,'#24453E',chosen?'#EBCB83':'#849E8B','route:'+i,10);card.strokeWidth=chosen?3:1.5;
    p.image('route-scene-'+i,'gameplayAtlas',x+5,y+5,204,64,{x:1/3,y:.08+i*.19,w:1/3,h:.26},.91);p.panel('route-scene-shade-'+i,x+5,y+39,204,30,'#143D35B8');
    p.text('route-name-'+i,r.name,x+7,y+39,200,30,22,'#FFF2CE');p.text('route-time-'+i,r.minutes+'分 · '+r.nodes+'节点',x+8,y+72,198,22,18,'#DFE5C8');p.text('route-reward-'+i,'收获×'+r.rewardMultiplier.toFixed(2)+' 稀有×'+r.rareMultiplier.toFixed(2)+' 险'+Math.round(r.risk*100)+'%',x+7,y+95,200,20,15,chosen?'#F0D28C':'#BCD2B7');});
-  p.text('explore-risk-note','险%为每节点危险事件机会；失利会少得该节点收获，不伤弟子。',44,891,659,25,16,'#D8D9B9','left');
-  const traveler=store.disciples.find(store.state.squad[0]),travelerBusy=traveler&&store.busy(traveler.id);p.panel('explore-traveler-paper',43,903,661,38,'#2B534C','#ACBA91','squad:0');
-  p.text('explore-traveler-name',traveler?'同行 · '+traveler.name+' '+realmName(store.cultivation(traveler.id))+' 气运 '+traveler.luck+(travelerBusy?' · 任务中':'')+' ›':'选择游历弟子 ›',54,904,639,34,20,'#F3E7C5','left');p.button('explore-main',!traveler?'先选游历弟子':travelerBusy?'弟子忙碌 · 更换':selectedRequirement?'境 界 不 足':'启 程 游 历',141,947,468,46,!traveler||travelerBusy?'squad:0':selectedRequirement?'blocked':'explore:start',true);
+  p.text('explore-risk-note','险%为每节点危险事件机会；失利会少得该节点收获，不伤弟子。',44,885,659,20,16,'#D8D9B9','left');
+  const traveler=store.disciples.find(store.state.squad[0]),travelerBusy=traveler&&store.busy(traveler.id);p.panel('explore-traveler-paper',43,910,661,30,'#2B534C','#ACBA91','squad:0');
+  p.text('explore-traveler-name',traveler?'同行 · '+traveler.name+' '+realmName(store.cultivation(traveler.id))+' 气运 '+traveler.luck+(travelerBusy?' · 任务中':'')+' ›':'选择游历弟子 ›',54,908,639,36,20,'#F3E7C5','left');p.button('explore-main',!traveler?'先选游历弟子':travelerBusy?'弟子忙碌 · 更换':selectedRequirement?'境 界 不 足':'启 程 游 历',141,947,468,46,!traveler||travelerBusy?'squad:0':selectedRequirement?'blocked':'explore:start',true);
  }
- if(job&&exploreAt&&now-exploreAt<1200){p.icon('explore-depart-light-0','disciple',151,194,37,'#E7C46F');p.e[p.e.length-1].transition={at:exploreAt,duration:1000,dx:-88,dy:280*p.scale};}
+ if(job&&exploreAt&&now-exploreAt<1200){p.icon('explore-depart-light-0','disciple',scene.points[0].x-18,(scene.points[0].y-p.origin)/p.scale-18,37,'#E7C46F');p.e[p.e.length-1].transition={at:exploreAt,duration:1000,dy:60,fade:true};}
  return p.e;
 }
 export function alchemyResultView(receipt:RewardReceipt,height:number,returnName=''):Element[]{

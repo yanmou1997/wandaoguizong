@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import {prepareStartup} from './prepare-startup.mjs';
 
 const output = resolve(process.argv[2] ?? 'build/wechatgame');
 const gameConfigPath = join(output, 'game.json');
@@ -21,8 +22,33 @@ if (!gameEntry.includes("name: 'internal'")) {
   if (!gameEntry.includes(ccImport)) throw new Error('小游戏入口缺少 Cocos 引擎导入点，无法预加载 internal 分包。');
   gameEntry = gameEntry.replace(ccImport, `return new Promise((resolve, reject) => {
         if (typeof wx.loadSubpackage !== 'function') { reject(new Error('当前微信版本不支持分包加载')); return; }
-        wx.loadSubpackage({ name: 'internal', success: resolve, fail: reject });
+        let attempts = 0;
+        const load = () => {
+            attempts++;
+            let settled = false;
+            const finish = (error) => {
+                if (settled) return;
+                settled = true; clearTimeout(timeout);
+                if (!error) { resolve(); return; }
+                if (attempts < 3) { setTimeout(load, 500); return; }
+                reject(error);
+            };
+            const timeout = setTimeout(() => finish(new Error('启动连接超时')), 15000);
+            wx.loadSubpackage({ name: 'internal', success: () => finish(), fail: finish });
+        };
+        load();
     }).then(() => System.import('cc')).then((module) => {`);
+  writeFileSync(gameEntryPath, gameEntry, 'utf8');
+}
+
+if (!gameEntry.includes('启动未完成')) {
+  const catchPoint = '    console.error(err);';
+  if (!gameEntry.includes(catchPoint)) throw new Error('小游戏启动错误处理入口不匹配');
+  gameEntry = gameEntry.replace(catchPoint, `${catchPoint}
+    if (typeof wx.showModal === 'function') wx.showModal({
+        title: '启动未完成', content: '连接未能完成，请检查网络后重新打开小游戏。宗门记录不会被清除。',
+        showCancel: false, confirmText: '知道了'
+    });`);
   writeFileSync(gameEntryPath, gameEntry, 'utf8');
 }
 
@@ -72,6 +98,8 @@ function fileSize(directory) {
     return size + (stat.isDirectory() ? fileSize(path) : stat.size);
   }, 0);
 }
+
+prepareStartup(output);
 
 const mainBytes = readdirSync(output).reduce((size, name) => {
   if (name === 'subpackages') return size;

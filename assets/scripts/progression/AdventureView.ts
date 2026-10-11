@@ -50,12 +50,12 @@ export function breakthroughPage(store:AdventureStore,id:string,top:number,botto
  const bonus=effective?BREAKTHROUGH_PILL_BONUS[PILL_QUALITIES.indexOf(effective)]:0;
  const busy=store.busy(id),ready=readyToBreakthrough(state);
  const reason=busy?'弟子任务进行中，完成后才能突破。':!ready?'修为尚未达到突破要求。':!available?'所选破境丹库存不足，请重新选择。':!canAfford?'灵石或灵草不足，补齐资源后可开始突破。':undefined;
- return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy,navTop,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason});
+ return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy,navTop,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason},top+52);
 }
-export function breakthroughOutcomeView(result:BreakthroughOutcome,height:number,at:number,portrait?:'discipleFemale'|'discipleMale',name=''):Element[]{
- const e:Element[]=[],success=result.success,ritual=Date.now()-at<1350,scale=height/1334,V=(n:number)=>n*scale,gender=portrait==='discipleFemale'?'Female':'Male';
+export function breakthroughOutcomeView(result:BreakthroughOutcome,height:number,at:number,portrait?:Element['image'],name=''):Element[]{
+ const e:Element[]=[],success=result.success,ritual=Date.now()-at<1350,scale=height/1334,V=(n:number)=>n*scale;
  if(success&&!ritual)return approvedSuccess(height,result.from,result.to,result.before.maxHp,result.after.maxHp,result.before.attack,result.after.attack,name,portrait);
- const scene=(ritual||!success?'ritual':'success')+gender as 'ritualFemale'|'ritualMale'|'successFemale'|'successMale';
+ const scene=portrait??'disciplePortrait1';
  const panel=(id:string,x:number,y:number,w:number,h:number,fill:string,stroke?:string,radius=0,action?:string)=>{const item:Element={id,kind:'panel',x,y:V(y),w,h:V(h),fill,stroke,radius,action};e.push(item);return item;};
  const text=(id:string,value:string,x:number,y:number,w:number,h:number,size:number,color='#294D46')=>e.push({id,kind:'text',text:value,x,y:V(y),w,h:V(h),size,color,align:'center'});
  panel('break-result-paper',0,0,750,1334,ritual?'#153C3B':'#F6F0E5');

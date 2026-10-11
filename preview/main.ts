@@ -1,3 +1,7 @@
+import {DISCIPLE_PORTRAITS} from '../assets/scripts/disciple/DiscipleAppearance';
+import {StartupProgress} from '../assets/scripts/ui/StartupView';
+import {drawStartupCanvas} from '../assets/scripts/ui/StartupCanvas';
+import {ROSTER_ART} from '../assets/scripts/disciple/RosterArt';
 import {selectionMotion} from '../assets/scripts/ui/SelectionMotion';
 import { HomeController } from '../assets/scripts/home/HomeController';
 import { SafeAreaAdapter } from '../assets/scripts/ui/SafeAreaAdapter';
@@ -80,22 +84,49 @@ function paint(item:Element,time:number,button?:Element) {
     }
   }
   if(item.kind==='image'){
-    if(item.clip){ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();}
+    if(item.clip){ctx.beginPath();if(item.clipShape==='ellipse')ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else ctx.rect(x,y,w,h);ctx.clip();}
     if(item.image==='arenaGround'&&arenaCache){const sx=Math.max(0,-x),sy=Math.max(0,-y),dx=Math.max(0,x),dy=Math.max(0,y),sw=Math.min(w-sx,canvas.width-dx),sh=Math.min(h-sy,canvas.height-dy);if(sw>0&&sh>0)ctx.drawImage(arenaCache,sx,sy,sw,sh,dx,dy,sw,sh);ctx.restore();return;}
+    if(item.camera){const c=selectionMotion(item.camera,Date.now());ctx.translate(x+w/2+c.dx,y+h/2+c.dy);ctx.scale(c.scale,c.scale);ctx.translate(-x-w/2,-y-h/2);}
     const im=images[item.image!];
-    if(im){const crop=item.crop??{x:0,y:0,w:1,h:1},sw=im.width*crop.w,sh=im.height*crop.h;const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');const scale=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);ctx.drawImage(im,im.width*crop.x,im.height*crop.y,sw,sh,x+(w-sw*scale)/2,y+(h-sh*scale)/2,sw*scale,sh*scale);}
+    if(im){const crop=item.crop??{x:0,y:0,w:1,h:1},sw=im.width*crop.w,sh=im.height*crop.h;const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');const scale=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);const dw=item.fit==='stretch'?w:sw*scale,dh=item.fit==='stretch'?h:sh*scale;ctx.drawImage(im,im.width*crop.x,im.height*crop.y,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
     else{ctx.fillStyle='#8BA9A4';ctx.fillRect(x,y,w,h);}
   }
   if(item.kind==='text'){
-    ctx.font=item.font==='brush'?`${item.size}px MaShanZheng,"STKaiti",serif`:`${item.size}px "STKaiti","KaiTi","Microsoft YaHei",serif`;ctx.fillStyle=item.color!;ctx.textAlign=item.align==='left'?'left':'center';ctx.textBaseline='middle';
+    ctx.font=item.font==='roster'?`${item.size}px QingyunRosterText,serif`:item.font==='serif'?`${item.bold?'bold ':''}${item.size}px Georgia,serif`:item.font==='brush'?`${item.size}px MaShanZheng,"STKaiti",serif`:`${item.size}px "STKaiti","KaiTi","Microsoft YaHei",serif`;ctx.fillStyle=item.color!;ctx.textAlign=item.align==='left'?'left':'center';ctx.textBaseline='middle';
     const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;const lines=display.split('\n');lines.forEach((line,i)=>ctx.fillText(line,item.align==='left'?x:x+w/2,y+h/2+(i-(lines.length-1)/2)*(item.lineHeight??item.size!*1.5),w));
   }
-  if(item.kind==='icon'){ctx.strokeStyle=item.color!;ctx.lineWidth=2.2;ctx.lineJoin='round';for(const line of iconLines(item.icon!)){ctx.beginPath();ctx.moveTo(x+line[0]/48*w,y+line[1]/48*h);for(let i=2;i<line.length;i+=2)ctx.lineTo(x+line[i]/48*w,y+line[i+1]/48*h);ctx.stroke();}}
+  if(item.kind==='icon'){ctx.strokeStyle=item.color!;ctx.lineWidth=item.strokeWidth??2.2;ctx.lineJoin='round';for(const line of iconLines(item.icon!)){ctx.beginPath();ctx.moveTo(x+line[0]/48*w,y+line[1]/48*h);for(let i=2;i<line.length;i+=2)ctx.lineTo(x+line[i]/48*w,y+line[i+1]/48*h);ctx.stroke();}}
   if(item.kind==='cloud'){for(let i=0;i<7;i++){const cx=x+i*w/6,cy=y+h/2+Math.sin(i*2)*12;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,w/5);g.addColorStop(0,'#F7F3E8');g.addColorStop(1,'#F7F3E800');ctx.fillStyle=g;ctx.save();ctx.translate(cx,cy);ctx.scale(1,h/w*3);ctx.beginPath();ctx.arc(0,0,w/5,0,Math.PI*2);ctx.fill();ctx.restore();}}
   ctx.restore();
 }
 function frame(time:number){if(model.rogue.run&&!joy){model.rogue.run.setMove((keys.has('d')||keys.has('ArrowRight')?1:0)-(keys.has('a')||keys.has('ArrowLeft')?1:0),(keys.has('s')||keys.has('ArrowDown')?1:0)-(keys.has('w')||keys.has('ArrowUp')?1:0));}model.tick(Date.now());if(model.rogue.run){for(const cue of model.rogue.run.combatCues.splice(0)){if(audioUnlocked&&model.sound){const audio=combatAudio[cue];audio.currentTime=0;void audio.play().catch(()=>{});}}}ctx.clearRect(0,0,canvas.width,canvas.height);if(model.rogue.run){for(const item of model.rogue.world(model.height))paint(item,time);if(joy){paint({id:'joystick-ring',kind:'panel',x:joy.x-65,y:joy.y-65,w:130,h:130,fill:'#75A9A433',stroke:'#D4D8AD',radius:65},time);paint({id:'joystick-knob',kind:'panel',x:joy.x+joy.dx-26,y:joy.y+joy.dy-26,w:52,h:52,fill:'#AACFC2AA',stroke:'#EAE1B9',radius:26},time);}}const button=pressed?elements.find(e=>e.id===pressed):time-releasedAt<150?elements.find(e=>e.id===released):undefined;for(const item of elements)paint(item,time,button);requestAnimationFrame(frame);}
-async function boot(){await Promise.all(Object.entries({discipleLandscape:'/assets/gameplay-art/home/backgrounds/disciple-landscape.png',furnaceScene:'/assets/gameplay-art/furnace/furnace-wide.png',gameplayAtlas:'/assets/gameplay-art/world/gameplay-atlas.jpg',arenaGround:'/assets/gameplay-art/world/arena-ground.jpg',spriteAtlas:'/assets/gameplay-art/sprites/sprites-cutout.png',enemyAtlas:'/assets/gameplay-art/sprites/enemy-atlas.png',summonAtlas:'/assets/gameplay-art/sprites/summon-atlas.png',beastMotionAtlas:'/assets/gameplay-art/sprites/beast-motion-atlas.png',combatInkAtlas:'/assets/gameplay-art/sprites/combat-ink-atlas.png',battleCalligraphy:'/assets/gameplay-art/sprites/battle-calligraphy.png',sect:'/assets/gameplay-art/home/backgrounds/sect.jpg',guide:'/assets/gameplay-art/home/character/guide.png',discipleFemale:'/assets/gameplay-art/home/disciple/female.jpg',discipleMale:'/assets/gameplay-art/home/disciple/male.jpg',discipleFemaleV2:'/assets/gameplay-art/home/disciple/female-v2.jpg',discipleMaleV2:'/assets/gameplay-art/home/disciple/male-v2.jpg',ritualFemale:'/assets/gameplay-art/home/cultivation/ritual-female.jpg',ritualMale:'/assets/gameplay-art/home/cultivation/ritual-male.jpg',successFemale:'/assets/gameplay-art/home/cultivation/success-female.jpg',successMale:'/assets/gameplay-art/home/cultivation/success-male.jpg',alchemyItems:'/assets/gameplay-art/home/alchemy/alchemy-items-v3.png',artifactAtlas:'/assets/gameplay-art/home/artifacts/artifact-atlas.png',uiPaper:'/assets/gameplay-art/home/ui/paper.png',uiJade:'/assets/gameplay-art/home/ui/jade.png',uiGold:'/assets/gameplay-art/home/ui/gold.png'}).map(([name,path])=>new Promise<void>(resolve=>{const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>{console.error(`预览绘图资源加载失败：${name} ${path}`);resolve();};im.src=path;})));await document.fonts.load('36px MaShanZheng');const ground=images.arenaGround;if(ground){arenaCache=document.createElement('canvas');arenaCache.width=2200;arenaCache.height=2200;const context=arenaCache.getContext('2d')!;const scale=Math.max(2200/ground.width,2200/ground.height),width=ground.width*scale,height=ground.height*scale;context.drawImage(ground,(2200-width)/2,(2200-height)/2,width,height);}resize();const view=params.get('view');if(view&&['alchemy','exploration','dungeon','disciple'].includes(view))model.activate('nav:'+view);if(view==='training')model.activate('training:open');const requested=params.get('disciple');if(requested){model.activate('nav:disciple');model.tick(Date.now()+400);model.activate('detail:'+(model.disciples.find(requested)?.id??model.disciples.state.disciples[0].id));}requestAnimationFrame(frame);document.documentElement.dataset.ready='true';}
+const opening=new StartupProgress(),openingCanvas=document.querySelector<HTMLCanvasElement>('#opening-canvas')!,openingRetry=document.querySelector<HTMLButtonElement>('#opening-retry')!;
+let openingLoaded=0,openingTotal=1,openingError='',openingStarted=performance.now(),openingReady=false,openingRunning=false,openingLast=performance.now();
+function openingFrame(time:number){
+  const width=750,height=Math.round(750*root.clientHeight/root.clientWidth);if(openingCanvas.width!==width||openingCanvas.height!==height){openingCanvas.width=width;openingCanvas.height=height;}
+  opening.tick((time-openingLast)/1000,openingLoaded/openingTotal,openingReady,!!openingError);openingLast=time;
+  drawStartupCanvas(openingCanvas,opening.value,openingError,time-openingStarted>8000,!openingRunning);
+  openingRetry.hidden=!openingError||openingRunning;
+  if(opening.done){document.documentElement.dataset.ready='true';document.querySelector('#loading')!.setAttribute('aria-hidden','true');controls.inert=false;return;}
+  requestAnimationFrame(openingFrame);
+}
+controls.inert=true;requestAnimationFrame(openingFrame);
+openingRetry.onclick=()=>{if(openingRunning)return;if(model.disciples.notice||model.alchemy.notice||model.adventure.notice){location.reload();return;}void boot();};
+async function boot(){if(openingRunning)return;openingRunning=true;openingError='';openingLoaded=0;openingStarted=performance.now();
+try{const assets=Object.entries({...Object.fromEntries(DISCIPLE_PORTRAITS.map(p=>[p.id,'/assets/gameplay-art/home/'+p.path+'.jpg'])),...Object.fromEntries(Object.entries(ROSTER_ART).map(([name,path])=>[name,'/assets/gameplay-art/home/'+path+(name.startsWith('cultivation')?'.jpg':'.png')])),discipleLandscape:'/assets/gameplay-art/home/backgrounds/disciple-landscape.png',furnaceScene:'/assets/gameplay-art/furnace/furnace-wide.png',gameplayAtlas:'/assets/gameplay-art/world/gameplay-atlas.jpg',arenaGround:'/assets/gameplay-art/world/arena-ground.jpg',spriteAtlas:'/assets/gameplay-art/sprites/sprites-cutout.png',enemyAtlas:'/assets/gameplay-art/sprites/enemy-atlas.png',summonAtlas:'/assets/gameplay-art/sprites/summon-atlas.png',beastMotionAtlas:'/assets/gameplay-art/sprites/beast-motion-atlas.png',combatInkAtlas:'/assets/gameplay-art/sprites/combat-ink-atlas.png',battleCalligraphy:'/assets/gameplay-art/sprites/battle-calligraphy.png',sect:'/assets/gameplay-art/home/backgrounds/sect.jpg',guide:'/assets/gameplay-art/home/character/guide.png',alchemyItems:'/assets/gameplay-art/home/alchemy/alchemy-items-v3.png',artifactAtlas:'/assets/gameplay-art/home/artifacts/artifact-atlas.png',uiPaper:'/assets/gameplay-art/home/ui/paper.png',uiJade:'/assets/gameplay-art/home/ui/jade.png',uiGold:'/assets/gameplay-art/home/ui/gold.png'});openingTotal=assets.length+2;
+await Promise.all(assets.map(([name,path])=>new Promise<void>((resolve,reject)=>{
+  if(images[name]){openingLoaded++;resolve();return;}
+  const im=new Image(),timer=setTimeout(()=>{im.onload=im.onerror=null;reject(new Error('连接超时，请检查网络后重试'));},25000);
+  im.onload=()=>{clearTimeout(timer);images[name]=im;openingLoaded++;resolve();};
+  im.onerror=()=>{clearTimeout(timer);reject(new Error('画卷未能载入，请重新连接'));};im.src=path;
+})).map(p=>p.catch(e=>{openingError=e.message;})));
+if(openingError)throw new Error(openingError);
+await Promise.all(['36px MaShanZheng','24px QingyunRosterText'].map(font=>new Promise<void>((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error('字体载入超时，请重新连接')),25000);
+  document.fonts.load(font).then(()=>{clearTimeout(timer);openingLoaded++;resolve();},()=>{clearTimeout(timer);reject(new Error('字体未能载入，请重新连接'));});
+})));
+if(model.disciples.notice||model.alchemy.notice||model.adventure.notice)throw new Error('存档读取失败，原记录已保留');
+const ground=images.arenaGround;if(ground){arenaCache=document.createElement('canvas');arenaCache.width=2200;arenaCache.height=2200;const context=arenaCache.getContext('2d')!;const scale=Math.max(2200/ground.width,2200/ground.height),width=ground.width*scale,height=ground.height*scale;context.drawImage(ground,(2200-width)/2,(2200-height)/2,width,height);}resize();const view=params.get('view');if(view&&['alchemy','exploration','dungeon','disciple'].includes(view))model.activate('nav:'+view);if(view==='training')model.activate('training:open');const requested=params.get('disciple');if(requested){model.activate('nav:disciple');model.tick(Date.now()+400);model.activate('detail:'+(model.disciples.find(requested)?.id??model.disciples.state.disciples[0].id));}requestAnimationFrame(frame);openingReady=true;}catch(error){openingError=error instanceof Error?error.message:'连接失败，请重试';}finally{openingRunning=false;}}
 const local=(ev:PointerEvent)=>{const rect=root.getBoundingClientRect();return {x:(ev.clientX-rect.left)/rect.width*750,y:(ev.clientY-rect.top)/rect.height*model.height};};
 root.addEventListener('pointerdown',ev=>{const p=local(ev);if(model.rogue.run&&!model.rogue.run.paused&&!model.rogue.run.choices.length&&model.rogue.run.status==='playing'&&p.x<430&&p.y>model.height*.45&&!(ev.target instanceof HTMLButtonElement)){joy={...p,dx:0,dy:0};root.setPointerCapture(ev.pointerId);ev.preventDefault();}else if(model.screen==='alchemy'&&elements.some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))swipe=p;},true);
 root.addEventListener('pointermove',ev=>{if(swipe&&Math.abs(local(ev).x-swipe.x)>45)root.setPointerCapture(ev.pointerId);if(!joy)return;const p=local(ev),dx=p.x-joy.x,dy=p.y-joy.y,m=Math.max(1,Math.hypot(dx,dy)/65);joy.dx=dx/m;joy.dy=dy/m;model.rogue.run?.setMove(joy.dx/65,joy.dy/65);});
@@ -106,10 +137,3 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&model.rogu
 window.addEventListener('resize',resize);
 (window as unknown as {home:HomeController}).home=model;
 void boot();
-
-
-
-
-
-
-

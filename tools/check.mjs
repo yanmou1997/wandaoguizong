@@ -1,6 +1,7 @@
 import './test-preserved.mjs';
 await import('./test-final-systems.mjs');
 await import('./test-exploration-artifacts.mjs');
+await import('./test-exploration-map.mjs');
 await import('./test-ux-seal.mjs');
 await import('./test-four-path.mjs');
 await import('./test-sword-vfx.mjs');
@@ -14,9 +15,13 @@ await import('./test-joystick.mjs');
 await import('./test-upgrade-transition.mjs');
 await import('./test-disciple-prototype.mjs');
 await import('./test-disciple-layout.mjs');
+await import('./test-recruit-game-ui.mjs');
+await import('./test-disciple-appearance.mjs');
 await import('./test-four-browser.mjs');
 await import('./test-realm-browser.mjs');
 await import('./test-exploration-browser.mjs');
 await import('./test-outgame-ui.mjs');
 await import('./test-preview-assets.mjs');
+await import('./capture-cultivation.mjs');
+await import('./test-disciple-phone-review.mjs');
 

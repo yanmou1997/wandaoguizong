@@ -9,12 +9,18 @@ from fontTools.ttLib import TTFont
 root = Path(__file__).parents[1]
 sources = [
     root / "assets/scripts/disciple/PrototypeDisciple.ts",
+    root / "assets/scripts/disciple/RosterPage.ts",
+    root / "assets/scripts/disciple/DiscipleTheme.ts",
+    root / "assets/scripts/disciple/PrototypeCultivation.ts",
+    root / "assets/scripts/disciple/RecruitPresentation.ts",
     root / "assets/scripts/disciple/DiscipleData.ts",
     root / "assets/scripts/disciple/TraitData.ts",
     root / "assets/scripts/progression/ArtifactData.ts",
     root / "assets/scripts/progression/RealmData.ts",
 ]
 characters = set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ◇❮❯·↑+/%：，。！？、─－（）()【】\n")
+# Only region headlines use the brush face; body copy uses the existing UI font.
+characters.update("青云山外云竹山林古修遗迹天渊禁地")
 for source in sources:
     characters.update(char for char in source.read_text(encoding="utf-8") if ord(char) >= 0x2E80)
 

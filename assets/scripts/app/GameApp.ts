@@ -1,7 +1,10 @@
+import {DISCIPLE_PORTRAITS} from '../disciple/DiscipleAppearance';
+import {StartupProgress, startupView} from '../ui/StartupView';
+import {ROSTER_ART} from '../disciple/RosterArt';
 import {CompactGraphics} from '../ui/CompactGraphics';
 import {RogueRenderer} from '../rogue/RogueRenderer';
 import {selectionMotion} from '../ui/SelectionMotion';
-import { _decorator, Component, Node, UITransform, Canvas, Camera, Layers, view, ResolutionPolicy, Color, Graphics, Label, Font, Sprite, SpriteFrame, Texture2D, resources, UIOpacity, tween, Tween, isValid, sys, Rect, Size, Vec2, AudioSource, AudioClip, game, Game, Mask, assetManager, input, Input, EventTouch, Vec3, profiler } from 'cc';
+import { _decorator, Component, Node, UITransform, Canvas, Camera, Layers, view, ResolutionPolicy, Color, Graphics, Label, Font, BitmapFont, Sprite, SpriteFrame, Texture2D, resources, UIOpacity, tween, Tween, isValid, sys, Rect, Size, Vec2, AudioSource, AudioClip, game, Game, Mask, assetManager, input, Input, EventTouch, Vec3, profiler } from 'cc';
 import { HomeController } from '../home/HomeController';
 import {GameModule} from './PhaseConfig';
 import { TRAITS } from '../disciple/TraitData';
@@ -20,6 +23,7 @@ export class GameApp extends Component {
   private camera!: Camera;
   private sprites = new Map<string,SpriteFrame>();
   private brushFont:Font|null=null;
+  private rosterFont:Font|null=null;
   private fontLoadingComplete=false;
   private croppedFrames = new Map<string,SpriteFrame>();
   private animated: {node: Node; item: Element; index: number}[] = [];
@@ -34,16 +38,31 @@ export class GameApp extends Component {
   private touchEnd=(event:EventTouch)=>{const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
   private renderPending = false;
   private startupError='';
+  private startup=new StartupProgress();
+  private startupAttemptAt=Date.now();
+  private startupPaint=0;
+  private startupRevealAt=0;
+  private loadingBundles=new Set<string>();
+  private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide'],disciple:['discipleLandscape','discipleFemale','discipleMale','discipleFemaleV2','discipleMaleV2','ritualFemale','ritualMale','successFemale','successMale','alchemyItems','artifactAtlas'],alchemy:['furnaceScene','discipleFemale','discipleMale'],exploration:['gameplayAtlas','discipleFemale','discipleMale'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['gameplayAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
-    if(module===GameModule.DISCIPLE&&this.model?.training)names.push('ritualFemale','ritualMale');
-    if(this.model?.breakthroughResult)names.push('successFemale','successMale');
+    if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
+    if(module!==GameModule.HOME)names.push(...DISCIPLE_PORTRAITS.map(p=>p.id));
     return names;
   }
-  private startupReady(){return !this.model.disciples.notice&&!this.model.alchemy.notice&&!this.model.adventure.notice&&this.model.pageReady(GameModule.HOME)&&this.model.pageReady(this.model.screen);}
-  private startupItems():Element[]{const h=this.model.height,issue=this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice,needed=[...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)],resourceFailed=needed.some(name=>this.failedSprites.has(name)),failed=!!issue||!!this.startupError||resourceFailed;return [{id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#18383B'}, {id:'startup-title',kind:'text',x:80,y:h*.34,w:590,h:75,text:'青 云 仙 宗',size:46,color:'#F4E3B4',align:'center'}, {id:'startup-state',kind:'text',x:76,y:h*.46,w:598,h:78,text:issue?'存档读取失败 · 原记录已保留':this.startupError||(resourceFailed?'资源加载失败，请重试':this.model.screen===GameModule.HOME?'正在载入宗门画卷与任务记录':'正在载入当前页面资源'),size:25,color:'#E4D7AD',align:'center'},...(failed?[{id:'startup-retry',kind:'panel' as const,x:191,y:h*.59,w:368,h:72,fill:'#3D766D',stroke:'#D8BD7E',radius:12,action:'page:retry'},{id:'startup-retry-label',kind:'text' as const,x:191,y:h*.59,w:368,h:72,text:'重试',size:28,color:'#FFF2D4',align:'center' as const}]:[])];}
+  private resourcesReady(){return !this.model.disciples.notice&&!this.model.alchemy.notice&&!this.model.adventure.notice&&this.model.pageReady(GameModule.HOME)&&this.model.pageReady(this.model.screen);}
+  private startupReady(){return this.startup.done&&this.resourcesReady();}
+  private startupFailure(){
+    if(this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice)return '存档读取失败，原记录已保留';
+    const needed=[...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)];
+    if(needed.some(name=>this.failedSprites.has(name)))return '画卷未能载入，请重新连接';
+    if(this.startupError)return this.startupError;
+    if(!this.resourcesReady()&&Date.now()-this.startupAttemptAt>25000)return '连接超时，请检查网络后重试';
+    return '';
+  }
+  private startupItems():Element[]{return startupView(this.model.height,this.startup.value,this.startupFailure(),Date.now()-this.startupAttemptAt>8000);}
   private syncJoystick() {
     const run=this.model.rogue.run,j=this.joystick;
     if(!j)return;
@@ -120,11 +139,11 @@ export class GameApp extends Component {
     this.camera.near = 0.1;
     this.camera.far = 2000;
     this.camera.visibility = Layers.Enum.UI_2D;
-    this.camera.clearColor = color('#18383B');
+    this.camera.clearColor = color('#142F35');
     canvas.cameraComponent = this.camera;
     canvas.alignCanvasWithScreen = false;
     this.model = new HomeController(1334,56,32,{getItem:key=>sys.localStorage.getItem(key),setItem:(key,value)=>sys.localStorage.setItem(key,value)});
-    this.model.pageReady=(module:GameModule)=>this.requiredNames(module).every(name=>this.sprites.has(name))&&(module!==GameModule.DISCIPLE||this.fontLoadingComplete);
+    this.model.pageReady=(module:GameModule)=>this.requiredNames(module).every(name=>this.sprites.has(name))&&(![GameModule.HOME,GameModule.DISCIPLE].includes(module)||this.fontLoadingComplete);
     const musicNode=new Node('MountainMusic'),effectNode=new Node('UIChime');this.node.addChild(musicNode);this.node.addChild(effectNode);
     this.musicAudio=musicNode.addComponent(AudioSource);this.musicAudio.playOnAwake=false;this.musicAudio.loop=true;this.musicAudio.volume=.3;this.effectAudio=effectNode.addComponent(AudioSource);this.effectAudio.playOnAwake=false;this.effectAudio.volume=.65;
     game.on(Game.EVENT_HIDE,this.pauseAudio);game.on(Game.EVENT_SHOW,this.resumeAudio);
@@ -139,17 +158,11 @@ export class GameApp extends Component {
         {path:'backgrounds/sect/spriteFrame',name:'sect'},
         {path:'backgrounds/disciple-landscape/texture',name:'discipleLandscape'},
         {path:'character/guide/spriteFrame',name:'guide'},
-        {path:'disciple/female/spriteFrame',name:'discipleFemale'},
-        {path:'disciple/male/spriteFrame',name:'discipleMale'},
-        {path:'disciple/female-v2/texture',name:'discipleFemaleV2'},
-        {path:'disciple/male-v2/texture',name:'discipleMaleV2'},
-        {path:'cultivation/ritual-female/texture',name:'ritualFemale'},
-        {path:'cultivation/ritual-male/texture',name:'ritualMale'},
-        {path:'cultivation/success-female/texture',name:'successFemale'},
-        {path:'cultivation/success-male/texture',name:'successMale'},
         {path:'ui/paper/spriteFrame',name:'uiPaper'},
         {path:'ui/jade/spriteFrame',name:'uiJade'},
         {path:'ui/gold/spriteFrame',name:'uiGold'},
+        ...DISCIPLE_PORTRAITS.map(p=>({path:p.path+'/texture',name:p.id})),
+        ...Object.entries(ROSTER_ART).map(([name,path])=>({path:path+'/texture',name})),
         {path:'alchemy/spirit-herb-v2/spriteFrame',name:'spiritHerb'},
         {path:'alchemy/alchemy-flame-v2/spriteFrame',name:'alchemyFlame'},
         {path:'alchemy/alchemy-items-v3/texture',name:'alchemyItems'},
@@ -172,33 +185,41 @@ export class GameApp extends Component {
       ],
     };
     const requestBundle=(bundleName:string,assets:{path:string;name:string}[])=>{
+      const generation=this.assetGeneration;
+      if(this.loadingBundles.has(bundleName))return;
+      this.loadingBundles.add(bundleName);
       assetManager.loadBundle(bundleName,(error,bundle)=>{
-        if(!isValid(this.node))return;
-        if(error){console.error('资源分包加载失败：'+bundleName,error);if(bundleName==='art-home')this.startupError=/network|timeout|fetch|download/i.test(String(error))?'网络失败，请检查连接后重试':'资源加载失败，请重试';this.model.onChange();return;}
+        if(!isValid(this.node)||generation!==this.assetGeneration)return;
+        this.loadingBundles.delete(bundleName);
+        if(error){for(const asset of assets)this.failedSprites.add(asset.name);console.error('资源分包加载失败：'+bundleName,error);if(bundleName==='art-home')this.startupError=/network|timeout|fetch|download/i.test(String(error))?'网络失败，请检查连接后重试':'资源加载失败，请重试';this.model.onChange();return;}
+        if(bundleName==='art-home'){
+          bundle.load('fonts/qingyun-brush',BitmapFont,(loadError,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体未能载入，请重新连接';this.render();return;}this.brushFont=font;this.fontLoadingComplete=!!this.rosterFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/qingyun-roster-text',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.rosterFont=font;this.fontLoadingComplete=!!this.brushFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+        }
         for(const asset of assets){
           if(this.sprites.has(asset.name))continue;
           const resolved=(loadError:Error|null,frame:SpriteFrame|null)=>{
-            if(!isValid(this.node))return;
+            if(!isValid(this.node)||generation!==this.assetGeneration)return;
             if(loadError){this.failedSprites.add(asset.name);console.error('绘图资源加载失败：'+bundleName+'/'+asset.path,loadError);if(bundleName==='art-home'&&(asset.name==='sect'||asset.name==='guide'))this.startupError='资源加载失败，请重试';}
             else if(frame){this.failedSprites.delete(asset.name);this.sprites.set(asset.name,frame);this.invalidatePageCache();if(this.model.pageReady(GameModule.HOME))this.startupError='';}
             this.render();
           };
           if(asset.path.endsWith('/texture'))bundle.load(asset.path,Texture2D,(loadError,texture)=>{
+            if(!isValid(this.node)||generation!==this.assetGeneration)return;
             if(loadError||!texture){resolved(loadError??new Error('纹理为空'),null);return;}
             const frame=new SpriteFrame();frame.texture=texture;frame.rect=new Rect(0,0,texture.width,texture.height);frame.originalSize=new Size(texture.width,texture.height);resolved(null,frame);
           });
           else bundle.load(asset.path,SpriteFrame,(loadError,frame)=>resolved(loadError,frame??null));
         }
         if(bundleName==='art-home'){
-          bundle.load('fonts/ma-shan-zheng-ui',Font,(loadError,font)=>{if(!isValid(this.node))return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体资源加载失败，请重试';this.render();return;}this.brushFont=font;this.fontLoadingComplete=true;this.invalidatePageCache();this.render();});
-          bundle.load('audio/mountain',AudioClip,(loadError,clip)=>{if(!isValid(this.node))return;if(loadError){console.warn('背景音乐加载失败',loadError);return;}this.musicAudio.clip=clip;this.syncAudio();});
+          bundle.load('audio/mountain',AudioClip,(loadError,clip)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError){console.warn('背景音乐加载失败',loadError);return;}this.musicAudio.clip=clip;this.syncAudio();});
           const cues=['chime','nav-home','nav-disciple','nav-alchemy','nav-exploration','nav-dungeon','reveal-common','reveal-gold','reveal-red','disciple-select','disciple-train','disciple-breakthrough','disciple-dismiss','alchemy-select','alchemy-start','alchemy-ready','alchemy-claim','alchemy-fail','explore-start','explore-event','explore-return','dungeon-enter','dungeon-victory','dungeon-defeat','combat-sword','combat-scholar','combat-beast','combat-warning'];
-          for(const name of cues)bundle.load('audio/'+name,AudioClip,(loadError,clip)=>{if(!isValid(this.node))return;if(loadError){console.warn('音效加载失败：'+name,loadError);return;}this.effectClips.set(name,clip);if(name==='chime')this.effectAudio.clip=clip;});
+          for(const name of cues)bundle.load('audio/'+name,AudioClip,(loadError,clip)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError){console.warn('音效加载失败：'+name,loadError);return;}this.effectClips.set(name,clip);if(name==='chime')this.effectAudio.clip=clip;});
         }
       });
     };
     for(const [bundleName,assets] of Object.entries(bundleAssets))requestBundle(bundleName,assets);
-    this.model.retryPageAssets=()=>{if(this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice){game.restart();return;}this.startupError='';for(const [bundleName,assets] of Object.entries(bundleAssets))if(assets.some(asset=>!this.sprites.has(asset.name))||(bundleName==='art-home'&&!this.fontLoadingComplete))requestBundle(bundleName,assets);};
+    this.model.retryPageAssets=()=>{if(this.model.disciples.notice||this.model.alchemy.notice||this.model.adventure.notice){game.restart();return;}this.assetGeneration++;this.loadingBundles.clear();this.startupError='';this.failedSprites.clear();this.startupAttemptAt=Date.now();this.renderPending=true;for(const [bundleName,assets] of Object.entries(bundleAssets))if(assets.some(asset=>!this.sprites.has(asset.name))||(bundleName==='art-home'&&!this.fontLoadingComplete))requestBundle(bundleName,assets);};
   }
   private resize() {
     const frame = view.getFrameSize();
@@ -211,14 +232,29 @@ export class GameApp extends Component {
     this.render();
   }
   private cacheKey(){
-    if(!this.startupReady())return '';
+    if(!this.startupReady())return 'startup';
     if(this.model.breakthroughResult)return 'breakthrough/'+(Date.now()-this.model.breakthroughAt<1350?'ritual':'result');
     if(this.model.rogue.run||this.model.pendingScreen||this.model.modal||this.model.modalGhost.length||this.model.picker||this.model.receipt||this.model.journalOpen||this.model.toast)return '';
     return [this.model.screen,this.model.training?'training':'',this.model.breakthroughOpen?'breakthrough':'',this.model.training?this.model.trainingId:this.model.selectedId,this.model.rogue.menu].join('/');
   }
-  private invalidatePageCache(){for(const entry of this.pageCache.values())if(entry.node!==this.content&&isValid(entry.node))entry.node.destroy();this.pageCache.clear();this.activePageKey='';}
+  private invalidatePageCache(){for(const [key,entry] of this.pageCache)if(entry.node!==this.content&&isValid(entry.node)&&!(key==='startup'&&this.startup.done))entry.node.destroy();this.pageCache.clear();this.activePageKey='';}
   private swapPage(old:Node|undefined,oldKey:string,next:Node,nextKey:string){
     if(!old||old===next)return;
+    if(oldKey==='startup'&&nextKey!=='startup'){
+      this.model.lockUntil=Math.max(this.model.lockUntil,Date.now()+360);
+      this.startupRevealAt=Date.now();
+      this.pageCache.delete('startup');
+      const opacity=next.getComponent(UIOpacity)??next.addComponent(UIOpacity);opacity.opacity=0;
+      tween(opacity).to(.36,{opacity:255}).start();
+      // Keep the curtain independent of page-cache invalidations as background assets finish.
+      this.scheduleOnce(()=>{if(isValid(old)){old.removeFromParent();old.destroy();}},.36);return;
+    }
+    const revealRemaining=360-(Date.now()-this.startupRevealAt);
+    if(this.startupRevealAt&&revealRemaining>0&&nextKey!=='startup'){
+      const opacity=next.getComponent(UIOpacity)??next.addComponent(UIOpacity);opacity.opacity=255*(1-revealRemaining/360);
+      tween(opacity).to(revealRemaining/1000,{opacity:255}).start();
+      old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;
+    }
     // The bottom navigation is inside each page. A whole-page tween moves it and
     // causes a visible jump when opening the disciple module; swap these pages in place.
     if(oldKey.startsWith('disciple/')||nextKey.startsWith('disciple/')){old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;}
@@ -242,11 +278,11 @@ export class GameApp extends Component {
   }
   private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
     if(cached.items.length!==items.length)return false;
-    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||old.motion!==item.motion||old.clip!==item.clip||old.fit!==item.fit||old.rotation!==item.rotation)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
     for(let i=0;i<items.length;i++){
       const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
       if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}
-      if(item.kind==='text'){const label=node.getComponent(Label)!;if(label.string!==item.text)label.string=item.text??'';if(old.color!==item.color)label.color=color(item.color!);if(old.size!==item.size)label.fontSize=item.size!;}
+      if(item.kind==='text'){const label=node.getComponent(Label)!;if(label.string!==item.text)label.string=item.text??'';if(old.color!==item.color)label.color=color(item.color!);if(old.size!==item.size)label.fontSize=item.size!;if(old.size!==item.size||old.lineHeight!==item.lineHeight)label.lineHeight=(item.lineHeight??item.size!*1.5)*(label.font instanceof BitmapFont?label.font.fontSize/item.size!:1);}
       else if(item.kind==='panel'&&(old.fill!==item.fill||old.stroke!==item.stroke||old.w!==item.w||old.h!==item.h||old.strokeWidth!==item.strokeWidth||JSON.stringify(old.gradient)!==JSON.stringify(item.gradient)))this.redrawPanel(node,item);
       if(old.opacity!==item.opacity){const opacity=node.getComponent(UIOpacity);if(opacity)opacity.opacity=(item.opacity??1)*255;}
     }
@@ -291,10 +327,15 @@ export class GameApp extends Component {
       node.addComponent(UITransform).setContentSize(item.w,item.h);
       if(item.kind==='text') {
         const label = node.addComponent(Label);
+        label.overflow=Label.Overflow.SHRINK;
         label.string=item.text!; label.fontSize=item.size!; label.lineHeight=item.lineHeight??item.size!*1.5;
-        if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else label.fontFamily='KaiTi'; label.color=color(item.color!);
+        if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
+        // Cocos SHRINK scales bitmap lineHeight by fontSize / originalSize.
+        // Our layout stores screen-space line heights, so convert to font units.
+        if(label.font instanceof BitmapFont)label.lineHeight=(item.lineHeight??item.size!*1.5)*label.font.fontSize/item.size!;
         label.horizontalAlign=item.align==='left'?Label.HorizontalAlign.LEFT:Label.HorizontalAlign.CENTER;
         label.verticalAlign=Label.VerticalAlign.CENTER; label.overflow=Label.Overflow.SHRINK;
+        node.getComponent(UITransform)!.setContentSize(item.w,item.h);
       } else if(item.kind==='panel'&&item.skin&&this.sprites.has('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))){
         const sprite=node.addComponent(Sprite),frame=this.sprites.get('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))!;
         frame.insetLeft=16;frame.insetRight=16;frame.insetTop=16;frame.insetBottom=16;
@@ -302,7 +343,7 @@ export class GameApp extends Component {
         node.getComponent(UITransform)!.setContentSize(item.w,item.h);
       } else if(item.kind==='image' && this.sprites.has(item.image!)) {
         let imageNode=node;
-        if(item.clip){node.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
+        if(item.clip){node.addComponent(Mask).type=item.clipShape==='ellipse'?Mask.Type.GRAPHICS_ELLIPSE:Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
         const sprite = imageNode.addComponent(Sprite); sprite.spriteFrame=this.sprites.get(item.image!)!;
         if(item.crop){
           const key=item.image+JSON.stringify(item.crop);
@@ -319,7 +360,7 @@ export class GameApp extends Component {
         // Fit character; fill scene without stretching. Overscan is intentional behind fixed UI.
         const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');
         const scale=cover?Math.max(item.w/original.width,item.h/original.height):Math.min(item.w/original.width,item.h/original.height);
-        imageNode.getComponent(UITransform)!.setContentSize(original.width*scale,original.height*scale);
+        imageNode.getComponent(UITransform)!.setContentSize(item.fit==='stretch'?item.w:original.width*scale,item.fit==='stretch'?item.h:original.height*scale);
       } else if(item.kind==='icon'&&item.icon==='stone'&&this.sprites.has('alchemyItems')){
         const crop=alchemyIconCrop('spirit_stone'),key='alchemyItems'+JSON.stringify(crop);
         if(!this.croppedFrames.has(key)){
@@ -336,7 +377,7 @@ export class GameApp extends Component {
       } else {
         const g=node.addComponent(CompactGraphics);
         if(item.kind==='icon') {
-          g.strokeColor=color(item.color!);g.lineWidth=2.2;
+          g.strokeColor=color(item.color!);g.lineWidth=item.strokeWidth??2.2;
           for(const line of iconLines(item.icon!)) { g.moveTo((line[0]/48-0.5)*item.w,(0.5-line[1]/48)*item.h); for(let k=2;k<line.length;k+=2) g.lineTo((line[k]/48-0.5)*item.w,(0.5-line[k+1]/48)*item.h); g.stroke(); }
         } else if(item.kind==='cloud') {
           g.fillColor=color('#F7F3E8');
@@ -362,7 +403,7 @@ export class GameApp extends Component {
       }
       if(item.opacity!==undefined) node.addComponent(UIOpacity).opacity=item.opacity*255;
       if(item.motion||item.transition||item.counter){if(!node.getComponent(UIOpacity))node.addComponent(UIOpacity);}
-      if(item.motion||item.transition||item.counter) this.animated.push({node,item,index:this.animated.length});
+      if(item.motion||item.transition||item.counter||item.camera) this.animated.push({node,item,index:this.animated.length});
       if(item.action) {
         if(item.hit){const tr=node.getComponent(UITransform)!;tr.setContentSize(item.hit.w,item.hit.h);tr.setAnchorPoint((item.x+item.w/2-item.hit.x)/item.hit.w,1-(item.y+item.h/2-item.hit.y)/item.hit.h);}
         groups.push({item,node});
@@ -396,7 +437,14 @@ export class GameApp extends Component {
     }
   }
   update(dt: number) {
-    this.elapsed+=dt;this.syncJoystick();this.model.tick(Date.now());
+    this.elapsed+=dt;
+    if(!this.startup.done){
+      const names=[...new Set([...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)])];
+      const fraction=(names.filter(name=>this.sprites.has(name)).length+Number(!!this.brushFont)+Number(!!this.rosterFont))/(names.length+2);
+      this.startup.tick(dt,fraction,this.resourcesReady(),!!this.startupFailure());
+      this.startupPaint+=dt;if(this.startupPaint>=.04||this.startup.done){this.startupPaint=0;this.renderPending=true;}
+    }
+    this.syncJoystick();this.model.tick(Date.now());
     const now=Date.now(),alchemyJob=this.model.alchemy.state.job;
     if(alchemyJob&&now>=alchemyJob.endsAt&&this.lastAlchemyReady!==alchemyJob.id&&this.model.screen===GameModule.ALCHEMY){this.lastAlchemyReady=alchemyJob.id;this.playEffect('alchemy-ready',.45);}else if(!alchemyJob)this.lastAlchemyReady=0;
     const expedition=this.model.adventure.state.expedition;
@@ -414,6 +462,7 @@ export class GameApp extends Component {
     if(this.model.rogue.run&&this.worldRenderer){const elements=this.model.rogue.world(this.model.height);if(this.joystick){const j=this.joystick;elements.push({id:'joy-ring',kind:'panel',x:j.x-65,y:j.y-65,w:130,h:130,fill:'#75A9A433',stroke:'#D4D8AD',radius:65},{id:'joy-knob',kind:'panel',x:j.x+j.dx-26,y:j.y+j.dy-26,w:52,h:52,fill:'#AACFC2AA',stroke:'#EAE1B9',radius:26});}this.worldRenderer.draw(elements);}
     for(const {node,item,index} of this.animated) {
       const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;if(numeric)node.getComponent(Label)!.string=display;
+      if(item.camera){const art=node.getChildByName('ClippedArt');if(art){const c=selectionMotion(item.camera,Date.now());art.setScale(c.scale,c.scale,1);art.setPosition(c.dx,-c.dy);}}
       if(item.transition){const t=selectionMotion(item.transition,Date.now());const ox=item.transition.originX??item.x+item.w/2,oy=item.transition.originY??item.y+item.h/2;node.setPosition(ox+(item.x+item.w/2-ox)*t.scale+t.dx,-(oy+(item.y+item.h/2-oy)*t.scale+t.dy));node.setScale(t.scale,t.scale,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??1)*255*t.alpha;if(t.done)delete item.transition;}
       if(item.motion==='float')node.setPosition(item.x+item.w/2,-(item.y+item.h/2+Math.sin(this.elapsed*2.22)*9));
       if(item.motion==='flame'){const pulse=Math.sin(this.elapsed*6.1+item.x*.11);node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*3.8+index)*2,-(item.y+item.h/2+pulse*5));node.setScale(1+pulse*.075,1-pulse*.09,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??.72)*255*(.78+.22*Math.sin(this.elapsed*5.1+item.x*.17)**2);}
@@ -430,5 +479,3 @@ export class GameApp extends Component {
   }
   onDestroy() { input.off(Input.EventType.TOUCH_START,this.touchStart,this);input.off(Input.EventType.TOUCH_MOVE,this.touchMove,this);input.off(Input.EventType.TOUCH_END,this.touchEnd,this);input.off(Input.EventType.TOUCH_CANCEL,this.touchEnd,this);this.worldRenderer?.destroy(); view.off('canvas-resize',this.resize,this);game.off(Game.EVENT_HIDE,this.pauseAudio);game.off(Game.EVENT_SHOW,this.resumeAudio);for(const entry of this.pageCache.values())if(isValid(entry.node))entry.node.destroy();this.pageCache.clear();for(const frame of this.croppedFrames.values())frame.destroy(); }
 }
-
-

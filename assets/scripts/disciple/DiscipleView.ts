@@ -27,7 +27,7 @@ class Builder {
 export function disciplePage(disciples:Disciple[],top:number,bottom:number,filter:RosterFilter,sort:RosterSort,page:number,selected?:Disciple,info?:DetailInfo,levels:Record<string,CultivationState>={},activity:(id:string)=>ActivityState=()=>ActivityState.IDLE,height=bottom+140,pathFilter:RosterPathFilter=PATHS.includes(filter as typeof PATHS[number])?filter as RosterPathFilter:'全部',stateFilter:RosterStateFilter=['空闲','忙碌','可突破','游历中'].includes(filter)?filter as RosterStateFilter:'全部'):Element[]{
   if(selected)return discipleDossier(selected,top,bottom,info,height);
   const visibleForArt=sortedRoster(disciples,filter,sort,levels,activity,pathFilter,stateFilter);
-  return approvedRoster(visibleForArt,height,Math.max(1,Math.ceil(visibleForArt.length/4)),Math.min(page,Math.max(0,Math.ceil(visibleForArt.length/4)-1)),filter,sort,levels,activity,bottom,disciples.length,pathFilter,stateFilter);
+  return approvedRoster(visibleForArt,height,Math.max(1,Math.ceil(visibleForArt.length/4)),Math.min(page,Math.max(0,Math.ceil(visibleForArt.length/4)-1)),filter,sort,levels,activity,bottom,disciples.length,pathFilter,stateFilter,top+52);
 }
 
 export type DiscipleModal = {kind:'recruit'}|{kind:'result'|'dismiss'|'portrait'|'biography'|'options';id:string};

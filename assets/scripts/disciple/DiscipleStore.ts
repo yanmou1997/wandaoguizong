@@ -1,5 +1,6 @@
 import { Disciple, generateDisciple, initialSect, PATHS, QUALITIES, RECRUIT_RULES, ROOTS, SectSave, TRAITS } from './DiscipleData';
 import {migrateTrait} from './TraitData';
+import {assignPortrait,bindPortraits,disciplePortrait} from './DiscipleAppearance';
 import {SAVE_SCHEMA_VERSION} from '../progression/SaveSchema';
 export interface SaveStorage { getItem(key:string): string|null; setItem(key:string,value:string): void; transaction?<T>(work:()=>T):T; reserveAction?(actionId:string):boolean }
 export const SAVE_KEY='qingyun.sect.v1';
@@ -31,7 +32,7 @@ export class DiscipleStore {
     if(!storage)return;
     try {
       const raw=storage.getItem(SAVE_KEY);
-      if(raw){const saved=this.migrate(JSON.parse(raw));if(validSave(saved))this.state=saved;else this.unreadable();}
+      if(raw){const saved=this.migrate(JSON.parse(raw));if(validSave(saved))this.state={...saved,disciples:bindPortraits(saved.disciples)};else this.unreadable();}
     } catch { this.unreadable(); }
   }
   private migrate(input:any):SectSave{
@@ -53,13 +54,14 @@ export class DiscipleStore {
   candidates():Disciple[]{
     // Stable offers for this recruitment: reopening or reloading cannot reroll them.
     let seed=(this.state.nextId*2654435761)>>>0;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-    return [0,1,2].map(()=>generateDisciple(this.state.nextId,random));
+    const used=new Set(this.state.disciples.map(disciplePortrait));
+    return [0,1,2].map(()=>assignPortrait(generateDisciple(this.state.nextId,random),used));
   }
   recruit(candidate?:number,actionId?:string):Result<Disciple>{
     if(candidate!==undefined&&(!Number.isInteger(candidate)||candidate<0||candidate>2))return {ok:false,message:'请选择有效的求道者。'};
     if(this.state.disciples.length>=RECRUIT_RULES.capacity)return {ok:false,message:'弟子名额已满，请先整理名册。'};
     if(this.state.tokens<RECRUIT_RULES.cost)return {ok:false,message:'招募令不足，可通过探索与试炼获得。'};
-    const disciple=candidate===undefined?generateDisciple(this.state.nextId,this.random):this.candidates()[candidate];
+    const disciple=candidate===undefined?assignPortrait(generateDisciple(this.state.nextId,this.random),new Set(this.state.disciples.map(disciplePortrait))):this.candidates()[candidate];
     const result=this.commit({...this.state,tokens:this.state.tokens-RECRUIT_RULES.cost,nextId:this.state.nextId+1,disciples:[...this.state.disciples,disciple]},actionId);
     return result.ok?{ok:true,value:disciple}:result;
   }

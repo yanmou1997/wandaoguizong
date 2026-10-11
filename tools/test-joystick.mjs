@@ -6,9 +6,12 @@ export class Component {}
 export class Vec3 { constructor(x,y,z){this.x=x;this.y=y;this.z=z;} }
 export class UITransform {}
 export const _decorator={ccclass:()=>target=>target};
-export const input={},Input={},Node={},Canvas={},Camera={},Layers={},view={},ResolutionPolicy={},Color={},Graphics={},Label={},Font={},Sprite={},SpriteFrame={},Texture2D={},resources={},UIOpacity={},tween={},Tween={stopAllByTarget(){}},isValid={},sys={},Rect={},Size={},Vec2={},AudioSource={},AudioClip={},game={},Game={},Mask={},assetManager={},profiler={hideStats(){}};
+export const input={},Input={},Node={},Canvas={},Camera={},Layers={},view={},ResolutionPolicy={},Color={},Graphics={},Label={},Font={},BitmapFont=class {},Sprite={},SpriteFrame={},Texture2D={},resources={},UIOpacity={},tween={},Tween={stopAllByTarget(){}},isValid={},sys={},Rect={},Size={},Vec2={},AudioSource={},AudioClip={},game={},Game={},Mask={},assetManager={},profiler={hideStats(){}};
 `;
 const stubs={
+  DiscipleAppearance:'export const DISCIPLE_PORTRAITS=[];',
+  StartupView:'export class StartupProgress {} export const startupView=()=>[];',
+  RosterArt:'export const ROSTER_ART={};',
   CompactGraphics:'export class CompactGraphics {}',
   RogueRenderer:'export class RogueRenderer {}',
   SelectionMotion:'export const selectionMotion=()=>({});',
