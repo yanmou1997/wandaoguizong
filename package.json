@@ -1,6 +1,6 @@
 {
   "name": "qingyun-sect",
-  "version": "0.7.33",
+  "version": "0.7.34",
   "private": true,
   "engines": {
     "node": ">=20"

@@ -15,59 +15,103 @@ export class StartupProgress {
   }
 }
 
-/** No downloaded textures or fonts: the opening remains intact on a cold/offline start. */
-export function startupView(h:number,progress:number,error='',slow=false,time=Date.now()/1000):Element[]{
+type Point={x:number;y:number};
+const shard=[.5,0,1,.5,.5,1,0,.5];
+
+/** Keep the painted button and the browser's transparent hit area in sync. */
+export function startupRetryBounds(h:number){return {x:255,y:Math.min(h*.73+88,h-90),w:240,h:66};}
+
+function polygon(id:string,points:Point[],fill:string,opacity=1,stroke?:string):Element{
+  const x=Math.min(...points.map(p=>p.x)),y=Math.min(...points.map(p=>p.y));
+  const w=Math.max(1,Math.max(...points.map(p=>p.x))-x),h=Math.max(1,Math.max(...points.map(p=>p.y))-y);
+  return {id,kind:'panel',x,y,w,h,fill,opacity,stroke,strokeWidth:1,points:points.flatMap(p=>[(p.x-x)/w,(p.y-y)/h])};
+}
+
+/** Shapes are transformed directly so Cocos can reuse the same nodes each frame. */
+function sword(items:Element[],id:string,x:number,y:number,scale:number,angle:number,hero=false){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const part=(name:string,coords:number[],fill:string,opacity=1,stroke?:string)=>{
+    const points:Point[]=[];
+    for(let i=0;i<coords.length;i+=2)points.push({x:x+(coords[i]*c-coords[i+1]*s)*scale,y:y+(coords[i]*s+coords[i+1]*c)*scale});
+    items.push(polygon(id+'-'+name,points,fill,opacity,stroke));
+  };
+  part('glow',[-3,-184,-29,-140,-23,-22,0,2,23,-22,29,-140,3,-184],'#76DCC9',.08);
+  part('blade',[0,-170,-14,-137,-11,-26,0,-9,11,-26,14,-137],'#90C8C8',1,'#C5E8DD');
+  part('edge',[0,-170,0,-12,11,-26,14,-137],'#E4F5E8');
+  part('fuller',[0,-152,-3,-133,-2,-32,0,-23,2,-32,3,-133],'#27787D',.8);
+  part('guard',[-43,-27,-27,-24,-14,-16,14,-16,27,-24,43,-27,35,-12,13,-5,-13,-5,-35,-12],'#BEA773',1,'#EAD7A0');
+  part('grip',[-6,-7,-7,43,0,50,7,43,6,-7],'#254B50',1,'#93AF9B');
+  if(hero){
+    for(let i=0;i<3;i++)part('binding-'+i,[-6,5+i*12,6,8+i*12,6,11+i*12,-6,8+i*12],'#CCB783');
+    part('tassel',[0,55,-3,77,-12,101,-6,92,-4,112,4,95,3,76,3,55],'#C7B081',.7);
+  }
+  part('pommel',[0,43,-9,51,0,62,9,51],'#D6C28D',1,'#F2E3B5');
+}
+
+function flight(p:number,lane:number,cy:number,scale:number):Point{
+  return {x:lane?880-1010*p:-130+1010*p,y:cy+scale*(125-245*p+(lane?-48:48)*Math.sin(p*Math.PI*2))};
+}
+
+function trail(id:string,phase:number,lane:number,cy:number,scale:number,width:number,fill:string,opacity:number):Element{
+  const left:Point[]=[],right:Point[]=[];
+  for(let i=0;i<=18;i++){
+    const t=i/18,p=phase-(1-t)*.3,a=flight(p,lane,cy,scale),b=flight(p+.001,lane,cy,scale);
+    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),r=Math.sin(t*Math.PI*.8)*width*scale;
+    left.push({x:a.x-dy/length*r,y:a.y+dx/length*r});right.push({x:a.x+dy/length*r,y:a.y-dx/length*r});
+  }
+  return polygon(id,[...left,...right.reverse()],fill,opacity);
+}
+
+/** A silent sword-and-cloud opening, available before textures or fonts download. */
+export function startupView(h:number,progress:number,error='',_slow=false,time=Date.now()/1000):Element[]{
   progress=Math.max(0,Math.min(1,progress));
-  const p=Math.floor(progress*100),y=h*.73,cx=375,cy=h*.46;
+  const cx=375,cy=h*.43,scale=Math.min(1,h/1125),retry=startupRetryBounds(h);
+  const y=error?Math.min(h*.73,retry.y-90):h*.73;
   const items:Element[]=[
-    {id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#142F35',radius:0},
-    {id:'startup-far',kind:'panel',x:-35,y:h*.42,w:820,h:h*.38,fill:'#25474A',radius:0,points:[0,.65,.16,.24,.27,.46,.43,0,.57,.4,.73,.12,.88,.46,1,.25,1,1,0,1]},
-    {id:'startup-mid',kind:'panel',x:-30,y:h*.51,w:810,h:h*.33,fill:'#1D3E43',radius:0,points:[0,.3,.14,.5,.3,.06,.46,.53,.62,.2,.76,.58,.91,.18,1,.48,1,1,0,1]},
-    {id:'startup-near',kind:'panel',x:0,y:h*.62,w:750,h:h*.38,fill:'#142F35',radius:0,points:[0,.18,.2,0,.42,.24,.68,.07,1,.25,1,1,0,1]},
-    {id:'startup-mist-left',kind:'panel',x:-80,y:h*.55,w:470,h:65,fill:'#B5C8B810',motion:'cloud',points:[0,.8,.18,.55,.38,.6,.61,.24,.79,.45,1,.66,.68,.6,.35,.85]},
-    {id:'startup-mist-right',kind:'panel',x:430,y:h*.62,w:420,h:52,fill:'#B5C8B812',motion:'cloud',points:[0,.8,.18,.55,.38,.6,.61,.24,.79,.45,1,.66,.68,.6,.35,.85]},
-    {id:'startup-title',kind:'text',x:50,y:h*.17,w:650,h:92,text:'万 道 归 宗 录',font:'serif',size:54,color:'#F1E5C7',align:'center'},
-    {id:'startup-subtitle',kind:'text',x:70,y:h*.17+95,w:610,h:48,text:'聚 天 地 灵 气 · 启 万 道 仙 途',font:'serif',size:21,color:'#B8C6BC',align:'center'},
-    {id:'startup-track',kind:'panel',x:150,y,w:450,h:5,fill:'#365056',radius:2},
-    {id:'startup-progress',kind:'panel',x:150,y,w:Math.max(2,450*progress),h:5,fill:'#D7BB7F',radius:2},
-    {id:'startup-state',kind:'text',x:65,y:y+24,w:620,h:48,text:error||(p===100?'山门已启 · 即刻入宗':slow?'云路稍远，请稍候…':p<65?'聚拢云海 · 寻访山门':'展开画卷 · 恭候归来'),size:23,color:error?'#F1C0A6':'#D7DDCD',align:'center'},
-    {id:'startup-percent',kind:'text',x:275,y:y+73,w:200,h:36,text:error?'':p+'%',size:20,color:'#A6B8B0',align:'center'},
-    {id:'startup-footer',kind:'text',x:80,y:h-94,w:590,h:36,text:'云海深处，静候仙缘',font:'serif',size:19,color:'#809E98',align:'center'},
+    {id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#0A202B',gradient:['#081923','#15343B'],radius:0},
+    {id:'startup-light',kind:'panel',x:cx-170*scale,y:cy-310*scale,w:340*scale,h:620*scale,points:[.48,0,.52,0,1,1,0,1],fill:'#73B8AE',opacity:.035},
+    {id:'startup-far',kind:'panel',x:-50,y:h*.4,w:850,h:h*.39,fill:'#2B5058',points:[0,.5,.08,.4,.12,.27,.15,.32,.18,.12,.2,.1,.23,.37,.29,.47,.35,.4,.39,.34,.42,.36,.46,.22,.49,0,.51,.06,.55,.33,.57,.3,.6,.46,.67,.48,.7,.39,.74,.15,.77,.24,.8,.07,.82,.16,.86,.4,.93,.35,1,.54,1,1,0,1]},
+    {id:'startup-mid',kind:'panel',x:-35,y:h*.52,w:820,h:h*.31,fill:'#1F424A',points:[0,.35,.07,.21,.12,.02,.14,.1,.17,.43,.23,.54,.28,.37,.3,.42,.34,.18,.37,.24,.4,.58,.48,.63,.53,.44,.58,.29,.61,.36,.66,.55,.71,.31,.75,0,.78,.11,.83,.46,.9,.57,1,.39,1,1,0,1]},
+    {id:'startup-rock-left',kind:'panel',x:-40,y:h*.62,w:240,h:h*.38,fill:'#12333C',points:[0,.14,.25,.28,.4,.06,.46,.02,.52,.08,.57,.32,.69,.5,.78,.58,1,.76,1,1,0,1]},
+    {id:'startup-rock-right',kind:'panel',x:570,y:h*.59,w:220,h:h*.41,fill:'#102E37',points:[0,.81,.17,.68,.23,.46,.35,.35,.42,.06,.48,0,.57,.11,.65,.44,.77,.59,1,.4,1,1,0,1]},
   ];
-  // Insert behind the progress UI; all shapes are available before any asset download.
-  const aura:Element[]=[
-    {id:'startup-moon',kind:'panel',x:cx-185,y:cy-185,w:370,h:370,radius:185,fill:'#6CE4CC',opacity:.035},
-    {id:'startup-halo',kind:'panel',x:cx-77,y:cy-77,w:154,h:154,radius:77,fill:'#153F42',stroke:'#CFDDA0',strokeWidth:1,opacity:.8},
-  ];
-  const diamond=[.5,0,1,.5,.5,1,0,.5];
-  for(let i=0;i<2;i++)aura.push({id:'startup-seal-'+i,kind:'panel',x:cx-113,y:cy-113,w:226,h:226,fill:'#FFFFFF00',stroke:i?'#82CDBD':'#D9C991',strokeWidth:1,points:i?[.15,.15,.85,.15,.85,.85,.15,.85]:diamond,opacity:.28+.1*Math.sin(time+i)});
-  for(let i=0;i<5;i++){
-    const r=66+i*20;
-    aura.push({id:'startup-aura-'+i,kind:'panel',x:cx-r,y:cy-r,w:r*2,h:r*2,radius:r,fill:'#6CE4CC',opacity:(.015+.006*Math.sin(time*2-i*.6)),stroke:'#81CFC5',strokeWidth:.6});
+  // Long, soft-edged bands drift through the mountain layers without forming a ring.
+  for(let band=0;band<5;band++){
+    const points:Point[]=[],bottom:Point[]=[],base=h*(.57+band*.085),drift=Math.sin(time*.15+band)*65;
+    for(let i=0;i<=22;i++){
+      const u=i/22,x=-130+u*1010+drift,z=base+Math.sin(u*7+band+time*.13)*18*scale;
+      const thickness=Math.sin(u*Math.PI)*(18+band*6)*scale;
+      points.push({x,y:z-thickness});bottom.push({x,y:z+thickness});
+    }
+    items.push(polygon('startup-mist-'+band,[...points,...bottom.reverse()],'#97C4BC',.035+band*.006));
   }
-  for(const [i,r] of [100,135,164].entries())aura.push({id:'startup-ring-'+i,kind:'panel',x:cx-r,y:cy-r,w:r*2,h:r*2,radius:r,fill:'#FFFFFF00',stroke:i===1?'#D6BD7C':'#72AFA4',strokeWidth:i===1?1.6:1,opacity:.55});
-  // Counter-rotating constellations and comet tails keep animating at stalled progress.
-  for(let ring=0;ring<2;ring++)for(let i=0;i<32;i++){
-    const a=i*Math.PI/16+time*(ring?-.32:.24),r=ring?164:135;
-    const size=i%8===0?7:3,alpha=.22+.7*Math.pow((i%8)/7,2);
-    aura.push({id:'startup-orbit-'+ring+'-'+i,kind:'panel',x:cx+Math.cos(a)*r-size/2,y:cy+Math.sin(a)*r-size/2,w:size,h:size,radius:size/2,fill:ring?'#A4F1DD':'#F6DA91',opacity:alpha});
+  for(let i=0;i<16;i++){
+    const phase=(time*.085+i/16)%1,size=(i%4===0?5:3)*scale;
+    items.push({id:'startup-dust-'+i,kind:'panel',x:125+(i*137%500)+Math.sin(time*.4+i)*14,y:cy+(210-phase*460)*scale,w:size,h:size*1.8,points:shard,fill:i%3?'#92DDCF':'#E6D1A0',opacity:Math.sin(phase*Math.PI)*.55});
   }
-  for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5-Math.PI/2+Math.sin(time*.4)*.08,r=100;
-    aura.push({id:'startup-rune-'+i,kind:'text',x:cx+Math.cos(a)*r-20,y:cy+Math.sin(a)*r-20,w:40,h:40,text:['金','木','水','火','土'][i],font:'serif',size:22,color:'#E9D6A0',align:'center',opacity:.72+.2*Math.sin(time*2+i)});
+  const phases=[(time*.24)%1,(time*.19+.54)%1];
+  for(let lane=0;lane<2;lane++){
+    const phase=phases[lane];
+    items.push(trail('startup-wake-'+lane,phase,lane,cy,scale,12,'#6CD8C9',.045));
+    items.push(trail('startup-trail-'+lane,phase,lane,cy,scale,3.5,'#80CCBD',.25));
+    items.push(trail('startup-thread-'+lane,phase,lane,cy,scale,.7,'#DBF0CC',.8));
+    const a=flight(phase,lane,cy,scale),b=flight(phase+.001,lane,cy,scale);
+    sword(items,'startup-flying-sword-'+lane,a.x,a.y,.36*scale,Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2);
   }
-  aura.push({id:'startup-core',kind:'text',x:cx-60,y:cy-58,w:120,h:116,text:'道',font:'serif',size:76,color:'#FFF0BB',align:'center',opacity:.85+.15*Math.sin(time*2)});
-  for(let i=0;i<18;i++){
-    const phase=(time*.1+i/18)%1,x=150+(i*137%450)+Math.sin(time*.6+i)*18,z=cy+240-phase*420;
-    aura.push({id:'startup-dust-'+i,kind:'panel',x,y:z,w:3,h:3,radius:1.5,fill:i%2?'#B2EFDC':'#F8DEA0',opacity:Math.sin(phase*Math.PI)*.65});
-  }
-  aura.push({id:'startup-orbit-caption',kind:'text',x:100,y:cy+195,w:550,h:40,text:error?'仙途暂歇 · 静候重连':'灵 气 汇 聚 · 山 门 将 启',size:19,color:'#ABCABF',align:'center'});
-  items.splice(items.findIndex(e=>e.id==='startup-track'),0,...aura);
-  if(!error){
-    const tip=150+450*progress;
-    items.push({id:'startup-progress-glow',kind:'panel',x:tip-8,y:y-6,w:16,h:16,radius:8,fill:'#E8D39B',opacity:.25+.15*Math.sin(time*4)},
-      {id:'startup-progress-tip',kind:'panel',x:tip-3,y:y-1,w:6,h:7,radius:3,fill:'#FFF2C5',opacity:.95});
-  }
-  if(error)items.push({id:'startup-retry',kind:'panel',x:255,y:y+88,w:240,h:66,fill:'#2B514F',stroke:'#B79F70',radius:8,action:'page:retry'},{id:'startup-retry-label',kind:'text',x:255,y:y+88,w:240,h:66,text:'重新连接',size:25,color:'#F1E5C7',align:'center'});
+  const bob=Math.sin(time*1.6)*9*scale,angle=-.12+Math.sin(time*.7)*.025;
+  // Blade-shaped light keeps the focal point crisp instead of a filled aura disc.
+  for(let i=0;i<3;i++)items.push({id:'startup-blade-light-'+i,kind:'panel',x:cx-(32+i*15)*scale,y:cy-207*scale+bob,w:(64+i*30)*scale,h:246*scale,points:[.5,0,.8,.17,1,.8,.5,1,0,.8,.2,.17],fill:'#81D6C5',opacity:(.026-i*.005)*(1+.25*Math.sin(time*2))});
+  sword(items,'startup-spirit-sword',cx,cy+bob,1.22*scale,angle,true);
+  const glint=(time*.4)%1;
+  items.push({id:'startup-blade-glint',kind:'panel',x:cx-8*scale+(1-glint)*18*scale,y:cy+(-184+glint*166)*scale+bob,w:16*scale,h:3*scale,points:shard,fill:'#F2F8DF',opacity:Math.sin(glint*Math.PI)*.85});
+  // Nine small light shards reflect completed resources; there is no clock-based progress.
+  for(let i=0;i<9;i++)items.push({id:'startup-progress-'+i,kind:'panel',x:cx-102+i*24,y,w:12,h:4,points:[.25,0,1,0,.75,1,0,1],fill:'#D6CEAA',opacity:.12+.78*Math.max(0,Math.min(1,progress*9-i))});
+  const tip=cx-102+Math.min(8,progress*9)*24;
+  items.push({id:'startup-progress-spark',kind:'panel',x:tip-3,y:y-3,w:18,h:10,points:shard,fill:'#DEF1C9',opacity:error?0:.18+.12*Math.sin(time*3)});
+  if(error)items.push(
+    {id:'startup-state',kind:'text',x:65,y:retry.y-64,w:620,h:48,text:error,size:23,color:'#EDC6AD',align:'center'},
+    {id:'startup-retry',kind:'panel',...retry,fill:'#25494C',stroke:'#A89165',radius:8,action:'page:retry'},
+    {id:'startup-retry-label',kind:'text',...retry,text:'重新连接',size:25,color:'#F1E5C7',align:'center'},
+  );
   return items;
 }

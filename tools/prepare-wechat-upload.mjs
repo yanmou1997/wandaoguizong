@@ -10,6 +10,15 @@ const assetsDir = join(output, 'assets');
 const subpackagesDir = join(output, 'subpackages');
 const bundleNames = ['internal', 'main', 'art-home', 'art-world', 'art-sprites', 'art-furnace'];
 
+// Creator may emit its template AppID on a fresh machine; keep uploads on this project.
+const sourceProject = JSON.parse(readFileSync(resolve('project.config.json'), 'utf8'));
+const builtProjectPath = join(output, 'project.config.json');
+const builtProject = JSON.parse(readFileSync(builtProjectPath, 'utf8'));
+if (sourceProject.compileType !== 'game' || !sourceProject.appid) throw new Error('项目缺少有效的微信小游戏 AppID。');
+builtProject.appid = sourceProject.appid;
+builtProject.miniprogramRoot = './';
+writeFileSync(builtProjectPath, `${JSON.stringify(builtProject, null, 2)}\n`, 'utf8');
+
 for (const required of [gameConfigPath, settingsPath, gameEntryPath, assetsDir]) {
   if (!existsSync(required)) throw new Error(`找不到 Creator 微信小游戏构建产物：${required}`);
 }

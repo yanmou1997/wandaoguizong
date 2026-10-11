@@ -1,5 +1,5 @@
 import {DISCIPLE_PORTRAITS} from '../assets/scripts/disciple/DiscipleAppearance';
-import {StartupProgress} from '../assets/scripts/ui/StartupView';
+import {StartupProgress,startupRetryBounds} from '../assets/scripts/ui/StartupView';
 import {drawStartupCanvas} from '../assets/scripts/ui/StartupCanvas';
 import {ROSTER_ART} from '../assets/scripts/disciple/RosterArt';
 import {selectionMotion} from '../assets/scripts/ui/SelectionMotion';
@@ -106,6 +106,7 @@ function openingFrame(time:number){
   const width=750,height=Math.round(750*root.clientHeight/root.clientWidth);if(openingCanvas.width!==width||openingCanvas.height!==height){openingCanvas.width=width;openingCanvas.height=height;}
   opening.tick((time-openingLast)/1000,openingLoaded/openingTotal,openingReady,!!openingError);openingLast=time;
   drawStartupCanvas(openingCanvas,opening.value,openingError,time-openingStarted>8000,!openingRunning);
+  const retry=startupRetryBounds(height);openingRetry.style.cssText=`left:${retry.x/750*100}%;top:${retry.y/height*100}%;width:${retry.w/750*100}%;height:${retry.h/height*100}%`;
   openingRetry.hidden=!openingError||openingRunning;
   if(opening.done){document.documentElement.dataset.ready='true';document.querySelector('#loading')!.setAttribute('aria-hidden','true');controls.inert=false;return;}
   requestAnimationFrame(openingFrame);

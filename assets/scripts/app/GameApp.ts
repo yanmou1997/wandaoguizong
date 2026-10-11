@@ -14,6 +14,9 @@ import { installPressScale } from '../ui/PressScale';
 import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
 const { ccclass } = _decorator;
 function color(value: string) { return new Color().fromHEX(value); }
+function startupPanel(item:Element){return item.kind==='panel'&&item.id.startsWith('startup-');}
+/** Graphics 3.8 writes vertex colors directly and does not apply UIOpacity. */
+function panelColor(value:string,item:Element){const tint=color(value);if(startupPanel(item))tint.a=Math.round(tint.a*(item.opacity??1));return tint;}
 
 @ccclass('GameApp')
 export class GameApp extends Component {
@@ -269,11 +272,11 @@ export class GameApp extends Component {
     const oldOpacity=old.getComponent(UIOpacity)??old.addComponent(UIOpacity);oldOpacity.opacity=255;tween(oldOpacity).to(.12,{opacity:0}).call(()=>{if(isValid(old)&&old!==this.content){old.removeFromParent();old.setPosition(oldX,oldY);oldOpacity.opacity=255;if(!this.pageCache.has(oldKey))old.destroy();}}).start();
   }
   private redrawPanel(node:Node,item:Element){
-    const g=node.getComponent(CompactGraphics);if(!g)return;g.clear();g.fillColor=color(item.fill??'#8BA9A4');g.strokeColor=color(item.stroke??'#00000000');g.lineWidth=item.strokeWidth??1.5;
+    const g=node.getComponent(CompactGraphics);if(!g)return;g.clear();g.fillColor=panelColor(item.fill??'#8BA9A4',item);g.strokeColor=panelColor(item.stroke??'#00000000',item);g.lineWidth=item.strokeWidth??1.5;
     if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}
     else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
     g.fill();
-    if(item.gradient){const a=color(item.gradient[0]),b=color(item.gradient[1]);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),255);g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=color(item.stroke??'#00000000');if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
+    if(item.gradient){const a=panelColor(item.gradient[0],item),b=panelColor(item.gradient[1],item);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),Math.round(a.a+(b.a-a.a)*t));g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=panelColor(item.stroke??'#00000000',item);if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
     if(item.stroke)g.stroke();
   }
   private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
@@ -283,7 +286,7 @@ export class GameApp extends Component {
       const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
       if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}
       if(item.kind==='text'){const label=node.getComponent(Label)!;if(label.string!==item.text)label.string=item.text??'';if(old.color!==item.color)label.color=color(item.color!);if(old.size!==item.size)label.fontSize=item.size!;if(old.size!==item.size||old.lineHeight!==item.lineHeight)label.lineHeight=(item.lineHeight??item.size!*1.5)*(label.font instanceof BitmapFont?label.font.fontSize/item.size!:1);}
-      else if(item.kind==='panel'&&(old.fill!==item.fill||old.stroke!==item.stroke||old.w!==item.w||old.h!==item.h||old.strokeWidth!==item.strokeWidth||JSON.stringify(old.gradient)!==JSON.stringify(item.gradient)))this.redrawPanel(node,item);
+      else if(item.kind==='panel'&&(old.fill!==item.fill||old.stroke!==item.stroke||old.w!==item.w||old.h!==item.h||old.radius!==item.radius||old.strokeWidth!==item.strokeWidth||(startupPanel(item)&&old.opacity!==item.opacity)||JSON.stringify(old.points)!==JSON.stringify(item.points)||JSON.stringify(old.gradient)!==JSON.stringify(item.gradient)))this.redrawPanel(node,item);
       if(old.opacity!==item.opacity){const opacity=node.getComponent(UIOpacity);if(opacity)opacity.opacity=(item.opacity??1)*255;}
     }
     cached.items=items;for(const entry of cached.animated){const item=items.find(v=>v.id===entry.item.id);if(item)entry.item=item;}
@@ -383,15 +386,15 @@ export class GameApp extends Component {
           g.fillColor=color('#F7F3E8');
           for(let j=0;j<7;j++) {g.ellipse(-item.w/2+j*item.w/6,Math.sin(j*2)*12,item.w/5,item.h/2);g.fill();}
         } else {
-          g.fillColor=color(item.fill??'#8BA9A4');g.strokeColor=color(item.stroke??'#00000000');g.lineWidth=item.strokeWidth??1.5;
+          g.fillColor=panelColor(item.fill??'#8BA9A4',item);g.strokeColor=panelColor(item.stroke??'#00000000',item);g.lineWidth=item.strokeWidth??1.5;
           if(item.points){g.moveTo((item.points[0]-0.5)*item.w,(0.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-0.5)*item.w,(0.5-item.points[i+1])*item.h);g.close();}
           else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
           g.fill();
           if(item.gradient){
-            const a=color(item.gradient[0]),b=color(item.gradient[1]);
+            const a=panelColor(item.gradient[0],item),b=panelColor(item.gradient[1],item);
             for(let j=0;j<24;j++){
               const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?0.07*Math.abs(2*t0-1):0,inset1=item.points?0.07*Math.abs(2*t1-1):0;
-              g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),255);
+              g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),Math.round(a.a+(b.a-a.a)*t));
               g.moveTo((inset0-0.5)*item.w,(0.5-t0)*item.h);g.lineTo((0.5-inset0)*item.w,(0.5-t0)*item.h);
               g.lineTo((0.5-inset1)*item.w,(0.5-t1)*item.h);g.lineTo((inset1-0.5)*item.w,(0.5-t1)*item.h);g.close();g.fill();
             }
@@ -401,7 +404,7 @@ export class GameApp extends Component {
           if(item.stroke)g.stroke();
         }
       }
-      if(item.opacity!==undefined) node.addComponent(UIOpacity).opacity=item.opacity*255;
+      if(item.opacity!==undefined&&!startupPanel(item)) node.addComponent(UIOpacity).opacity=item.opacity*255;
       if(item.motion||item.transition||item.counter){if(!node.getComponent(UIOpacity))node.addComponent(UIOpacity);}
       if(item.motion||item.transition||item.counter||item.camera) this.animated.push({node,item,index:this.animated.length});
       if(item.action) {

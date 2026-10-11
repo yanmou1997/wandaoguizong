@@ -8,7 +8,7 @@
 4. 名称 `qingyun-sect`；参与构建场景仅勾选 `Home.scene`，设为启动场景。选择**竖屏 portrait**。设计分辨率 750×1334，Fit Width 开、Fit Height 关（代码也设置 FIXED_WIDTH）。
 5. 保留已配置的小游戏 AppID，输出目录选 `build/wechatgame`，执行构建。命令行正式构建可使用 `CocosCreator.exe --project E:\qingyun --build "configPath=E:\qingyun\tools\wechat-build-release.json"`；配置将未使用的 3D 物理后端切为内置实现，给微信 4 MB 主包留出余量。
 6. Creator 构建完成后，在项目根目录执行 `npm run prepare:wechat`。该脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
-7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录，不是项目根目录。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
+7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录可选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录；也可直接导入项目根目录，其 `miniprogramRoot` 已指向 `build/wechatgame/`。构建目录自身的 `miniprogramRoot` 保持 `./`。如果提示找不到 `game.json`，先确认已完成第 5、6 步，再重新打开项目并编译。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
 8. 2026-10-05 的 0.7.26 构建主包 2,811,903 字节、全部文件 29,546,012 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
 
 ## 真实环境待验项目
@@ -89,3 +89,11 @@
 ## 0.7.33 开发版上传（2026-10-10）
 
 首页初始化加载改为仙阵动画：双向旋转光点、五行符文、呼吸光晕、漂浮灵气及进度光点。微信引擎首屏在资源进度不变时仍持续播放。Creator 构建、分包验证和 WebGL 首屏检查通过。已使用微信开发者工具 CLI 上传至 AppID `wxb140176ffc55da43`，CLI 返回 `√ upload`，回执 `temp/logs/wechat-upload-0.7.33.json`：主包 2,820,991 字节、总包 31,108,546 字节。该版本仍是开发版，尚未设为体验版、提交审核或正式发布；手机真机验收待进行。
+
+## 0.7.34 开发版上传（2026-10-11）
+
+初始加载改为无文字飞剑穿云动画，去除圆形法阵与正常态文字，并修正 Cocos 光雾透明度。Creator 3.8.8 重新构建、资源分包校验与 WebGL 首屏专项通过。构建整理会将生成包 AppID 同步为根目录配置，校验脚本也会检查一致性，避免使用 Creator 的默认 AppID。
+
+已使用微信开发者工具 CLI 上传开发版 `0.7.34` 至 AppID `wxb140176ffc55da43`，返回 `√ upload`。上传回执为 `temp/logs/wechat-upload-0.7.34.json`：主包 2,822,114 字节，总包 31,112,281 字节。此次上传包含无文字飞剑、实际资源进度、失败重试及首页淡入。动画与验证记录见 [无文字飞剑加载动画](docs/startup-sword-20261011.md)。
+
+手机预览码已生成：`temp/logs/wechat-preview-0.7.34.png`，预览回执 `temp/logs/wechat-preview-0.7.34.json`，包体与上传回执一致。当前为开发版本，本次未设置体验版或提交审核。

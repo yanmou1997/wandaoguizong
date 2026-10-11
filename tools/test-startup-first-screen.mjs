@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {prepareStartup} from './prepare-startup.mjs';
 const path='build/wechatgame/first-screen.js';
+fs.mkdirSync('docs/screenshots/startup-sword-20261011',{recursive:true});
 prepareStartup('build/wechatgame');
 const source=fs.readFileSync(path,'utf8');
 prepareStartup('build/wechatgame');assert.equal(fs.readFileSync(path,'utf8'),source,'preparation is idempotent');
@@ -18,7 +19,7 @@ try{
  await page.waitForTimeout(400);
  const moved=await page.screenshot();
  assert.ok(!still.equals(moved),'first-screen animation continues without progress callbacks');
- await page.screenshot({path:'docs/screenshots/startup-20261009/wechat-first-screen.png'});
+ await page.screenshot({path:'docs/screenshots/startup-sword-20261011/wechat-first-screen.png'});
  await page.evaluate(async()=>{await module.exports.end();});
  assert.deepEqual(errors,[]);
  console.log('PASS WeChat first-screen: real WebGL rendering, texture upload, progress, teardown, idempotent build patch.');

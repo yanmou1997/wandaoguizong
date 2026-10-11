@@ -11,11 +11,19 @@ export function drawStartupCanvas(canvas:{width:number;height:number;getContext:
     if(e.motion==='breath')ctx.globalAlpha*=.86+.14*Math.sin(Date.now()/1000*Math.PI);
     if(e.motion==='cloud')ctx.translate(Math.sin(Date.now()/1000*.12+e.x)*35,0);
     ctx.fillStyle=e.fill??e.color??'#D7BB7F';ctx.strokeStyle=e.stroke??'#D7BB7F';ctx.lineWidth=e.strokeWidth??1;
+    if(e.gradient){const gradient=ctx.createLinearGradient(e.x,e.y,e.x,e.y+e.h);gradient.addColorStop(0,e.gradient[0]);gradient.addColorStop(1,e.gradient[1]);ctx.fillStyle=gradient;}
     if(e.kind==='panel'){
       ctx.beginPath();
       if(e.points){ctx.moveTo(e.x+e.points[0]*e.w,e.y+e.points[1]*e.h);for(let i=2;i<e.points.length;i+=2)ctx.lineTo(e.x+e.points[i]*e.w,e.y+e.points[i+1]*e.h);ctx.closePath();}
       else if((e.radius??0)>=Math.min(e.w,e.h)/2&&e.w===e.h)ctx.arc(e.x+e.w/2,e.y+e.h/2,e.w/2,0,Math.PI*2);
-      else ctx.rect(e.x,e.y,e.w,e.h);
+      else if(e.radius){
+        // Older WeChat 2D contexts do not expose roundRect.
+        const r=Math.min(e.radius,e.w/2,e.h/2),x=e.x,y=e.y;
+        ctx.moveTo(x+r,y);ctx.lineTo(x+e.w-r,y);ctx.quadraticCurveTo(x+e.w,y,x+e.w,y+r);
+        ctx.lineTo(x+e.w,y+e.h-r);ctx.quadraticCurveTo(x+e.w,y+e.h,x+e.w-r,y+e.h);
+        ctx.lineTo(x+r,y+e.h);ctx.quadraticCurveTo(x,y+e.h,x,y+e.h-r);
+        ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+      }else ctx.rect(e.x,e.y,e.w,e.h);
       ctx.fill();if(e.stroke)ctx.stroke();
     }else if(e.kind==='text'){
       ctx.font=`${e.size}px ${e.font==='serif'?'serif':'sans-serif'}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.text,e.x+e.w/2,e.y+e.h/2,e.w);

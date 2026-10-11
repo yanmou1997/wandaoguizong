@@ -8,6 +8,26 @@ const gameConfig = JSON.parse(readFileSync(join(output, 'game.json'), 'utf8'));
 const settings = JSON.parse(readFileSync(join(output, 'src/settings.json'), 'utf8'));
 const gameEntry = readFileSync(join(output, 'game.js'), 'utf8');
 const artBundles = ['art-home', 'art-world', 'art-sprites', 'art-furnace'];
+const sourceProject = JSON.parse(readFileSync(resolve('project.config.json'), 'utf8'));
+const builtProject = JSON.parse(readFileSync(join(output, 'project.config.json'), 'utf8'));
+assert.equal(builtProject.compileType, 'game', '构建产物必须为微信小游戏');
+assert.ok(sourceProject.appid, '源项目缺少小游戏 AppID');
+assert.equal(builtProject.appid, sourceProject.appid, '构建产物 AppID 必须与源项目一致，避免上传到其他小游戏');
+console.log(`PASS upload target: ${builtProject.appid}`);
+
+// The IDE resolves game.json/game.js relative to each project's miniprogramRoot.
+const sourceGameRoot = resolve(sourceProject.miniprogramRoot ?? '.');
+assert.equal(sourceGameRoot, resolve('build/wechatgame'),
+  '源项目 miniprogramRoot 必须指向 build/wechatgame，直接导入项目根目录才能找到 game.json');
+assert.equal(resolve(output, builtProject.miniprogramRoot ?? '.'), output,
+  '构建目录 miniprogramRoot 必须指向自身，不能再次拼接 build/wechatgame');
+for (const root of new Set([sourceGameRoot, output])) {
+  for (const file of ['game.json', 'game.js']) {
+    assert.ok(existsSync(join(root, file)), `微信小游戏编译入口缺失：${join(root, file)}，请先完成 Creator 构建`);
+  }
+  JSON.parse(readFileSync(join(root, 'game.json'), 'utf8'));
+}
+console.log('PASS project roots: 项目根目录和构建目录导入均能找到小游戏入口');
 
 function hasNativeImage(directory) {
   if (!existsSync(directory)) return false;
