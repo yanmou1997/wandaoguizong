@@ -1,54 +1,10 @@
 import {Element} from '../ui/HomeView';
-import {Disciple,TRAITS} from './DiscipleData';
-import {CultivationState,realmName} from '../progression/RealmData';
-import {artifactArtCrop} from '../progression/ArtifactData';
-import {ink,jade,muted,motto} from './DiscipleTheme';
+import {Disciple} from './DiscipleData';
+import {ink,jade,muted} from './DiscipleTheme';
 import {CultivationPage} from './CultivationPage';
 export {approvedRoster} from './RosterPage';
 
-export function approvedDetail(d:Disciple,height:number,stats:{hp:number;maxHp:number;attack:number;defense:number;xp:number;cultivation:CultivationState;status:string},contentBottom=height-32,topInset=0):Element[]{
- const p=new CultivationPage(),realm=realmName(stats.cultivation);
- p.hero(d,610,'detail-plaque-name','detail-art');p.header('弟子详情','roster');
- p.quality('detail-grade',d.quality,452,175,88,34);
- p.text('detail-name',d.name,420,219,283,85,d.name.length>2?65:77,ink);
- p.tag('detail-path',d.path,438,313,91,34,'paper',22);
- p.tag('detail-realm',realm,540,313,146,34,'paper',22);
- p.text('detail-motto',motto(d),424,361,282,42,23,ink);
- p.tag('detail-trait',TRAITS[d.trait].name,452,411,221,38,'paper',22);
- p.text('detail-status','状态：'+(stats.status==='宗门待命'?'空闲':stats.status),437,460,250,30,19,muted);
- [['detail-prev','‹',24],['detail-next','›',682]].forEach(([action,label,x])=>{p.tag(String(action),String(label),Number(x),460,44,52,'jade',31);p.items.find(e=>e.id===action)!.action=String(action);});
- (['立绘','传记','功法','装备'] as const).forEach((label,i)=>{
-   const x=430+i*72;p.panel('detail-menu-'+i,x,520,54,54,'#32655CDF','#DFCEA0',27,['detail:portrait','detail:biography','detail:technique','artifact:open'][i]);
-   p.icon('detail-menu-icon-'+i,(['disciple','scroll','book','sword'] as const)[i],x+11,530,32,32,'#F5E6BE');
-   p.text('detail-menu-label-'+i,label,x-4,576,62,24,20,ink);
- });
- p.paper('detail-lower-paper',28,610,694,421);
- p.panel('detail-info-paper',44,620,662,148,'#FFFFFF00');p.heading('detail-basic-title','基础属性',64,622,615);
- (['sword','alchemy','scroll'] as const).forEach((icon,i)=>{
-   const x=61+i*213;p.panel('detail-stat-box-'+i,x,671,200,88,'#F7F4E8B3','#CFC3A4',8);
-   p.panel('detail-stat-seal-'+i,x+13,686,53,53,'#C6D9CB7A',undefined,27);
-   p.icon('detail-stat-icon-'+i,icon,x+23,695,34,34,jade);
-   p.text('detail-stat-label-'+i,['天赋','炼丹','气运'][i],x+82,679,100,29,22,ink,'left');
-   p.text('detail-stat-value-'+i,String([d.talent,d.alchemy,d.luck][i]),x+82,710,100,39,32,ink,'left');
- });
- p.panel('detail-combat-box',61,773,628,42,'#EEF0E5B3','#D4C5A0',6);
- (['heart','sword','shield'] as const).forEach((icon,i)=>{const x=73+[0,263,451][i];p.icon('detail-combat-icon-'+i,icon,x,783,23,23,jade);p.text('detail-combat-label-'+i,['生命','攻击','防御'][i],x+30,779,49,29,20,ink);p.text('detail-combat-value-'+i,[stats.hp+' / '+stats.maxHp,String(stats.attack),String(stats.defense)][i],x+83,779,i?83:158,29,21,ink,'left');});
- p.heading('detail-progress-title','修行进度',64,820,614);
- p.text('detail-progress-realm',realm+' · '+d.path,78,855,216,32,21,ink,'left');
- p.text('detail-progress-value',stats.xp+' / '+stats.cultivation.cultivationExpRequired,307,853,354,34,25,ink);
- p.bar('detail-progress',255,892,410,17,stats.xp/Math.max(1,stats.cultivation.cultivationExpRequired));
- p.panel('detail-artifact',61,919,628,101,'#F7F4E8A3','#D4C5A0',8);
- p.panel('detail-artifact-image-frame',76,927,85,85,'#D2DED1','#BBA877',7);
- p.image('detail-artifact-model','artifactAtlas',80,931,77,77,{crop:artifactArtCrop('sword_qingming_sword_box'),fit:'contain',opacity:0});
- p.icon('detail-artifact-empty','gift',95,945,48,48,muted);
- p.text('artifact-slot-label','法宝 · 尚未装备',178,924,439,32,25,ink,'left');
- p.text('artifact-slot-effect','游历山河，寻得本门法宝',178,958,439,56,19,muted,'left');
- p.tag('detail-artifact-change','›',628,944,42,54,'jade',30);p.items.find(e=>e.id==='detail-artifact-change')!.action='artifact:open';
- p.button('detail-cultivate','修行培养',40,1041,326,72,'cultivate:'+d.id,'jade',34);
- p.button('detail-growth','使用丹药',385,1041,326,72,'growth:'+d.id,'gold',34);
- [['detail-return','返回名册','roster'],['detail-lock',d.locked?'解除保护':'设为保护','lock:'+d.id],['detail-more','更多 ···','detail:more']].forEach(([id,label,action],i)=>{p.tag(id,label,40+i*228,1131,215,49,'jade',22);p.items.find(e=>e.id===id)!.action=action;});
- return p.finishContent(height,contentBottom,topInset);
-}
+export {approvedDetail} from './DiscipleEquipmentPage';
 
 export function approvedGrowth(d:Disciple,height:number,selected:'qi'|'body'|'blood',xp:number,required:number,attack:number,hp:number,counts:Record<'qi'|'body'|'blood',number>,action:string,feedback?:{before:number;after:number;name:string}|null,bottomInset=32):Element[]{
  const p=new CultivationPage();p.scene(d);p.header('培养丹','rogue:back');

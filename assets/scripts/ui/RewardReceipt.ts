@@ -1,5 +1,13 @@
 import {Element,IconName} from './HomeView';
-export interface RewardReceipt {title:string;subtitle:string;detail:string;rewards:{icon:IconName;label:string;value:number}[];at:number}
+import type {MaterialStock} from '../alchemy/MaterialData';
+import type {ArtifactQuality} from '../progression/ArtifactData';
+/** Already-collected expedition data; the result scene never awards or estimates loot. */
+export interface ExplorationReceipt {
+ map?:number;area:string;route:string;minutes:number;nodes:number;discipleName:string;
+ stones:number;herbs:number;cultivation:number;materials:Partial<MaterialStock>;
+ artifacts:{id:string;quality:ArtifactQuality}[];notes?:string[];
+}
+export interface RewardReceipt {title:string;subtitle:string;detail:string;rewards:{icon:IconName;label:string;value:number}[];at:number;exploration?:ExplorationReceipt}
 export function rewardView(r:RewardReceipt,height:number):Element[]{
  const e:Element[]=[],h=Math.min(700,height*.65),y=(height-h)/2;
  const panel=(id:string,x:number,yy:number,w:number,hh:number,fill:string,action='blocked')=>e.push({id,kind:'panel',x,y:yy,w,h:hh,fill,stroke:'#CBB37D',radius:15,action});

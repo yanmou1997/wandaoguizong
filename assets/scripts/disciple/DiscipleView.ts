@@ -79,9 +79,9 @@ export function discipleModal(modal:DiscipleModal,height:number,tokens:number,co
     b.button('modal-view','查看弟子',395,y+552,268,66,'view-recruited');
   }else if(disciple){
     b.text('modal-dismiss-name',`确定让 ${disciple.name} 离开宗门？`,80,y+152,590,44,28);
-    b.text('modal-dismiss-warning',`${cultivation?realmName(cultivation):'练气初期'} · 特质：${TRAITS[disciple.trait].name}\n此操作不可撤销；不会返还招募令。`,80,y+218,590,94,24);
+    b.text('modal-dismiss-warning',disciple.locked?'该弟子目前已受保护。\n先解除保护，再次确认后才会遣散。':`${cultivation?realmName(cultivation):'练气初期'} · 特质：${TRAITS[disciple.trait].name}\n遣散不可撤销，装备培养不返还；法宝留在宗门。`,80,y+218,590,94,24);
     b.button('modal-cancel','留下弟子',86,y+379,268,66,'close');
-    b.button('modal-confirm','确认遣散',395,y+379,268,66,'confirm-dismiss','#80604D');
+    b.button('modal-confirm',disciple.locked?'解除保护':'确认遣散',395,y+379,268,66,disciple.locked?'dismiss-unlock':'confirm-dismiss','#9B3E32');
   }
   return b.items;
 }

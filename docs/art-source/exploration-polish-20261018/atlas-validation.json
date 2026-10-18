@@ -1,0 +1,38 @@
+{
+  "tool": "built-in image_gen; alpha preserved",
+  "ornaments": {
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1563921,
+    "alpha": {
+      "transparent": 750651,
+      "partial": 820128,
+      "opaque": 1737
+    }
+  },
+  "artifacts": {
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1779312,
+    "alpha": {
+      "transparent": 920154,
+      "partial": 651794,
+      "opaque": 916
+    }
+  },
+  "artifactOrder": [
+    "sword_qingming_sword_box",
+    "sword_zhaxian_token",
+    "scholar_shanhe_scroll",
+    "scholar_heavenly_book",
+    "beast_wanshou_bell",
+    "beast_shanhai_codex"
+  ],
+  "artifactCells": {
+    "columns": 3,
+    "rows": 2,
+    "width": 512,
+    "height": 512,
+    "inset": 16
+  }
+}

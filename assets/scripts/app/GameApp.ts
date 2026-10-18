@@ -38,10 +38,15 @@ export class GameApp extends Component {
   private combatHudNodes=new Map<string,{node:Node;item:Element}>();
   private combatHudElapsed=0;
   private worldLayer:Node|null=null;private worldRenderer:RogueRenderer|null=null;private joystick:{id:number|null;x:number;y:number;dx:number;dy:number}|null=null;private recipeSwipe:{id:number|null;x:number;y:number}|null=null;private rosterSwipe:{id:number|null;x:number;y:number}|null=null;
+  private explorationSwipe:{id:number|null;startY:number;lastY:number;dragging:boolean}|null=null;
+  private explorationClickBlockedUntil=0;
   private touchPoint=(event:EventTouch)=>{const p=event.getUILocation(),v=this.content.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x,p.y,0));return {x:v.x,y:-v.y};};
-  private touchStart=(event:EventTouch)=>{const p=this.touchPoint(event),id=event.getID(),run=this.model.rogue.run;if(run&&!this.joystick&&!run.paused&&!run.choices.length&&run.status==='playing'&&run.bossIntro<=0&&p.x<375&&p.y>this.model.height*.40)this.joystick={...p,id,dx:0,dy:0};else if(!this.recipeSwipe&&this.model.screen==='alchemy'&&this.model.layout().some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))this.recipeSwipe={...p,id};else if(!this.rosterSwipe&&this.model.screen==='disciple'&&!this.model.selectedId&&!this.model.training&&!this.model.modal&&!this.model.picker&&p.y>this.model.top+250&&p.y<this.model.height-this.model.bottom-130)this.rosterSwipe={...p,id};};
-  private touchMove=(event:EventTouch)=>{const id=event.getID();if(this.joystick?.id===id){const p=this.touchPoint(event),dx=p.x-this.joystick.x,dy=p.y-this.joystick.y,m=Math.max(1,Math.hypot(dx,dy)/65);this.joystick.dx=dx/m;this.joystick.dy=dy/m;this.syncJoystick();}if(this.recipeSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.recipeSwipe.x)>45){this.model.activate(p.x<this.recipeSwipe.x?'recipes:next':'recipes:prev');this.model.lockUntil=Date.now()+180;this.recipeSwipe=null;}}if(this.rosterSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.rosterSwipe.x)>55&&Math.abs(p.x-this.rosterSwipe.x)>Math.abs(p.y-this.rosterSwipe.y)*1.3){this.model.activate(p.x<this.rosterSwipe.x?'page:next':'page:prev');this.rosterSwipe=null;}}};
-  private touchEnd=(event:EventTouch)=>{const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
+  private explorationTouchStart=(event:EventTouch)=>{if(!this.content||this.model.screen!==GameModule.EXPLORATION)return false;const p=this.touchPoint(event);if(!this.model.canScrollExploration(p.y))return false;if(!this.explorationSwipe)this.explorationSwipe={id:event.getID(),startY:p.y,lastY:p.y,dragging:false};return true;};
+  private explorationTouchMove=(event:EventTouch)=>{const drag=this.explorationSwipe;if(!drag||drag.id!==event.getID())return false;const p=this.touchPoint(event);if(!drag.dragging&&Math.abs(p.y-drag.startY)>8)drag.dragging=true;if(drag.dragging){this.explorationClickBlockedUntil=Date.now()+250;this.model.scrollExploration(drag.lastY-p.y);drag.lastY=p.y;}return drag.dragging;};
+  private explorationTouchEnd=(event:EventTouch)=>{if(this.explorationSwipe?.id!==event.getID())return;if(this.explorationSwipe.dragging)this.explorationClickBlockedUntil=Date.now()+250;this.explorationSwipe=null;};
+  private touchStart=(event:EventTouch)=>{if(this.explorationTouchStart(event))return;const p=this.touchPoint(event),id=event.getID(),run=this.model.rogue.run;if(run&&!this.joystick&&!run.paused&&!run.choices.length&&run.status==='playing'&&run.bossIntro<=0&&p.x<375&&p.y>this.model.height*.40)this.joystick={...p,id,dx:0,dy:0};else if(!this.recipeSwipe&&this.model.screen==='alchemy'&&this.model.layout().some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))this.recipeSwipe={...p,id};else if(!this.rosterSwipe&&this.model.screen==='disciple'&&!this.model.selectedId&&!this.model.training&&!this.model.modal&&!this.model.picker&&p.y>this.model.top+250&&p.y<this.model.height-this.model.bottom-130)this.rosterSwipe={...p,id};};
+  private touchMove=(event:EventTouch)=>{if(this.explorationTouchMove(event))return;const id=event.getID();if(this.joystick?.id===id){const p=this.touchPoint(event),dx=p.x-this.joystick.x,dy=p.y-this.joystick.y,m=Math.max(1,Math.hypot(dx,dy)/65);this.joystick.dx=dx/m;this.joystick.dy=dy/m;this.syncJoystick();}if(this.recipeSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.recipeSwipe.x)>45){this.model.activate(p.x<this.recipeSwipe.x?'recipes:next':'recipes:prev');this.model.lockUntil=Date.now()+180;this.recipeSwipe=null;}}if(this.rosterSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.rosterSwipe.x)>55&&Math.abs(p.x-this.rosterSwipe.x)>Math.abs(p.y-this.rosterSwipe.y)*1.3){this.model.activate(p.x<this.rosterSwipe.x?'page:next':'page:prev');this.rosterSwipe=null;}}};
+  private touchEnd=(event:EventTouch)=>{this.explorationTouchEnd(event);const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
   private renderPending = false;
   private startupError='';
   private startup=new StartupProgress();
@@ -52,10 +57,10 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['gameplayAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
-    else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas');
+    else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
     if(module!==GameModule.HOME)names.push(...DISCIPLE_PORTRAITS.map(p=>p.id));
     return names;
   }
@@ -177,8 +182,16 @@ export class GameApp extends Component {
         {path:'artifacts/artifact-atlas/texture',name:'artifactAtlas'},
       ],
       'art-world':[
+        {path:'disciple-equipment-atlas/texture',name:'equipmentAtlas'},
         {path:'gameplay-atlas/spriteFrame',name:'gameplayAtlas'},
         {path:'arena-ground/spriteFrame',name:'arenaGround'},
+        {path:'exploration-qingyun/texture',name:'explorationQingyun'},
+        {path:'exploration-forest/texture',name:'explorationForest'},
+        {path:'exploration-ruins/texture',name:'explorationRuins'},
+        {path:'exploration-abyss/texture',name:'explorationAbyss'},
+        {path:'exploration-ornaments/texture',name:'explorationOrnaments'},
+        {path:'exploration-artifacts/texture',name:'explorationArtifacts'},
+        ...Array.from({length:36},(_,i)=>({path:'exploration-portraits/p'+String(i+1).padStart(2,'0')+'/texture',name:'explorePortrait'+(i+1)})),
       ],
       'art-sprites':[
         {path:'sprites-cutout/spriteFrame',name:'spriteAtlas'},
@@ -285,6 +298,9 @@ export class GameApp extends Component {
     if(item.stroke)g.stroke();
   }
   private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
+    // Scrolling pages own clip parents; the generic page patcher assumes direct
+    // content children and cannot safely reuse their mask or hit-test geometry.
+    if(items.some(item=>item.clipArea)||cached.items.some(item=>item.clipArea))return false;
     if(cached.items.length!==items.length)return false;
     for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
     for(let i=0;i<items.length;i++){
@@ -318,6 +334,15 @@ export class GameApp extends Component {
     this.swapPage(oldContent,oldKey,this.content,key);
     this.animated = [];
     const groups: {item:Element;node:Node}[] = [];
+    const clipParents=new Map<string,Node>();
+    const parentFor=(item:Element)=>{
+      if(!item.clipArea)return this.content;
+      const c=item.clipArea,key=JSON.stringify(c),existing=clipParents.get(key);if(existing)return existing;
+      const maskNode=new Node('ExploreClipArea-'+clipParents.size);maskNode.layer=Layers.Enum.UI_2D;this.content.addChild(maskNode);
+      const cx=c.x+c.w/2,cy=c.y+c.h/2;maskNode.setPosition(cx,-cy);maskNode.addComponent(UITransform).setContentSize(c.w,c.h);maskNode.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+      const absolute=new Node('AbsoluteCanvas');absolute.layer=Layers.Enum.UI_2D;maskNode.addChild(absolute);absolute.setPosition(-cx,cy);absolute.addComponent(UITransform);
+      clipParents.set(key,absolute);return absolute;
+    };
     const nodeById=new Map<string,Node>();
     for(const item of items) {
       // Modal content must never be parented under a clickable card from the
@@ -327,8 +352,8 @@ export class GameApp extends Component {
       const node = new Node(item.id); node.layer = Layers.Enum.UI_2D;
       nodeById.set(item.id,node);
       let group: {item:Element;node:Node}|undefined;
-      if(!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition);
-      (group?.node ?? this.content).addChild(node);
+      if(!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition && JSON.stringify(p.clipArea)===JSON.stringify(item.clipArea));
+      (group?.node ?? parentFor(item)).addChild(node);
       const ox=group?group.item.x+group.item.w/2:0, oy=group?group.item.y+group.item.h/2:0;
       node.setPosition(item.x+item.w/2-ox,-(item.y+item.h/2-oy));
       if(item.rotation)node.setRotationFromEuler(0,0,item.rotation);
@@ -338,6 +363,9 @@ export class GameApp extends Component {
         label.overflow=Label.Overflow.SHRINK;
         label.string=item.text!; label.fontSize=item.size!; label.lineHeight=item.lineHeight??item.size!*1.5;
         if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
+        // The subset game fonts contain Chinese lettering, but no navigation
+        // chevrons. Unlike Canvas, BitmapFont cannot fall back per glyph.
+        if(item.text==='‹'||item.text==='›'){label.font=null;label.fontFamily='Arial';}
         // Cocos SHRINK scales bitmap lineHeight by fontSize / originalSize.
         // Our layout stores screen-space line heights, so convert to font units.
         if(label.font instanceof BitmapFont)label.lineHeight=(item.lineHeight??item.size!*1.5)*label.font.fontSize/item.size!;
@@ -413,11 +441,35 @@ export class GameApp extends Component {
       if(item.motion||item.transition||item.counter){if(!node.getComponent(UIOpacity))node.addComponent(UIOpacity);}
       if(item.motion||item.transition||item.counter||item.camera) this.animated.push({node,item,index:this.animated.length});
       if(item.action) {
-        if(item.hit){const tr=node.getComponent(UITransform)!;tr.setContentSize(item.hit.w,item.hit.h);tr.setAnchorPoint((item.x+item.w/2-item.hit.x)/item.hit.w,1-(item.y+item.h/2-item.hit.y)/item.hit.h);}
+        // A clipped touch region must not resize the Sprite's artwork. In
+        // particular, a half-visible jade plaque keeps its original geometry.
+        let touchNode=node;
+        if(item.hit&&item.clipArea){
+          touchNode=new Node('ExploreHitTarget');touchNode.layer=Layers.Enum.UI_2D;node.addChild(touchNode);
+          touchNode.addComponent(UITransform).setContentSize(item.hit.w,item.hit.h);
+          touchNode.setPosition(item.hit.x+item.hit.w/2-item.x-item.w/2,-(item.hit.y+item.hit.h/2-item.y-item.h/2));
+        }else if(item.hit){const tr=node.getComponent(UITransform)!;tr.setContentSize(item.hit.w,item.hit.h);tr.setAnchorPoint((item.x+item.w/2-item.hit.x)/item.hit.w,1-(item.y+item.h/2-item.hit.y)/item.hit.h);}
         groups.push({item,node});
-        if(item.action!=='blocked'&&!item.disabled)installPressScale(node,()=>{const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action!);this.audioUnlocked=true;const cue=this.actionEffect(item.action!,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();});
+        let tapInside=true;
+        if(item.clipArea){
+          const c=item.clipArea,inside=(event:EventTouch)=>{const p=this.touchPoint(event);return p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h;};
+          touchNode.on(Node.EventType.TOUCH_START,(event:EventTouch)=>{tapInside=inside(event);this.explorationTouchStart(event);});
+          touchNode.on(Node.EventType.TOUCH_MOVE,this.explorationTouchMove,this);
+          touchNode.on(Node.EventType.TOUCH_END,(event:EventTouch)=>{tapInside=tapInside&&inside(event);this.explorationTouchEnd(event);});
+          touchNode.on(Node.EventType.TOUCH_CANCEL,this.explorationTouchEnd,this);
+        }
+        if(item.action!=='blocked'&&!item.disabled){
+          const activate=()=>{if(!tapInside||this.explorationSwipe?.dragging||Date.now()<this.explorationClickBlockedUntil)return;const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action!);this.audioUnlocked=true;const cue=this.actionEffect(item.action!,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();};
+          if(touchNode===node)installPressScale(node,activate);
+          else{
+            const reset=()=>{Tween.stopAllByTarget(node);tween(node).to(.16,{scale:new Vec3(1,1,1)},{easing:'backOut'}).start();};
+            touchNode.on(Node.EventType.TOUCH_START,()=>{Tween.stopAllByTarget(node);tween(node).to(.07,{scale:new Vec3(.96,.96,1)}).start();});
+            touchNode.on(Node.EventType.TOUCH_CANCEL,reset);
+            touchNode.on(Node.EventType.TOUCH_END,()=>{reset();activate();});
+          }
+        }
         // Prevent scene interactions from passing through a modal or a resource/button.
-        node.on(Node.EventType.TOUCH_START,(event:{propagationStopped:boolean})=>{event.propagationStopped=true;});
+        touchNode.on(Node.EventType.TOUCH_START,(event:{propagationStopped:boolean})=>{event.propagationStopped=true;});
       }
       if(this.model.rogue.run)this.combatHudNodes.set(item.id,{node,item});
       if((item.id.startsWith('modal-') && !this.lastModal)||(item.id.startsWith('toast-')&&this.model.toast!==this.lastToast)) {

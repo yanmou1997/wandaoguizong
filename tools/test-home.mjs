@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',sourcemap:true,tsconfig:'tsconfig.check.json'});
-const output='docs/screenshots/navigation-fix-20261018';
-fs.mkdirSync(output,{recursive:true});
+// Regression runs must not overwrite archived review screenshots or contend
+// with an image viewer holding an earlier PNG open on Windows.
+fs.mkdirSync('temp',{recursive:true});
+const output=fs.mkdtempSync('temp/home-review-');
 const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined});
 const errors=[];

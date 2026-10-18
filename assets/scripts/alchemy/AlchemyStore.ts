@@ -10,7 +10,9 @@ function migrate(v:any){
   for(const r of RECIPES){const old=v.inventory[r.id];if(old){fresh[r.id]={凡品:old.凡品??old.普通??0,良品:old.良品??old.精良??0,上品:old.上品??0,极品:old.极品??0};}}
   for(const [old,id] of [['return','heal'],['heart','burst']] as const)for(const q of PILL_QUALITIES){fresh[id][q]+=fresh[old][q];fresh[old][q]=0;}
   v.inventory=fresh;if(v.job){if(v.job.quality==='普通')v.job.quality='凡品';if(v.job.quality==='精良')v.job.quality='良品';if(v.job.recipeId==='return')v.job.recipeId='heal';if(v.job.recipeId==='heart')v.job.recipeId='burst';}}
- if(v.version===1){v.version=2;v.materials=emptyMaterials();}return v;
+ if(v.version===1){v.version=2;v.materials=emptyMaterials();}
+ if(v.version===2&&v.materials&&typeof v.materials==='object'&&!Array.isArray(v.materials)&&!Object.prototype.hasOwnProperty.call(v.materials,'spirit_crystal'))v.materials.spirit_crystal=0;
+ return v;
 }
 function valid(value:unknown):value is AlchemySave {
  if(!value||typeof value!=='object')return false;const v=value as AlchemySave;

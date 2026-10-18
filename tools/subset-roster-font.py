@@ -8,10 +8,15 @@ from fontTools.ttLib import TTFont
 sources = list((root / 'assets/scripts/disciple').glob('*.ts')) + [
     root / 'assets/scripts/progression/RealmData.ts',
     root / 'assets/scripts/progression/ArtifactData.ts',
+    root / 'assets/scripts/progression/EquipmentData.ts',
     root / 'assets/scripts/progression/FormalTraining.ts',
     root / 'assets/scripts/home/HomeController.ts',
 ]
 characters = set('0123456789 ‹›▾◇·/：，。')
+# Preserve existing release glyphs while adding the equipment view's copy.
+target = root / 'assets/gameplay-art/home/fonts/qingyun-roster-text.ttf'
+if target.exists():
+    characters.update(chr(code) for code in TTFont(target).getBestCmap())
 for source in sources:
     characters.update(source.read_text(encoding='utf-8'))
 font = TTFont(root / 'temp/fonts/LXGWWenKaiLite-Regular.ttf')
@@ -26,6 +31,5 @@ for record in font['name'].names:
         record.string = 'QingyunRosterText'.encode(record.getEncoding())
     elif record.nameID in (2, 17, 22):
         record.string = 'Regular'.encode(record.getEncoding())
-target = root / 'assets/gameplay-art/home/fonts/qingyun-roster-text.ttf'
 font.save(target)
 print(f'{len(characters)} characters, {target.stat().st_size} bytes')

@@ -14,8 +14,8 @@ for(let map=0;map<4;map++){
   assert.equal(game.adventure.startExplore(map,1_000_000).ok,false);
   assert.equal(JSON.stringify(game.adventure.state),prior);
   game.screen='exploration';game.exploreMap=map;
-  assert.match(game.layout().find(e=>e.id==='explore-area-note')?.text??'',/需要.*境界/);
-  assert.equal(game.layout().find(e=>e.id==='explore-main-label')?.text,'境 界 不 足');
+  assert.equal(game.layout().find(e=>e.id==='explore-main')?.action,'explore:requirement');
+  assert.equal(game.layout().find(e=>e.id==='explore-main-label')?.text,'境界不足');
  }
  game.adventure.state.training.d1=cultivationFromLevel(levels[map]);
  assert.equal(game.adventure.explorationRequirement(map),'');

@@ -24,6 +24,16 @@ function shortenExistingExpedition(save:any){
  const duration=EXPLORATION_ROUTES[route].minutes*60000;
  return {...save,expedition:{...job,endsAt:job.startedAt+duration,events:job.events.map((event:any)=>({...event,at:job.startedAt+Math.round((event.at-job.startedAt)*duration/previousDuration)}))}};
 }
+/** Attach the guaranteed minute reward to journal nodes once, including resumed old trips. */
+function addEquipmentCrystals(job:Expedition){
+ if(Object.prototype.hasOwnProperty.call(job.reward.materials,'spirit_crystal'))return;
+ const total=Math.floor((job.endsAt-job.startedAt)/60000)*(job.map+1);let allocated=0;
+ for(const [i,event] of job.events.entries()){
+  const earned=i===job.events.length-1?total:Math.floor((event.at-job.startedAt)/60000)*(job.map+1);
+  event.materials.spirit_crystal=Math.max(0,earned-allocated);allocated=earned;
+ }
+ job.reward.materials.spirit_crystal=total;
+}
 function valid(s:AdventureSave):boolean{
  if(!s||s.version!==SAVE_SCHEMA_VERSION||!integer(s.explored)||!integer(s.cleared,3)||!integer(s.incomeAt,Number.MAX_SAFE_INTEGER)||!teamIds(s.formation,5)||!teamIds(s.squad,3)||typeof s.music!=='boolean'||typeof s.sound!=='boolean'||!s.training||typeof s.training!=='object'||Array.isArray(s.training)||!integer(s.nextArtifactSerial)||s.nextArtifactSerial<1||!Array.isArray(s.artifacts)||!s.artifacts.every(a=>/^a[1-9]\d*$/.test(a.uid)&&!!artifactDefinition(a.id)&&ARTIFACT_QUALITIES.includes(a.quality)&&integer(a.obtainedAt,Number.MAX_SAFE_INTEGER))||new Set(s.artifacts.map(a=>a.uid)).size!==s.artifacts.length||s.artifacts.some(a=>Number(a.uid.slice(1))>=s.nextArtifactSerial))return false;
  if(!Object.entries(s.training).every(([id,t])=>/^d[1-9]\d*$/.test(id)&&t&&MAJOR_REALMS.includes(t.majorRealm)&&((t.majorRealm==='immortal'&&t.stage===undefined)||(t.majorRealm!=='immortal'&&REALM_STAGES.includes(t.stage!)))&&integer(t.cultivationExp)&&integer(t.cultivationExpRequired)&&integer(t.cultivationOverflow)&&t.cultivationExpRequired===(t.stage?stageRequirement(t.majorRealm,t.stage):0)&&t.cultivationExp<=t.cultivationExpRequired&&typeof t.breakthroughInsightBonus==='number'&&t.breakthroughInsightBonus>=0&&t.breakthroughInsightBonus<=.25))return false;
@@ -32,7 +42,7 @@ function valid(s:AdventureSave):boolean{
  const b=s.battle;
  if(b!==null){
   if(!b||!integer(b.stage,2)||!integer(b.round,50)||b.round<1||!['playing','win','lose'].includes(b.result)||!ids(b.acted,5)||!Array.isArray(b.log)||b.log.length>10||!b.log.every(x=>typeof x==='string'&&x.length<160))return false;
-  const units=(a:Fighter[])=>Array.isArray(a)&&a.length===5&&new Set(a.map(f=>f.id)).size===5&&a.every(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&f.name.length<=12&&ROOTS.includes(f.root)&&integer(f.hp,30000)&&integer(f.maxHp,30000)&&f.maxHp>0&&f.hp<=f.maxHp&&integer(f.mp,5)&&integer(f.attack,5000)&&integer(f.defense,2000)&&typeof f.guard==='boolean');
+  const units=(a:Fighter[])=>Array.isArray(a)&&a.length===5&&new Set(a.map(f=>f.id)).size===5&&a.every(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&f.name.length<=12&&ROOTS.includes(f.root)&&integer(f.hp,2e9)&&integer(f.maxHp,2e9)&&f.maxHp>0&&f.hp<=f.maxHp&&integer(f.mp,5)&&integer(f.attack,2e9)&&integer(f.defense,2000)&&typeof f.guard==='boolean');
   if(!units(b.friends)||!units(b.enemies)||!ids(b.friends.map(f=>f.id),5)||!b.acted.every(id=>b.friends.some(f=>f.id===id)))return false;
  }
  return true;
@@ -44,6 +54,7 @@ export class AdventureStore {
   try{const raw=world.getItem(ADVENTURE_KEY);if(raw){const original=JSON.parse(raw);let s=original?.version===1?{...original,version:2,training:Object.fromEntries(Object.entries(original.training??{}).map(([id,t]:[string,any])=>[id,migrateLegacyLevel(t.level,t.xp)]))}:original;
    if(s?.version===2){const old=s.expedition;s={...s,version:SAVE_SCHEMA_VERSION,artifacts:[],nextArtifactSerial:1,training:Object.fromEntries(Object.entries(s.training??{}).map(([id,t]:[string,any])=>[id,{...t,cultivationOverflow:0}])),squad:(s.squad??[]).slice(0,1),expedition:old?this.migrateExpedition(old):null};}
    s=shortenExistingExpedition(s);
+   if(s?.expedition?.reward?.materials&&Array.isArray(s.expedition.events)&&s.expedition.events.every((e:any)=>e&&e.materials))addEquipmentCrystals(s.expedition);
    if(!valid(s))throw Error();this.state=s;}
    const occupied=[...(this.state.expedition?.ids??[]),...(this.state.battle?.friends.map(f=>f.id)??[]),...(alchemy.state.job&&alchemy.busy(alchemy.state.job.discipleId)?[alchemy.state.job.discipleId]:[])];
    if(occupied.some(id=>!disciples.find(id))||new Set(occupied).size!==occupied.length||!this.artifactRelationsValid())throw Error();
@@ -61,6 +72,7 @@ export class AdventureStore {
  private require(ok:unknown,message:string):asserts ok{if(!ok)throw Error(message);}
  private artifactRelationsValid(){const equipped=this.disciples.state.disciples.map(d=>d.artifactId).filter((v):v is string=>!!v);return new Set(equipped).size===equipped.length&&this.disciples.state.disciples.every(d=>!d.artifactId||this.state.artifacts.some(a=>a.uid===d.artifactId&&artifactDefinition(a.id)?.path===d.path));}
  externalBusy:(id:string)=>boolean=()=>false;
+ combatSnapshot?: (id:string)=>{maxHp:number;attack:number;defense:number};
  occupied(id:string){return this.externalBusy(id)|| this.state.expedition?.ids.includes(id)||this.state.battle?.friends.some(f=>f.id===id)||false;}
  busy(id:string){return this.occupied(id)||this.alchemy.busy(id);}
  activityState(id:string):ActivityState{
@@ -128,6 +140,9 @@ export class AdventureStore {
   const materials=emptyMaterials();for(const e of events)for(const id of MATERIALS.map(m=>m.id))materials[id]+=e.materials[id]??0;
   const reward={stones:events.reduce((n,e)=>n+e.stones,0),herbs:events.reduce((n,e)=>n+e.herbs,0),xp:Math.round(area.xp*r.rewardMultiplier)+events.reduce((n,e)=>n+e.xp,0),materials};
   this.state.expedition={map,route,ids:[d.id],startedAt:now,endsAt:now+duration,events,reward,event:'游历见闻已记录'};
+  // This material is a guaranteed trip reward, unaffected by dangerous-node losses.
+  delete (this.state.expedition.reward.materials as Partial<typeof materials>).spirit_crystal;
+  addEquipmentCrystals(this.state.expedition);
   return `${d.name} 已启程前往${area.name} · ${r.name}，预计 ${r.minutes} 分钟。`;
  },actionId);}
  private reward(r:Reward){this.alchemy.state.stones=Math.min(1e9,this.alchemy.state.stones+r.stones);this.alchemy.state.herbs=Math.min(1e9,this.alchemy.state.herbs+r.herbs);this.disciples.state.tokens=Math.min(9999,this.disciples.state.tokens+r.tokens);}
@@ -168,7 +183,7 @@ export class AdventureStore {
   const herbs=Math.floor(minutes/60);this.reward({stones:minutes*5,herbs,tokens:0,xp:0});this.state.incomeAt=now-(now-this.state.incomeAt)%60000;return `宗门静修 ${minutes} 分钟\n灵石 +${minutes*5} · 灵草 +${herbs}`;
  });}
  saveSettings(music:boolean,sound:boolean){return this.run(()=>{this.state.music=music;this.state.sound=sound;return '设置已保存';});}
- private fighter(d:Disciple):Fighter {const stats=combatStats(d,this.cultivation(d.id));return {id:d.id,name:d.name,root:d.root,hp:stats.maxHp,maxHp:stats.maxHp,mp:3,attack:stats.attack,defense:stats.defense,guard:false};}
+ private fighter(d:Disciple):Fighter {const stats=this.combatSnapshot?.(d.id)??combatStats(d,this.cultivation(d.id));return {id:d.id,name:d.name,root:d.root,hp:stats.maxHp,maxHp:stats.maxHp,mp:3,attack:stats.attack,defense:stats.defense,guard:false};}
  startBattle(stage:number){return this.run(()=>{
   this.require(integer(stage,2),'副本无效');this.require(!this.state.battle,'已有试炼进行中。');this.require(stage<=this.state.cleared,'请先通关前一副本。');
   const team=this.state.formation.map(id=>this.disciples.find(id));this.require(team.length===5&&team.every(d=>d&&!this.busy(d.id)),'需要五名空闲弟子，请招募并编队。');

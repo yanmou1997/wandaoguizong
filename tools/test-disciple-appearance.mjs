@@ -34,7 +34,7 @@ const fixed=bindPortraits(broken);assert.equal(fixed[0].appearanceId,broken[0].a
 const failed=new DiscipleStore({getItem:()=>null,setItem:()=>{throw Error('full')}});failed.state.tokens=9;const before=JSON.stringify(failed.state);assert.equal(failed.recruit(1).ok,false);assert.equal(JSON.stringify(failed.state),before);
 const h=new HomeController(1334,56,32);h.screen='disciple';h.tutorialStage=5;
 for(const d of h.disciples.state.disciples){
- h.selectedId=d.id;h.training=false;assert.equal(h.layout().find(e=>e.id==='detail-art').image,d.appearanceId);
+ h.selectedId=d.id;h.training=false;const detailPortrait=h.layout().find(e=>e.id==='detail-portrait');assert.equal(detailPortrait.image,d.appearanceId);assert.equal(detailPortrait.clipShape,'ellipse');assert.ok(detailPortrait.w<200,'detail uses a compact face portrait');
  h.training=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='detail-art').image,d.appearanceId);
  h.training=true;h.breakthroughOpen=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='break-hero-art').image,d.appearanceId);h.breakthroughOpen=false;h.training=false;
 }

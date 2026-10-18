@@ -1,0 +1,240 @@
+{
+  "imageKey": "equipmentAtlas",
+  "file": "assets/gameplay-art/world/disciple-equipment-atlas.png",
+  "width": 1024,
+  "height": 1024,
+  "columns": 4,
+  "rows": 4,
+  "cellSize": 256,
+  "padding": 16,
+  "slots": [
+    {
+      "name": "weapon-sword",
+      "index": 0,
+      "pixel": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0,
+        "y": 0,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "weapon-brush",
+      "index": 1,
+      "pixel": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.25,
+        "y": 0,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "weapon-flute",
+      "index": 2,
+      "pixel": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "upper",
+      "index": 3,
+      "pixel": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.75,
+        "y": 0,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "lower",
+      "index": 4,
+      "pixel": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0,
+        "y": 0.25,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "shoulder",
+      "index": 5,
+      "pixel": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.25,
+        "y": 0.25,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "gloves",
+      "index": 6,
+      "pixel": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.5,
+        "y": 0.25,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "boots",
+      "index": 7,
+      "pixel": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.75,
+        "y": 0.25,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "health",
+      "index": 8,
+      "pixel": {
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "attack",
+      "index": 9,
+      "pixel": {
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.25,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "talent",
+      "index": 10,
+      "pixel": {
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "alchemy",
+      "index": 11,
+      "pixel": {
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.75,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "luck",
+      "index": 12,
+      "pixel": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0,
+        "y": 0.75,
+        "w": 0.25,
+        "h": 0.25
+      }
+    },
+    {
+      "name": "breakthrough-crystal",
+      "index": 13,
+      "pixel": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "normalized": {
+        "x": 0.25,
+        "y": 0.75,
+        "w": 0.25,
+        "h": 0.25
+      }
+    }
+  ],
+  "emptyIndices": [
+    14,
+    15
+  ]
+}

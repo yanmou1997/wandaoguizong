@@ -1,0 +1,58 @@
+{
+  "date": "2026-10-19",
+  "reason": "New disciple equipment UI missing glyphs",
+  "sources": [
+    "assets/scripts/disciple/DiscipleEquipmentPage.ts",
+    "assets/scripts/disciple/EquipmentView.ts",
+    "assets/scripts/progression/EquipmentData.ts"
+  ],
+  "beforeMissing": {
+    "brush": ".–›→◆专丝六到只器圆套局履手施晶武流相笛类约级纹肩衣袍裳览锋随鞋高",
+    "roster": "–◆专丝仅六只器圆套局履手施晶武流相笛算类约级纹肩衣袍裳览踏锋鞋高"
+  },
+  "validation": {
+    "ma-shan-zheng-ui.ttf": {
+      "glyphs": 695,
+      "requiredGlyphs": 202,
+      "missing": "",
+      "bytes": 465148
+    },
+    "qingyun-roster-text.ttf": {
+      "glyphs": 653,
+      "requiredGlyphs": 205,
+      "missing": "",
+      "bytes": 286800
+    },
+    "qingyun-brush.fnt": {
+      "glyphs": 695,
+      "missing": "",
+      "bytes": 65861
+    }
+  },
+  "symbolScope": "› → ◆ use roster text, not brush. Percentage, ASCII period, en dash and all UI Chinese covered.",
+  "beforeBytes": {
+    "ma-shan-zheng-ui.ttf": 433332,
+    "qingyun-roster-text.ttf": 268576,
+    "qingyun-brush.fnt": 61493,
+    "qingyun-brush.png": 542735
+  },
+  "afterBytes": {
+    "ma-shan-zheng-ui.ttf": 465148,
+    "qingyun-roster-text.ttf": 286800,
+    "qingyun-brush.fnt": 65861,
+    "qingyun-brush.png": 582380
+  },
+  "runtimeIncreaseBytes": 94053,
+  "fontSource": "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/main/fonts/TTF/LXGWWenKaiLite-Regular.ttf",
+  "commands": [
+    "python tools/subset-ui-font.py",
+    "python tools/subset-roster-font.py",
+    "python tools/build-brush-bitmap.py"
+  ],
+  "centeredSeparatorFallback": {
+    "character": "·",
+    "unicode": "U+00B7",
+    "sourceGlyph": "bullet U+2022 from same licensed MaShanZheng font",
+    "reason": "Upstream lacks U+00B7; cmap alias applied before subsetting to keep TTF and bitmap consistent."
+  }
+}

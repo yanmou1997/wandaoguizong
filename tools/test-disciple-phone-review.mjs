@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',tsconfig:'tsconfig.check.json'});
-const dir='docs/screenshots/navigation-fix-20261018';fs.mkdirSync(dir,{recursive:true});
+fs.mkdirSync('temp',{recursive:true});const dir=fs.mkdtempSync('temp/disciple-phone-review-');
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const errors=[];
 try{
@@ -37,7 +37,9 @@ try{
    await page.screenshot({path:`${dir}/${screen}-phone-${name}.png`});
   };
   await check('roster');await act('detail:d1');await check('detail-male');
-  assert.equal(await page.evaluate(()=>home.layout().find(e=>e.id==='detail-artifact-model').opacity),0);
+  assert.equal(await page.evaluate(()=>home.layout().some(e=>e.id==='detail-artifact-model')),false);
+  assert.equal(await page.evaluate(()=>home.layout().find(e=>e.id==='detail-artifact-empty-title').text),'法宝 · 尚未装备');
+  assert.equal(await page.evaluate(()=>home.layout().filter(e=>e.action?.startsWith('equipment:open:')).length),6);
   await act('cultivate:d1');await check('training-male');
   await act('nav:disciple');assert.equal(await page.evaluate(()=>home.training),false);
   await act('detail:d2');await check('detail-female');await act('cultivate:d2');await check('training-female');

@@ -121,3 +121,28 @@ for (const cue of ['sword', 'scholar', 'beast', 'warning']) {
 console.log('PASS battle art: 书法 SpriteFrame 与四类战斗音效均在分包中');
 console.log('PASS cultivation art: 36 张独立弟子立绘与炼丹图鉴纹理均在分包中');
 console.log('PASS disciple art: 六件法宝模型图与书法字体均在分包中');
+
+const worldRoot = join(output, 'subpackages/art-world');
+const worldConfig = JSON.parse(readFileSync(join(worldRoot, 'config.json'), 'utf8'));
+const explorationArt = [
+  ...['qingyun', 'forest', 'ruins', 'abyss'].map(region => `exploration-${region}`),
+  'exploration-ornaments', 'exploration-artifacts', 'disciple-equipment-atlas',
+  ...Array.from({ length: 36 }, (_, i) => `exploration-portraits/p${String(i + 1).padStart(2, '0')}`),
+];
+for (const art of explorationArt) {
+  assert.ok(Object.values(worldConfig.paths).some(entry => entry[0] === `${art}/texture`),
+    `${art}: 探索纹理未登记到微信分包`);
+  const image = Object.entries(worldConfig.paths).find(([, entry]) => entry[0] === art);
+  assert.ok(image, `${art}: 探索纹理缺少原生图片登记`);
+  // Creator release manifests shorten UUIDs to two hex digits plus 20 base64 characters.
+  const encodedUuid = worldConfig.uuids[Number(image[0])];
+  const hex = encodedUuid.length === 22
+    ? encodedUuid.slice(0, 2) + Buffer.from(encodedUuid.slice(2), 'base64').toString('hex')
+    : encodedUuid.replaceAll('-', '');
+  assert.match(hex, /^[0-9a-f]{32}$/i, `${art}: 图片 UUID 无效`);
+  const uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  const extension = /^exploration-(qingyun|forest|ruins|abyss)$/.test(art) ? '.jpg' : '.png';
+  assert.ok(existsSync(join(worldRoot, worldConfig.nativeBase, hex.slice(0, 2), uuid + extension)),
+    `${art}: 微信探索分包缺少对应原生图片`);
+}
+console.log('PASS world art: 四张地图、36 张独立透明立绘、探索图集及装备属性图集均已登记并包含对应原生图片');

@@ -54,11 +54,18 @@ function rosterSections(items){
  if(cards.length)before(cards.at(-1),get(items,'roster-recruit'));
 }
 function detailSections(items){
- const paper=get(items,'detail-info-paper');
- for(let i=0;i<3;i++){const box=get(items,'detail-stat-box-'+i);contained(paper,box);for(const kind of ['icon','label','value'])contained(box,get(items,`detail-stat-${kind}-${i}`));}
- before(paper,get(items,'detail-combat-box'));contained(get(items,'detail-lower-paper'),get(items,'detail-combat-box'));
- before(get(items,'detail-progress-track'),get(items,'detail-artifact'));before(get(items,'detail-artifact'),get(items,'detail-cultivate'));before(get(items,'detail-cultivate'),get(items,'detail-return'));
- for(const [i,image] of ['rosterTalent','rosterAlchemy','rosterFortune'].entries())assert.equal(get(items,'detail-stat-icon-'+i).icon,['sword','alchemy','scroll'][i]);
+ assert.ok(!items.some(e=>/^(detail-art$|detail-menu-|detail-return$|detail-lock$|detail-more$)/.test(e.id)));
+ const portrait=get(items,'detail-portrait');assert.equal(portrait.clipShape,'ellipse');assert.ok(portrait.w<200);
+ for(let i=0;i<3;i++){assert.equal(get(items,'detail-aptitude-art-'+i).image,'equipmentAtlas');before(get(items,'detail-aptitude-label-'+i),get(items,'detail-aptitude-value-'+i));}
+ const paper=get(items,'detail-equipment-paper');
+ for(const slot of ['weapon','robe','trousers','shoulders','gloves','boots']){
+  const card=get(items,'detail-equipment-'+slot);contained(paper,card);assert.equal(card.action,'equipment:open:'+slot);
+  for(const part of ['art','name','bonus','flat'])contained(card,get(items,`detail-equipment-${slot}-${part}`));
+ }
+ before(get(items,'detail-combat-plaque-0'),paper);before(paper,get(items,'detail-artifact-paper'));
+ before(get(items,'detail-artifact-paper'),get(items,'detail-progress-paper'));before(get(items,'detail-progress-paper'),get(items,'detail-cultivate'));
+ if(items.some(e=>e.id==='detail-artifact-empty-rule'))separate(get(items,'detail-artifact-empty-rule'),get(items,'detail-artifact-change'));
+ assert.equal(get(items,'detail-dismiss').action.startsWith('dismiss:'),true);
 }
 function trainingSections(items){
  const paper=get(items,'training-paper');for(const id of ['training-progress-title','training-progress-value','training-progress-track','training-resource-box'])contained(paper,get(items,id));
@@ -105,7 +112,7 @@ assert.deepEqual(layoutErrors,[],'responsive layout regressions:\n'+layoutErrors
 
 // User-facing values must come from the selected disciple and cultivation state.
 const detail=m.approvedDetail(d,1334,stats);
-for(const [i,value] of [d.talent,d.alchemy,d.luck].entries())assert.equal(get(detail,'detail-stat-value-'+i).text,String(value));
+for(const [i,value] of [d.talent,d.alchemy,d.luck].entries())assert.equal(get(detail,'detail-aptitude-value-'+i).text,String(value));
 assert.match(get(detail,'detail-progress-value').text,/2154/);
 assert.match(get(detail,'detail-progress-value').text,new RegExp(String(state.cultivationExpRequired)));
 assert.equal(get(detail,'detail-name').text,d.name);

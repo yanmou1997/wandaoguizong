@@ -1,0 +1,14 @@
+{
+  "width": 1024,
+  "height": 1024,
+  "bytes": 281125,
+  "hasAlpha": true,
+  "transparentPixels": 574307,
+  "partialAlphaPixels": 474269,
+  "opaquePixels": 0,
+  "under450KiB": true,
+  "source": {
+    "width": 1254,
+    "height": 1254
+  }
+}

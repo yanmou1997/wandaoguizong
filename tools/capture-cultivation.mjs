@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',sourcemap:true,tsconfig:'tsconfig.check.json'});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
-const dir='docs/screenshots/disciple-game-ui-20261008';fs.mkdirSync(dir,{recursive:true});
+fs.mkdirSync('temp',{recursive:true});const dir=fs.mkdtempSync('temp/cultivation-review-');
 try{
  const page=await browser.newPage({viewport:{width:750,height:1334},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4173/?full=1&disciple=d1');await page.waitForSelector('html[data-ready="true"]');
@@ -12,7 +12,9 @@ try{
  const shot=async name=>{await page.waitForTimeout(350);await page.screenshot({path:dir+'/'+name+'.png'});};
  const click=async action=>{await page.evaluate(()=>{window.home.lockUntil=0;});await page.locator(`[data-action="${action}"]`).first().click();await page.waitForTimeout(360);};
  await shot('detail');
- assert.equal(await page.evaluate(()=>home.layout().find(e=>e.id==='disciple-nav-bg').y),1210);
+ assert.equal(await page.evaluate(()=>home.layout().some(e=>/^(nav-|disciple-nav-)/.test(e.id))),false);
+ assert.equal(await page.evaluate(()=>home.layout().filter(e=>e.action?.startsWith('equipment:open:')).length),6);
+ assert.equal(await page.evaluate(()=>home.layout().find(e=>e.id==='disciple-header-back').action),'roster');
  await click('cultivate:d1');await shot('training');
  const before=await page.evaluate(()=>home.adventure.xp('d1'));await click('train:stone');assert.ok(await page.evaluate(()=>home.adventure.xp('d1'))>before);
  await page.waitForTimeout(1100);await click('training:back');assert.equal(await page.evaluate(()=>home.selectedId),'d1');

@@ -10,14 +10,18 @@ const fresh=(height=1623,top=185,bottom=65)=>{
 };
 const act=(game,action)=>{now+=1200;game.tick(now);game.activate(action);now+=1200;game.tick(now);};
 const item=(game,id)=>{const element=game.layout().find(e=>e.id===id);assert.ok(element,`missing ${id}`);return element;};
-const use=(game,id)=>{const element=item(game,id);assert.ok(element.action&&element.action!=='blocked',`${id} must be usable`);act(game,element.action);};
+const use=(game,id)=>{let element=item(game,id);if(element.scrollContent&&!element.action){game.scrollExploration(element.y-element.clipArea.y-80);element=item(game,id);}assert.ok(element.action&&element.action!=='blocked',`${id} must be usable`);act(game,element.action);};
 const contains=(outer,inner)=>inner.x>=outer.x-.1&&inner.y>=outer.y-.1&&inner.x+inner.w<=outer.x+outer.w+.1&&inner.y+inner.h<=outer.y+outer.h+.1;
 const shell=(game,expectedBack='nav:home')=>{
  const elements=game.layout();
  assert.equal(new Set(elements.map(e=>e.id)).size,elements.length,'page must not duplicate element ids');
  assert.ok(!elements.some(e=>/^(nav-|disciple-nav-|compact-top)/.test(e.id)),'old navigation/header must stay removed');
- const backdrop=item(game,'module-scene-bg');
- assert.deepEqual({kind:backdrop.kind,image:backdrop.image,x:backdrop.x,y:backdrop.y,w:backdrop.w,h:backdrop.h},{kind:'image',image:'discipleLandscape',x:0,y:0,w:750,h:game.height},'the roster landscape must reach every screen edge');
+ const backdrop=item(game,game.screen==='exploration'?'world-map-art':'module-scene-bg');
+ if(game.screen==='exploration'){
+  assert.equal(backdrop.image,['explorationQingyun','explorationForest','explorationRuins','explorationAbyss'][game.adventure.state.expedition?.map??game.exploreMap]);
+  assert.equal(backdrop.w/backdrop.h,853/1844,'terrain painting retains its natural aspect ratio');
+  assert.ok(backdrop.x<=0&&backdrop.x+backdrop.w>=750,'terrain painting covers the width');
+ }else assert.deepEqual({kind:backdrop.kind,image:backdrop.image,x:backdrop.x,y:backdrop.y,w:backdrop.w,h:backdrop.h},{kind:'image',image:'discipleLandscape',x:0,y:0,w:750,h:game.height},'the landscape must reach every screen edge');
  assert.equal(item(game,'module-back').action,expectedBack);
  assert.equal(item(game,'module-stone').text,'灵石 '+game.alchemy.state.stones);
  assert.equal(item(game,'module-herb').text,'灵草 '+game.alchemy.state.herbs);

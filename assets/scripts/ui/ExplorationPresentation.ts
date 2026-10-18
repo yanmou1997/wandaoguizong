@@ -1,75 +1,119 @@
 import {Element} from './HomeView';
-import {ModulePage} from './ModuleTheme';
-import {exploreMapScene} from './ExploreMap';
+import {exploreMapScene,REGION_ART,exploreNodeName,EXPLORE_SCENE_CROP} from './ExploreMap';
 import {AdventureStore} from '../progression/AdventureStore';
 import {MAPS} from '../progression/AdventureData';
 import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
 import {realmName} from '../progression/RealmData';
 import {discipleArt} from '../disciple/DiscipleDossier';
 import {timeLabel} from '../alchemy/AlchemyData';
+import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
+import {ExplorationCanvas,exploreInsets,exploreCutout,explorationScrollMarker,EXPLORE_INK as INK,EXPLORE_MUTED as MUTED} from './ExplorationTheme';
 
-const INK='#213C3A',JADE='#28594F',GOLD='#B69A5B',MUTED='#62776B';
-
-/** Scenic exploration page; all expedition state stays in AdventureStore. */
-export function formalExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number,exploreAt=0):Element[]{
- const p=new ModulePage(top+52,bottom),job=store.state.expedition,selected=job?.map??map,area=MAPS[selected];
- const seconds=job?Math.max(0,Math.ceil((job.endsAt-now)/1000)):0,routeIndex=job?.route??store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex];
- const scene=exploreMapScene(store,selected,routeIndex,now,p.origin,p.scale);p.e.push(...scene.elements);
- const chosenDisciple=store.disciples.find(store.state.squad[0]),selectedRequirement=chosenDisciple?store.explorationRequirement(selected,chosenDisciple.id):'';
- const visited=job?job.events.filter(v=>v.at<=now):[];
- if(job){
-  const earnedStones=visited.reduce((n,v)=>n+v.stones,0),earnedHerbs=visited.reduce((n,v)=>n+v.herbs,0),latest=visited[visited.length-1],traveler=store.disciples.find(job.ids[0]);
-  p.paper('explore-live-paper',24,608,702,306);
-  p.text('explore-live-heading',seconds?'游历进行中 · 归期 '+timeLabel(seconds):'终点已至 · 游历归来',47,619,656,44,30,INK,'left');
-  p.panel('explore-live-divider',47,667,656,1,GOLD);
-  p.panel('explore-live-portrait-frame',44,684,122,131,'#EFE9D7',GOLD,undefined,4);
-  if(traveler)p.image('explore-live-portrait',discipleArt(traveler),49,689,112,121,{x:.12,y:.025,w:.6,h:.36});
-  p.text('explore-live-disciple',(traveler?.name??'弟子')+' · '+area.name+' · '+route.name,181,683,516,33,22,INK,'left');
-  p.panel('explore-earnings-card',181,726,514,86,'#E4EBDC','#C4CBAF',undefined,5);
-  p.text('explore-earnings-title','本 次 收 获',199,733,474,27,20,MUTED,'left');
-  p.text('explore-live-loot','灵石 '+earnedStones+' · 灵草 '+earnedHerbs,199,766,474,32,26,JADE,'left');
-  p.text('explore-event-title','最近见闻',47,833,123,29,22,'#8A7043','left');
-  p.text('explore-event-body',latest?latest.node+' · '+latest.title:'弟子正循金线前行',181,830,516,55,22,INK,'left');
-  p.button('journal-open','游 历 见 闻',493,935,210,58,'journal:open');
-  if(seconds){
-   p.paper('explore-main-status-paper',47,935,427,58);
-   p.text('explore-main-status','游历中 · '+timeLabel(seconds)+' 后返回',54,935,413,58,25,JADE);
-  }else p.button('explore-main','领 取 游 历 收 获',47,935,427,58,'explore:collect',true);
-  if(latest&&now-latest.at<1100){
-   p.icon('explore-event-flight','herb',467,778,31,'#C89E5C');
-   const point=scene.points[Math.min(visited.length,scene.points.length-1)];
-   p.e[p.e.length-1].transition={at:latest.at,duration:700,dx:point.x-467,dy:point.y-p.y(778),scale:.75};
-  }
- }else{
-  p.paper('explore-route-stage',24,608,702,238);
-  p.text('explore-area-title','择 路 游 历',48,616,255,39,31,INK,'left');
-  p.text('explore-area-note',selectedRequirement||'修为 · 灵草 · 材料 · 法宝',304,621,389,31,19,selectedRequirement?'#9B634B':MUTED);
-  EXPLORATION_ROUTES.forEach((r,i)=>{
-   const x=39+i*226,chosen=i===routeIndex,y=660;
-   const card=p.panel('route-'+i,x,y,214,153,chosen?'#FAF0D6':'#FAF6E9',chosen?'#AE8C45':'#C8B982','route:'+i,5);card.strokeWidth=chosen?2.8:1.4;
-   p.panel('route-inner-'+i,x+4,y+4,206,145,'#FFFFFF00',chosen?'#DEC182':'#DED1A6',undefined,3);
-   p.image('route-scene-'+i,'gameplayAtlas',x+7,y+7,200,45,{x:1/3,y:.08+i*.19,w:1/3,h:.26},.96);
-   p.panel('route-scene-shade-'+i,x+7,y+40,200,31,chosen?'#28594F':'#FBF6E9F2',chosen?'#C5AA6B':'#CBB982',undefined,3);
-   p.text('route-name-'+i,r.name,x+7,y+40,200,31,23,chosen?'#F7E7B8':INK);
-   p.text('route-time-'+i,r.minutes+' 分 · '+r.nodes+' 节点',x+8,y+75,198,24,20,INK);
-   p.text('route-reward-'+i,'收获 ×'+r.rewardMultiplier.toFixed(2),x+8,y+100,198,24,19,chosen?'#886B35':MUTED);
-   p.text('route-risk-'+i,'稀有 ×'+r.rareMultiplier.toFixed(2)+' · 险 '+Math.round(r.risk*100)+'%',x+7,y+125,200,24,18,chosen?'#886B35':MUTED);
-   if(chosen){const seal=p.panel('route-selected-seal-'+i,x+99,y-7,16,16,'#DCC180','#AE8C45',undefined,0);seal.points=[.5,0,1,.5,.5,1,0,.5];}
-  });
-  p.text('explore-risk-note','每节点独立判险，失利仅减少该节点收获。',44,818,659,23,18,MUTED);
-  const traveler=store.disciples.find(store.state.squad[0]),travelerBusy=traveler&&store.busy(traveler.id);
-  p.paper('explore-traveler-paper',24,857,702,78);
-  p.panel('explore-traveler-portrait-frame',36,864,99,64,'#EFE9D7',GOLD,undefined,3);
-  if(traveler)p.image('explore-traveler-portrait',discipleArt(traveler),39,867,93,58,{x:.12,y:.025,w:.6,h:.36});
-  else p.icon('explore-traveler-empty','disciple',68,879,30,MUTED);
-  p.text('explore-traveler-name',traveler?'同行弟子  '+traveler.name:'选择游历弟子',151,864,346,31,25,INK,'left');
-  p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck+(travelerBusy?' · 任务中':''):'一人入山河 · 行经诸缘',151,895,346,28,20,MUTED,'left');
-  p.button('explore-traveler-choose','更换弟子  ›',514,872,191,48,'squad:0');
-  p.button('explore-main',!traveler?'先选游历弟子':travelerBusy?'弟子忙碌 · 更换':selectedRequirement?'境 界 不 足':'启 程 游 历',124,946,502,53,!traveler||travelerBusy?'squad:0':selectedRequirement?'blocked':'explore:start',true);
- }
- if(job&&exploreAt&&now-exploreAt<1200){
-  p.icon('explore-depart-light-0','disciple',scene.points[0].x-18,(scene.points[0].y-p.origin)/p.scale-18,37,'#E7C46F');
-  p.e[p.e.length-1].transition={at:exploreAt,duration:1000,dy:60,fade:true};
- }
+/** The frame stays anchored while the travel painting can unfold on short screens. */
+export function explorationShell(top:number,height:number,stones:number,herbs:number,map:number):Element[]{
+ const p=new ExplorationCanvas(),inset=exploreInsets(top,height);
+ p.panel('module-scene-bg',0,0,750,height,'#CCDCD8');
+ p.image('world-map-fill',REGION_ART[map],0,0,750,height,undefined,'cover');
+ p.image('world-map-art',REGION_ART[map],0,0,750,height,undefined,'cover');
+ p.ornament('module-header-art','jadeButton',-18,inset.headerY,476,130);
+ p.panel('module-back',22,inset.headerY+24,79,72,'#FFFFFF00',undefined,'nav:home');
+ p.text('module-back-label','‹',28,inset.headerY+23,64,70,66,'#F8E5B9');
+ p.text('module-title','山河游历',104,inset.headerY+28,279,63,48,'#FFF1CD','brush','left');
+ const y=inset.resourceY;
+ const bar=p.panel('module-resources',34,y,560,45,'#214F46C7',undefined,undefined,20);bar.gradient=['#214F46D4','#214F46A8'];
+ p.image('module-stone-icon','alchemyItems',48,y+2,37,39,alchemyIconCrop('spirit_stone'));
+ p.text('module-stone','灵石 '+stones,90,y+3,235,37,25,'#FFF4DA','roster','left');
+ p.panel('module-resource-rule',322,y+10,1,25,'#D5C193A8');
+ p.push({id:'module-herb-icon',kind:'icon',icon:'herb',x:349,y:y+7,w:32,h:32,color:'#BBD395'});
+ p.text('module-herb','灵草 '+herbs,392,y+3,182,37,25,'#FFF4DA','roster','left');
  return p.e;
+}
+
+/** Real terrain and controls share one uncompressed coordinate system. */
+export function formalExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number,exploreAt=0):Element[]{
+ const insets=exploreInsets(top+52,bottom),p=new ExplorationCanvas(insets.bodyTop,true),footer=new ExplorationCanvas();
+ const job=store.state.expedition,selected=job?.map??map,routeIndex=job?.route??store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex];
+ const traveler=store.disciples.find(job?.ids[0]??store.state.squad[0]),seconds=job?Math.max(0,Math.ceil((job.endsAt-now)/1000)):0;
+ const visibleH=insets.bodyBottom-insets.bodyTop;
+ const routeY=Math.max(555,Math.min(785,visibleH-342)),companionY=routeY+380;
+ const bodyH=job?Math.max(1230,visibleH):companionY+298,extra=job?bodyH-1230:0;
+ const mapTop=p.origin+(job?165:235),mapBottom=p.origin+(job?795+extra:routeY+5);
+ const rect={x:0,y:mapTop-60,w:750,h:mapBottom-mapTop+120},crop=EXPLORE_SCENE_CROP;
+ const zoom=Math.max(rect.w/(853*crop.w),rect.h/(1844*crop.h)),fullW=853*zoom,fullH=1844*zoom;
+ const background={x:rect.x+(rect.w-853*crop.w*zoom)/2-crop.x*fullW,y:rect.y+(rect.h-1844*crop.h*zoom)/2-crop.y*fullH,w:fullW,h:fullH};
+ const scene=exploreMapScene(store,selected,routeIndex,now,0,1,{mapTop,mapBottom,titleY:p.origin+(job?0:124),tabsY:p.origin,showTabs:false,showTitle:false,backgroundRect:rect,backgroundCrop:crop});
+ // Soft, painted clouds sit behind lettering; they do not turn the scene into a white panel.
+ p.ornament('explore-title-cloud','cloud',-48,job?-62:87,650,240,.75);
+ if(!job){
+  MAPS.forEach((m,i)=>{
+   const x=7+i*184,chosen=i===selected;
+   p.ornament('map-art-'+i,chosen?'jadeCard':'ivoryCard',x,0,182,122);
+   p.panel('map-'+i,x+10,10,162,94,'#FFFFFF00',undefined,'map:'+i);
+   p.text('map-name-'+i,m.name,x+29,37,124,32,26,chosen?'#FFF0C8':INK,'brush');
+   p.text('map-realm-'+i,m.realm,x+29,72,124,27,21,chosen?'#F0DAB0':MUTED);
+  });
+ }
+ const titleY=job?8:130;
+ p.text('explore-landscape-title',MAPS[selected].name,39,titleY,job?490:650,101,82,INK,'brush','left');
+ p.text('explore-landscape-subtitle',job?`${route.name} · ${route.nodes}处机缘`:MAPS[selected].subtitle,49,titleY+101,525,38,27,INK,'roster','left');
+ scene.elements.forEach(item=>p.push(item));
+ if(job){
+  p.panel('explore-clock-cord',639,-12,2,39,'#BFA068');
+  p.ornament('explore-clock','pendant',552,16,176,196);
+  p.text('explore-clock-title',seconds?'归期':'归来',579,84,124,32,25,INK);
+  p.text('explore-clock-value',seconds?timeLabel(seconds):'已抵宗门',571,120,137,40,seconds?34:24,INK);
+  const visited=job.events.filter(v=>v.at<=now),latest=visited[visited.length-1],mult=traveler?.trait==='fortune_child'?2:1;
+  const earnedStones=visited.reduce((n,v)=>n+v.stones,0)*mult,earnedHerbs=visited.reduce((n,v)=>n+v.herbs,0)*mult;
+  const letterY=815+extra;
+  p.silk('explore-live-paper',4,letterY,742,330);
+  p.text('explore-live-heading',seconds?'山间来信':'归宗来信',206,letterY+59,338,49,39,INK,'brush');
+  if(traveler)p.image('explore-live-portrait',exploreCutout(discipleArt(traveler)),86,letterY+84,116,161);
+  const node=exploreNodeName(selected,routeIndex,Math.max(0,visited.length-1));
+  const narrative=!seconds?`${traveler?.name??'弟子'}已平安归来。\n此行所得，静候掌门查收。`:latest?`${traveler?.name??'弟子'}行至${node}，${latest.title}。\n${visited.length>=job.events.length?(job.events.length<route.nodes?'前路已封，正在归宗途中。':'山河已览，正在归宗途中。'):latest.dangerFailure?'险途已过，仍在循路前行。':'正向'+exploreNodeName(selected,routeIndex,visited.length)+'前行。'}`:`${traveler?.name??'弟子'}已踏入山河。\n沿着云路，静候第一处机缘。`;
+  p.text('explore-event-body',narrative,211,letterY+116,415,97,25,INK,'roster','left').lineHeight=34;
+  p.image('explore-earned-stone-art','alchemyItems',211,letterY+221,31,34,alchemyIconCrop('spirit_stone'));
+  p.text('explore-live-loot','灵石 '+earnedStones,249,letterY+222,171,33,25,INK,'roster','left');
+  p.push({id:'explore-earned-herb-art',kind:'icon',icon:'herb',x:448,y:p.origin+letterY+225,w:28,h:28,color:'#4A765A'});
+  p.text('explore-live-loot-herb','灵草 '+earnedHerbs,484,letterY+222,153,33,25,INK,'roster','left');
+  p.text('explore-main-status',seconds?'游历仍在继续，可稍后归来查看':'行囊已满，此行见闻皆已记下',65,1174+extra,620,37,25,INK);
+ }else{
+  p.ornament('explore-route-cloud','cloud',-24,routeY-60,793,410,.88);
+  EXPLORATION_ROUTES.forEach((r,i)=>{
+   const x=2+i*249,chosen=i===routeIndex,y=routeY+(chosen?-14:0);
+   p.ornament('route-art-'+i,chosen?'jadeCard':'ivoryCard',x,y,247,330);
+   p.panel('route-'+i,x+23,routeY+28,201,274,'#FFFFFF00',undefined,'route:'+i);
+   p.text('route-name-'+i,r.name.replace('路线',''),x+45,y+56,156,49,40,chosen?'#FFF0C8':INK,'brush');
+   p.image('route-scene-'+i,REGION_ART[selected],x+54,y+108,140,54,{x:.06+i*.20,y:.30+i*.08,w:.48,h:.28},'cover');
+   p.panel('route-time-wash-'+i,x+47,y+166,152,126,chosen?'#17463DEB':'#FBF2DEEB');
+   p.text('route-time-'+i,r.minutes+'分 · '+r.nodes+'处',x+48,y+168,150,29,24,chosen?'#FFF0C8':INK);
+   p.text('route-risk-'+i,'风险 '+Math.round(r.risk*100)+'%',x+45,y+201,156,29,25,chosen?'#F8D69D':'#944F39');
+   p.text('route-reward-'+i,'收获 ×'+r.rewardMultiplier.toFixed(2),x+45,y+235,156,28,24,chosen?'#F6EACB':INK);
+   p.text('route-rare-'+i,'稀有 ×'+r.rareMultiplier.toFixed(2),x+45,y+263,156,28,24,chosen?'#E0D3AE':MUTED);
+  });
+  p.panel('explore-route-details-hit',543,routeY+328,174,46,'#FFFFFF00',undefined,'explore:routes');
+  p.text('explore-route-details-label','路线详解 ›',545,routeY+334,166,32,24,INK);
+  p.ornament('explore-companion-cloud','cloud',115,companionY-12,661,310,.92);
+  if(traveler)p.image('explore-traveler-portrait',exploreCutout(discipleArt(traveler)),-30,companionY-53,318,333);
+  else{
+   p.ornament('explore-empty-companion','pendant',61,companionY-14,119,202);
+   p.text('explore-empty-companion-caption','待\n君',95,companionY+56,47,76,26,INK,'brush');
+  }
+  p.text('explore-traveler-heading','同行弟子',279,companionY+39,271,33,24,MUTED,'roster','left');
+  p.text('explore-traveler-name',traveler?.name??'待择同游之人',278,companionY+75,430,58,traveler?49:39,INK,'brush','left');
+  p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck:'择一位弟子，共赴山河',280,companionY+139,427,33,25,INK,'roster','left');
+  p.button('explore-traveler-choose',traveler?'更换 ›':'选弟子 ›',497,companionY+174,244,79,'squad:0',false,26);
+  const busy=traveler&&store.busy(traveler.id),requirement=traveler?store.explorationRequirement(selected,traveler.id):'';
+  p.text('explore-risk-note',requirement?'此境需更高修为，可更换弟子或游历地区':'每处机缘独立判险，失利仅影响该处收获',128,companionY+260,575,30,22,requirement?'#935F43':MUTED);
+  footer.ornament('explore-footer-cloud','cloud',-28,insets.footerY-20,806,260,.98);
+  footer.text('explore-footer-selection',traveler?`${traveler.name} · ${route.name} · 风险 ${Math.round(route.risk*100)}%`:`${route.name} · 风险 ${Math.round(route.risk*100)}% · 待选弟子`,60,insets.footerY+33,630,30,23,INK);
+  footer.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':'启程游历',42,insets.footerY+55,666,139,!traveler||busy?'squad:0':requirement?'explore:requirement':'explore:start',false,49);
+ }
+ if(job){
+  footer.ornament('explore-footer-cloud','cloud',-28,insets.footerY-20,806,260,.98);
+  if(seconds)footer.button('journal-open','游历见闻',89,insets.footerY+51,572,140,'journal:open',false,43);
+  else{footer.button('explore-main','领取游历收获',0,insets.footerY+60,468,123,'explore:collect',true,36);footer.button('journal-open','游历见闻',462,insets.footerY+68,288,106,'journal:open',false,29);}
+ }
+ footer.text('explore-scroll-hint','',206,insets.footerY+5,338,25,21,MUTED);
+ if(job&&exploreAt&&now-exploreAt<1000){const pt=scene.points[0];p.push({id:'explore-depart-light-0',kind:'icon',icon:'lotus',x:pt.x-20,y:pt.y-20,w:40,h:40,color:'#F4D58E',transition:{at:exploreAt,duration:1000,dy:55,fade:true}});}
+ return [explorationScrollMarker(job?'active:'+job.startedAt:'prepare',insets.bodyTop,insets.bodyBottom,bodyH,background),...p.e,...footer.e];
 }

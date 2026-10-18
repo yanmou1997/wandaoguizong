@@ -1,5 +1,7 @@
 import {CultivationState,cultivationFromLevel,realmStats} from '../progression/RealmData';
 import {Disciple,Quality} from './DiscipleData';
+import type {ArtifactInstance} from '../progression/ArtifactData';
+import type {EquipmentLoadout} from '../progression/EquipmentData';
 export const QUALITY_THEMES:Record<Quality,{paper:string;wash:string;accent:string;dark:string;glow:string;mark:string}>={
  凡品:{paper:'#E0E7E4',wash:'#E2EAE5F4',accent:'#7B9288',dark:'#405C51',glow:'#BDCFC5',mark:'○'},
  良品:{paper:'#CCDDEB',wash:'#DEEAF2FA',accent:'#5C91B8',dark:'#345E7B',glow:'#A8DEFA',mark:'❖'},
@@ -8,4 +10,9 @@ export const QUALITY_THEMES:Record<Quality,{paper:string;wash:string;accent:stri
 };
 /** Shared by battle snapshots and dossier; base stats exclude artifacts. */
 export function combatStats(d:Disciple,level:number|CultivationState){return {...realmStats(typeof level==='number'?cultivationFromLevel(level):level,d.talent),maxMp:5};}
-export interface DetailInfo {level:number;xp:number;cultivation:CultivationState;hp:number;maxHp:number;attack:number;defense:number;mp:number;status:string;position:number;count:number}
+export interface DetailInfo {
+ level:number;xp:number;cultivation:CultivationState;hp:number;maxHp:number;attack:number;defense:number;mp:number;status:string;position:number;count:number;
+ equipment?:EquipmentLoadout;artifact?:ArtifactInstance|null;baseStats?:{maxHp:number;attack:number};
+ equipmentBonuses?:{bonusHp:number;bonusAttack:number;hpPercent:number;attackPercent:number};
+ spiritStones?:number;spiritCrystals?:number;busy?:boolean;
+}

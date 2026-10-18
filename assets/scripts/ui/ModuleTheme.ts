@@ -1,5 +1,5 @@
 import {Element,IconName} from './HomeView';
-import {AlchemyArtId,alchemyIconCrop} from '../alchemy/AlchemyIcons';
+import {AlchemyArtId,alchemyIconCrop,alchemyIconImage} from '../alchemy/AlchemyIcons';
 
 export const MODULE_INK='#173E43',MODULE_JADE='#20554F',MODULE_GOLD='#C7A768',MODULE_PAPER='#FAF6EAF5';
 
@@ -21,7 +21,7 @@ export class ModulePage {
   icon(id:string,name:IconName,x:number,y:number,size:number,color=MODULE_JADE){
     const d=Math.min(size,size*this.scale),item:Element={id,kind:'icon',icon:name,x,y:this.y(y)+(size*this.scale-d)/2,w:d,h:d,color,strokeWidth:3};this.e.push(item);return item;
   }
-  art(id:string,key:AlchemyArtId,x:number,y:number,w:number,h:number,opacity=1){return this.image(id,'alchemyItems',x,y,w,h,alchemyIconCrop(key),opacity,'contain');}
+  art(id:string,key:AlchemyArtId,x:number,y:number,w:number,h:number,opacity=1){return this.image(id,alchemyIconImage(key),x,y,w,h,alchemyIconCrop(key),opacity,'contain');}
   paper(id:string,x:number,y:number,w:number,h:number){
     const card=this.panel(id,x,y,w,h,MODULE_PAPER,MODULE_GOLD,undefined,9);
     this.panel(id+'-inset',x+5,y+5/this.scale,w-10,h-10/this.scale,'#FFFFFF00','#D8C99E',undefined,5);

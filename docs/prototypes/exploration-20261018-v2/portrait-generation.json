@@ -1,0 +1,558 @@
+{
+  "mode": "built-in image_gen",
+  "useCase": "background-extraction",
+  "prompt": "Use case: background-extraction. Asset type: game character transparent cutout sprite. Input image 1 is the EDIT TARGET, not style reference. Remove only the entire scenic background to actual fully transparent alpha. Keep the exact original person, face identity, expression, hair strands, pose, clothes colors, fabric embroidery, accessories, held objects, hands and body proportions unchanged. Preserve original 3:4 canvas framing and original subject position and scale, including original edge cropping; do not expand the body, do not invent new body parts or recenter. Keep any animal being held. Remove all landscape, trees, architecture, clouds, ground, scenery inside openings and outside the subject. Retain finely antialiased natural hair and garment edges. No new art, no replacement person, no text, no shadows behind subject, no visible checkerboard or white background. The output must be the identical character from the input cut out on genuinely transparent background, high fidelity.",
+  "created": "2026-10-18",
+  "outputs": [
+    {
+      "id": "p01",
+      "source": "assets/gameplay-art/home/disciple/portraits/p01.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-f2a35979-f5cd-4d53-867a-d331ec48c017.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p01.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 189004,
+      "alpha": {
+        "transparent": 233640,
+        "partial": 246360,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p01.png"
+    },
+    {
+      "id": "p02",
+      "source": "assets/gameplay-art/home/disciple/portraits/p02.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-041d3f5e-8d94-424c-b8b7-fd64d7ecd786.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p02.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 181727,
+      "alpha": {
+        "transparent": 246832,
+        "partial": 233168,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p02.png"
+    },
+    {
+      "id": "p03",
+      "source": "assets/gameplay-art/home/disciple/portraits/p03.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-41d8a036-29e9-4a5e-ab54-9a9e9777e19e.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p03.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 197788,
+      "alpha": {
+        "transparent": 228612,
+        "partial": 251388,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p03.png"
+    },
+    {
+      "id": "p04",
+      "source": "assets/gameplay-art/home/disciple/portraits/p04.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-94f6c4cb-642c-485a-aa39-57f3d92914af.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p04.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 188265,
+      "alpha": {
+        "transparent": 245724,
+        "partial": 234276,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p04.png"
+    },
+    {
+      "id": "p05",
+      "source": "assets/gameplay-art/home/disciple/portraits/p05.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-7868c430-c2e5-4cfb-9263-193a3695b153.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p05.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 195518,
+      "alpha": {
+        "transparent": 237301,
+        "partial": 242699,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p05.png"
+    },
+    {
+      "id": "p06",
+      "source": "assets/gameplay-art/home/disciple/portraits/p06.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-33278c86-4ad2-478c-88fd-5fae858e6270.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p06.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 180690,
+      "alpha": {
+        "transparent": 227951,
+        "partial": 252049,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p06.png"
+    },
+    {
+      "id": "p07",
+      "source": "assets/gameplay-art/home/disciple/portraits/p07.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-8701f5cc-4d1d-4244-9a57-162b16cdd651.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p07.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 225416,
+      "alpha": {
+        "transparent": 206908,
+        "partial": 273092,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p07.png"
+    },
+    {
+      "id": "p08",
+      "source": "assets/gameplay-art/home/disciple/portraits/p08.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-7cab0f8b-5601-4e6e-ac1b-c5e23d517220.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p08.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 199889,
+      "alpha": {
+        "transparent": 224707,
+        "partial": 255293,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p08.png"
+    },
+    {
+      "id": "p09",
+      "source": "assets/gameplay-art/home/disciple/portraits/p09.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-ee1f347b-1a4a-4c89-b5a2-7534d8fa7362.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p09.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 182939,
+      "alpha": {
+        "transparent": 231090,
+        "partial": 248910,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p09.png"
+    },
+    {
+      "id": "p10",
+      "source": "assets/gameplay-art/home/disciple/portraits/p10.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-72c5ca50-679d-43f0-81c1-6e6e95f8ddfe.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p10.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 188105,
+      "alpha": {
+        "transparent": 243942,
+        "partial": 236058,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p10.png"
+    },
+    {
+      "id": "p11",
+      "source": "assets/gameplay-art/home/disciple/portraits/p11.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-fd1ec217-7796-4d11-84f1-9ebbfb24f3fa.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p11.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 218680,
+      "alpha": {
+        "transparent": 223946,
+        "partial": 256054,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p11.png"
+    },
+    {
+      "id": "p12",
+      "source": "assets/gameplay-art/home/disciple/portraits/p12.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-22288747-df83-4d20-93db-f935605a9cc4.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p12.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 196537,
+      "alpha": {
+        "transparent": 212152,
+        "partial": 267848,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p12.png"
+    },
+    {
+      "id": "p13",
+      "source": "assets/gameplay-art/home/disciple/portraits/p13.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-bb4a27a3-3691-4b07-adf7-ba5d28eeb523.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p13.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 229049,
+      "alpha": {
+        "transparent": 193623,
+        "partial": 286377,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p13.png"
+    },
+    {
+      "id": "p14",
+      "source": "assets/gameplay-art/home/disciple/portraits/p14.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-6c9c5ceb-4925-4673-a07c-079ba8178799.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p14.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 184926,
+      "alpha": {
+        "transparent": 237603,
+        "partial": 242397,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p14.png"
+    },
+    {
+      "id": "p15",
+      "source": "assets/gameplay-art/home/disciple/portraits/p15.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-481d0237-4b72-44d9-8a92-4079b77d4f56.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p15.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 202914,
+      "alpha": {
+        "transparent": 217722,
+        "partial": 262278,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p15.png"
+    },
+    {
+      "id": "p16",
+      "source": "assets/gameplay-art/home/disciple/portraits/p16.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-41bc0c96-55ab-4d85-b652-751d5fc2975a.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p16.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 199299,
+      "alpha": {
+        "transparent": 224000,
+        "partial": 256000,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p16.png"
+    },
+    {
+      "id": "p17",
+      "source": "assets/gameplay-art/home/disciple/portraits/p17.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-d732648f-765d-4fc8-8025-539938ffceb9.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p17.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 196927,
+      "alpha": {
+        "transparent": 237588,
+        "partial": 242412,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p17.png"
+    },
+    {
+      "id": "p18",
+      "source": "assets/gameplay-art/home/disciple/portraits/p18.jpg",
+      "generated": "C:\\Users\\MYPC\\.codex\\generated_images\\01a14ea3-00f9-7482-a926-73e8f602bf9e\\exec-7d3de0e2-4d48-4ab3-be2d-de8eccd7e63c.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p18.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 182483,
+      "alpha": {
+        "transparent": 218412,
+        "partial": 261588,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p18.png"
+    },
+    {
+      "id": "p19",
+      "source": "assets/gameplay-art/home/disciple/portraits/p19.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-ed4771bc-1935-4b5d-ae56-44d337bb5227.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p19.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 200829,
+      "alpha": {
+        "transparent": 224313,
+        "partial": 255687,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p19.png"
+    },
+    {
+      "id": "p20",
+      "source": "assets/gameplay-art/home/disciple/portraits/p20.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-b90d4cde-22c2-42fc-8e8e-f67ebe98056b.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p20.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 185699,
+      "alpha": {
+        "transparent": 238694,
+        "partial": 241306,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p20.png"
+    },
+    {
+      "id": "p21",
+      "source": "assets/gameplay-art/home/disciple/portraits/p21.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-5b2646bc-3632-4dec-9946-689e176db5ff.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p21.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 200930,
+      "alpha": {
+        "transparent": 228982,
+        "partial": 251018,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p21.png"
+    },
+    {
+      "id": "p22",
+      "source": "assets/gameplay-art/home/disciple/portraits/p22.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-9e339f7d-6620-4287-916e-389cf6011dc9.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p22.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 193960,
+      "alpha": {
+        "transparent": 230016,
+        "partial": 249984,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p22.png"
+    },
+    {
+      "id": "p23",
+      "source": "assets/gameplay-art/home/disciple/portraits/p23.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-fcafd0e4-f177-4ece-a5cd-f9e8995af385.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p23.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 192723,
+      "alpha": {
+        "transparent": 247712,
+        "partial": 232288,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p23.png"
+    },
+    {
+      "id": "p24",
+      "source": "assets/gameplay-art/home/disciple/portraits/p24.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-26f41ee1-d2bb-4416-a99b-64c1634af506.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p24.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 201663,
+      "alpha": {
+        "transparent": 218250,
+        "partial": 261750,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p24.png"
+    },
+    {
+      "id": "p25",
+      "source": "assets/gameplay-art/home/disciple/portraits/p25.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-28c317aa-6abe-4387-90bb-2647f7f94ea5.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p25.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 200072,
+      "alpha": {
+        "transparent": 221156,
+        "partial": 258844,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p25.png"
+    },
+    {
+      "id": "p26",
+      "source": "assets/gameplay-art/home/disciple/portraits/p26.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-38fdc945-9d74-4772-8041-124592802282.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p26.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 195266,
+      "alpha": {
+        "transparent": 246239,
+        "partial": 233761,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p26.png"
+    },
+    {
+      "id": "p27",
+      "source": "assets/gameplay-art/home/disciple/portraits/p27.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14ea3-00f9-7482-a926-73e8f602bf9e/exec-9e05585e-a213-4cb4-8e67-555995e1e7d6.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p27.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 182721,
+      "alpha": {
+        "transparent": 248651,
+        "partial": 231349,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p27.png"
+    },
+    {
+      "id": "p28",
+      "source": "assets/gameplay-art/home/disciple/portraits/p28.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-1f7d01b3-4b18-45a3-8763-f4df9c816b12.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p28.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 202923,
+      "alpha": {
+        "transparent": 220274,
+        "partial": 259726,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p28.png"
+    },
+    {
+      "id": "p29",
+      "source": "assets/gameplay-art/home/disciple/portraits/p29.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-721fc481-ab51-49af-b812-0487d4a7ddb5.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p29.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 206114,
+      "alpha": {
+        "transparent": 233279,
+        "partial": 246721,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p29.png"
+    },
+    {
+      "id": "p30",
+      "source": "assets/gameplay-art/home/disciple/portraits/p30.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-0f640b4f-33fe-469a-8363-3867bc290747.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p30.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 182575,
+      "alpha": {
+        "transparent": 223475,
+        "partial": 256525,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p30.png"
+    },
+    {
+      "id": "p31",
+      "source": "assets/gameplay-art/home/disciple/portraits/p31.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-f89b197e-e8ad-44bd-b6f6-3dde70760fcf.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p31.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 186095,
+      "alpha": {
+        "transparent": 225840,
+        "partial": 254160,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p31.png"
+    },
+    {
+      "id": "p32",
+      "source": "assets/gameplay-art/home/disciple/portraits/p32.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-f6b614ca-7d9a-4356-99f3-9d200fdd530d.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p32.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 172742,
+      "alpha": {
+        "transparent": 251859,
+        "partial": 228141,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p32.png"
+    },
+    {
+      "id": "p33",
+      "source": "assets/gameplay-art/home/disciple/portraits/p33.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-4fb773bf-f971-45d7-9345-dd067f3f9281.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p33.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 209064,
+      "alpha": {
+        "transparent": 215071,
+        "partial": 264929,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p33.png"
+    },
+    {
+      "id": "p34",
+      "source": "assets/gameplay-art/home/disciple/portraits/p34.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-cb3832ba-93a1-4867-841e-b25a4a16ed35.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p34.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 187961,
+      "alpha": {
+        "transparent": 217156,
+        "partial": 262844,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p34.png"
+    },
+    {
+      "id": "p35",
+      "source": "assets/gameplay-art/home/disciple/portraits/p35.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-a59b47e7-5327-4ef4-8161-8122dff9df03.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p35.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 201393,
+      "alpha": {
+        "transparent": 230066,
+        "partial": 249934,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p35.png"
+    },
+    {
+      "id": "p36",
+      "source": "assets/gameplay-art/home/disciple/portraits/p36.jpg",
+      "generated": "C:/Users/MYPC/.codex/generated_images/01a14f18-5f10-7ae2-a5ec-042015859dd0/exec-94e0d41c-d3f4-46d2-a011-305ab61ac4b4.png",
+      "destination": "assets/gameplay-art/world/exploration-portraits/p36.png",
+      "width": 600,
+      "height": 800,
+      "bytes": 191224,
+      "alpha": {
+        "transparent": 232437,
+        "partial": 247563,
+        "opaque": 0
+      },
+      "rawArchive": "docs/art-source/exploration-polish-20261018/portraits/p36.png"
+    }
+  ],
+  "optimization": {
+    "format": "PNG indexed palette",
+    "colours": 256,
+    "dither": 0.6,
+    "compressionLevel": 9,
+    "method": "sharp/libimagequant",
+    "backgroundExtraction": "image_gen only",
+    "totalBytes": 7034110,
+    "portraitCount": 36
+  }
+}

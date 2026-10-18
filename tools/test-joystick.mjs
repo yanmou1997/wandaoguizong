@@ -5,7 +5,7 @@ const ccMock=`
 export class Component {}
 export class Vec3 { constructor(x,y,z){this.x=x;this.y=y;this.z=z;} }
 export class UITransform {}
-export const _decorator={ccclass:()=>target=>target};
+export const _decorator={ccclass:()=>target=>target,property:()=>()=>{}};
 export const input={},Input={},Node={},Canvas={},Camera={},Layers={},view={},ResolutionPolicy={},Color={},Graphics={},Label={},Font={},BitmapFont=class {},Sprite={},SpriteFrame={},Texture2D={},resources={},UIOpacity={},tween={},Tween={stopAllByTarget(){}},isValid={},sys={},Rect={},Size={},Vec2={},AudioSource={},AudioClip={},game={},Game={},Mask={},assetManager={},profiler={hideStats(){}};
 `;
 const stubs={

@@ -12,12 +12,16 @@ export interface Element {
   size?: number; color?: string; align?: 'left' | 'center';
   font?: 'brush' | 'serif' | 'roster';
   bold?: boolean;
-  image?: DisciplePortrait | RosterArtName | 'startupScene' | 'sect' | 'guide' | 'discipleLandscape' | 'artifactAtlas' | 'gameplayAtlas' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  image?: `explorePortrait${number}` | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'startupScene' | 'sect' | 'guide' | 'discipleLandscape' | 'artifactAtlas' | 'gameplayAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
   /** Camera moves only the artwork inside its fixed clipping viewport. */
   camera?:{at:number;duration:number;scale:number;dx:number;dy:number};
   crop?: { x:number; y:number; w:number; h:number };
   fit?: 'cover' | 'contain' | 'stretch';
   clip?:boolean;
+  /** Absolute viewport shared by every layer of an exploration scroll. */
+  clipArea?:{x:number;y:number;w:number;h:number};
+  scrollContent?:boolean;
+  scrollLayout?:{key:string;top:number;bottom:number;height:number;background?:{x:number;y:number;w:number;h:number}};
   clipShape?:'ellipse';
   points?: number[];
   /** Vertical jewel gradient, used with the six-sided action buttons. */

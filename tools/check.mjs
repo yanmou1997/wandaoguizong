@@ -1,8 +1,13 @@
 import './test-preserved.mjs';
+await import('./test-equipment.mjs');
+await import('./test-equipment-ui.mjs');
 await import('./test-module-redesign.mjs');
 await import('./test-final-systems.mjs');
 await import('./test-exploration-artifacts.mjs');
 await import('./test-exploration-map.mjs');
+await import('./test-exploration-scenic.mjs');
+await import('./test-exploration-journal.mjs');
+await import('./test-exploration-layout-regression.mjs');
 await import('./test-ux-seal.mjs');
 await import('./test-four-path.mjs');
 await import('./test-sword-vfx.mjs');

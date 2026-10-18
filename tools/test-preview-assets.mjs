@@ -11,7 +11,7 @@ try{
  page.on('console',message=>{if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());});
  const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/beast-motion-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
  paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control'].map(name=>`home/ui/roster/${name}.png`));
- paths.push('home/ui/cultivation/ornaments.jpg');
+ paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png');
  for(const view of ['','?view=disciple','?disciple=d1','?view=training']){
   await page.goto('http://127.0.0.1:4173/'+view,{waitUntil:'networkidle'});
   await page.waitForSelector('html[data-ready="true"]');
@@ -37,6 +37,8 @@ try{
  await page.locator('button[data-action="detail:d1"]').click();
  const detail=await page.evaluate(()=>home.layout());
  checkNavigation(detail);
+ assert.equal(detail.filter(item=>/^detail-equipment-.+-art$/.test(item.id)&&item.image==='equipmentAtlas').length,6,'each live equipment slot loads the new atlas');
+ assert.equal(detail.filter(item=>/^detail-(aptitude|combat)-art-\d+$/.test(item.id)&&item.image==='equipmentAtlas').length,5,'the five redesigned attributes use their game art');
  await page.locator('button[data-id="detail-cultivate"]').click();
  const training=await page.evaluate(()=>home.layout());
  checkNavigation(training);
