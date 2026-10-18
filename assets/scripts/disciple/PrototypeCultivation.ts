@@ -7,7 +7,7 @@ export interface TrainingDisplay {busyLabel?:string;immortal?:boolean;overflow?:
 export interface BreakthroughDisplay {baseChance:number;insight:number;pillStocks:number[];guaranteed:boolean;forced:boolean;reason?:string}
 const percent=(value:number)=>Math.round(value*100)+'%';
 
-export function approvedTraining(d:Disciple,height:number,realm:string,xp:number,required:number,stones:number,pills:number,gainStone:number,gainPill:number,ready:boolean,busy:boolean,navTop=height-140,display:TrainingDisplay={},topInset=0):Element[]{
+export function approvedTraining(d:Disciple,height:number,realm:string,xp:number,required:number,stones:number,pills:number,gainStone:number,gainPill:number,ready:boolean,busy:boolean,contentBottom=height-32,display:TrainingDisplay={},topInset=0):Element[]{
  const p=new CultivationPage();p.hero(d,650,'training-name','detail-art');p.header('修行阁','training:back');
  p.items.find(e=>e.id==='disciple-hero-name-plaque')!.action='training:choose';
  p.seal('training-realm',550,338,330,true);
@@ -35,10 +35,10 @@ export function approvedTraining(d:Disciple,height:number,realm:string,xp:number
    p.text('train-stone-note','消耗100 · 预计+'+gainStone,60,1160,279,27,20,ink);
    p.text('train-pill-note','库存'+pills+' · 预计+'+gainPill+'修为',398,1160,302,27,20,ink);
  }
- return p.finishWithNav(height,navTop,topInset);
+ return p.finishContent(height,contentBottom,topInset);
 }
 
-export function approvedBreakthrough(d:Disciple,height:number,from:string,to:string,xp:number,required:number,chance:number,pillBonus:number,stones:number,stoneCost:number,herbs:number,herbCost:number,pillIndex:number,canBegin:boolean,navTop=height-140,display:BreakthroughDisplay={baseChance:chance-pillBonus,insight:0,pillStocks:[0,0,0,0],guaranteed:chance-pillBonus>=1,forced:false},topInset=0):Element[]{
+export function approvedBreakthrough(d:Disciple,height:number,from:string,to:string,xp:number,required:number,chance:number,pillBonus:number,stones:number,stoneCost:number,herbs:number,herbCost:number,pillIndex:number,canBegin:boolean,contentBottom=height-32,display:BreakthroughDisplay={baseChance:chance-pillBonus,insight:0,pillStocks:[0,0,0,0],guaranteed:chance-pillBonus>=1,forced:false},topInset=0):Element[]{
  const p=new CultivationPage();
  p.image('break-hero-art',disciplePortrait(d),0,76,750,545,{crop:{x:0,y:.12,w:1,h:.49},fit:'cover'});
  p.header('破境问道','breakthrough:back');
@@ -74,7 +74,7 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
  p.button('break-return','返回修行',35,1120,303,74,'breakthrough:back','jade',33);
  p.button('break-begin',canBegin?'开始突破':'条件未满足',359,1120,356,74,canBegin?'breakthrough:begin':'blocked','gold',34);
  p.items.find(e=>e.id==='break-begin')!.disabled=!canBegin;
- return p.finishWithNav(height,navTop,topInset);
+ return p.finishContent(height,contentBottom,topInset);
 }
 
 export function approvedSuccess(height:number,from:string,to:string,hpBefore:number,hpAfter:number,attackBefore:number,attackAfter:number,name:string,portrait?:Element['image']):Element[]{

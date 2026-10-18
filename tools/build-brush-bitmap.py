@@ -15,7 +15,7 @@ folder = root / 'assets/gameplay-art/home/fonts'
 source = folder / 'ma-shan-zheng-ui.ttf'
 codes = sorted(code for code in TTFont(source).getBestCmap() if code >= 32)
 font = ImageFont.truetype(str(source), 64)
-cell, columns = 84, 12
+cell, columns = 84, 16
 width, height = cell * columns, cell * math.ceil(len(codes) / columns)
 atlas = Image.new('RGBA', (width, height), (255, 255, 255, 0))
 draw = ImageDraw.Draw(atlas)

@@ -1,0 +1,90 @@
+{
+  "mode": "built-in image_gen",
+  "status": "prototype only; awaiting user review; no game code, build or upload changes",
+  "userConfirmed": {
+    "initialOwnership": "每位弟子默认拥有武器、上衣、下装、护肩、手套、鞋六件初始装备",
+    "initialRarity": "凡品",
+    "initialLevel": 1,
+    "rarityIsBreakthroughStage": true,
+    "rarityOrder": [
+      "凡品",
+      "良品",
+      "上品",
+      "极品",
+      "灵宝",
+      "至宝"
+    ],
+    "levelRangeWithinEachRarity": [
+      1,
+      10
+    ],
+    "breakthrough": "当前品阶Lv.10→下一品阶Lv.1",
+    "finalCap": "至宝 Lv.10",
+    "upgradeCost": "仅灵石",
+    "breakthroughCost": "特殊材料",
+    "specialMaterialSources": [
+      "副本",
+      "探索"
+    ],
+    "ordinaryStats": [
+      "固定生命值",
+      "固定攻击力"
+    ],
+    "weaponByProfession": true,
+    "artifact": "保持原系统，不强化、不突破，保留原主动和被动技能"
+  },
+  "proposedPresentation": {
+    "weapons": {
+      "剑修": "青锋剑（长剑）",
+      "儒修": "问道灵笔（毛笔）",
+      "御兽": "御灵笛（笛）"
+    },
+    "rarityPresentation": [
+      "品阶字牌",
+      "品阶颜色边框",
+      "随品阶变化的装备材质、装饰、光效"
+    ],
+    "rarityColors": [
+      "白/银",
+      "绿",
+      "蓝",
+      "紫",
+      "金",
+      "红"
+    ],
+    "materialName": "淬灵晶（示意）",
+    "values": "装备属性、升级消耗、突破材料名称和数量均为示意，后续另行平衡"
+  },
+  "flow": [
+    "默认拥有六件凡品Lv.1装备",
+    "品阶内消耗灵石逐级升级",
+    "当前品阶Lv.10改为突破入口",
+    "缺少特殊材料时查看副本或探索来源",
+    "领取特殊材料后返回并确认突破",
+    "升至下一品阶Lv.1并继续灵石升级",
+    "至宝Lv.10显示已满级"
+  ],
+  "outputs": [
+    {
+      "file": "01-disciple-overview.png",
+      "purpose": "成长后混合品阶示例，展示六档外观与法宝例外",
+      "prompt": "Use case: ui-mockup. Create the revised DISCIPLE EQUIPMENT OVERVIEW screen for a Chinese xianxia mobile game, ONE portrait full-bleed screenshot around 1024x2216, no phone frame. Reference image provides layout and art direction, but the rarity system MUST now be visibly redesigned.\nKeep bright blue-white mountain pavilions, white plum blossoms at corners, jade title banner “弟子详情”, WeChat capsule top right, ivory parchment, delicate antique gold framing, readable dark teal Chinese text, restrained brush headings. NO human portrait or body silhouette. NO 立绘/传记/功法/装备 navigation buttons, NO bottom tab bar.\nCore confirmed rules: Six ordinary equipment items are automatically present at 凡品 Lv.1 for every disciple. Weapon automatically corresponds to profession. EACH rarity contains Lv.1 through Lv.10. At Lv.10 breakthrough upgrades rarity and returns level to1: 凡品→良品→上品→极品→灵宝→至宝. No independent numeric tier or cultivation realm for gear. Spirit stones alone upgrade within a rarity; special materials allow rarity breakthrough. Final cap 至宝 Lv.10. This screen shows a progressed loadout with mixed rarities to demonstrate visuals, NOT an initial loadout.\n\nTop compact identity card: “林望舒”, small badge “弟子 · 凡品”, “剑修 · 练气初期”, “空闲”, trait “平平无奇”, previous/next small chevrons. Small three stats “天赋 40”“炼丹 32”“气运 54”.\nCompact two-column combat panel: “生命 2111” / small “装备 +1616”; “攻击 281” / small “装备 +231”.\n\nLarge section “随身装备”, subtle helper “点击装备 · 升级 / 突破”. EXACTLY 3 columns × 2 rows of six equal cards:\n1. 武器 / 青锋剑 / 上品 / Lv.6 / “剑修专属” / “生命 +200”“攻击 +100”.\n2. 上衣 / 云纹道袍 / 极品 / Lv.3 / “生命 +420”“攻击 +20”.\n3. 下装 / 流云下装 / 良品 / Lv.4 / “生命 +180”“攻击 +8”.\n4. 护肩 / 玄玉护肩 / 灵宝 / Lv.2 / “生命 +260”“攻击 +24”.\n5. 手套 / 灵丝手套 / 凡品 / Lv.10 / “生命 +76”“攻击 +19”; small amber status “可突破”.\n6. 鞋 / 踏云履 / 至宝 / Lv.10 / “生命 +480”“攻击 +60”; small status “已满级”.\nAll cards have a distinct slot title at top, large beautiful item illustration, prominent rarity badge spelling the rarity, and a separate level chip. DO NOT render all equipment blue and gold like the old version.\nRarity differentiation must be strong in THREE channels: saturated colored card trim + large labeled badge + item material/ornament/aura itself:\n凡品 WHITE/SILVER neutral, plain white silk gloves, plain simple frame.\n良品 GREEN, green embroidered lower robe, jade leaf frame and faint green halo.\n上品 BLUE, blue-steel long sword, luminous blue edge and blue gem frame.\n极品 PURPLE, deep violet and ivory upper robe with violet cloud embroidery, purple frame and purple aura.\n灵宝 GOLD, elaborate gold shoulder guards with warm gold filigree, stronger double ornate frame.\n至宝 RED, vermilion-and-gold boots with clear red silk accents and a red celestial glow, distinct red-gold ornate frame.\nDo not convey rarity with color alone: readable rarity words on each item are mandatory. Equipment remains fixed health and attack bonuses only: no defense, percentages, affixes, skills or sockets.\nSection footer: “初始凡品 Lv.1 · 每品阶 1–10 级”.\n\nSeparate wide artifact card “本命法宝”: PURPLE rarity badge “极品”, blue glowing sword casket icon, “青冥剑匣”, neutral badge “不可强化”, “入局主动 · 万剑出匣”, small “战斗中手动施放 · 冷却 47 秒”, “养剑 · 剑气伤害 +16%”, small “更换法宝 ›”. Artifact has NO level, NO upgrade, NO breakthrough control. Preserve its existing skill system, visually separate from normal gear.\nSlim “修行进度” bar “练气初期” “0 / 600”.\nBottom jade “修行培养” and gold “使用丹药” buttons, small secondary “返回名册”“设为保护”“更多 ···”.\nPrecise readable Chinese, polished real game UI. Balanced density, gear progression dominates screen. No equipment shop, forging entrance, equipment loot, character art, or redundant tier system."
+    },
+    {
+      "file": "02-profession-weapons-rarity.png",
+      "purpose": "三职业武器提案与六品阶外观规范",
+      "prompt": "Use case: ui-mockup / game art specification board. Create ONE high-resolution LANDSCAPE design sheet, approximately 2400x1600, matching the attached Chinese xianxia equipment UI style. This is a clear review board with diagrams, not a phone screenshot. Ivory parchment surface, thin gold rules, dark jade titles, very subtle mountain mist and small white-plum accents at outer corners. Rich detailed item illustrations with generous space; no character portraits. All Chinese labels crisp and legible.\n\nMain heading “职业武器与六阶外观”\nUpper section: THREE large equal hero equipment cards across the page, all showing BLUE 上品 appearance for comparison, each has professional large painted item icon on a pale ivory field with blue aura and small badge “上品”.\nCard one: “剑修” and “青锋剑”, a straight elegant long sword with clearly visible steel blade, jade hilt and tassel. Text “剑修专属”.\nCard two: “儒修” and “问道灵笔”, unmistakably a large calligraphy brush weapon with white BRISTLES, dark blue jade shaft, silver-gold rings and a scholarly cloud motif, not a wand or sword. Text “儒修专属”.\nCard three: “御兽” and “御灵笛”, unmistakable horizontal jade FLUTE with several visible finger holes, a short silk tassel and subtle beast-head end cap, not a sword, bell or brush. Text “御兽专属”.\nOne short line below these cards: “武器按职业默认配备 · 只增加固定生命与攻击”.\n\nLower section title “品阶突破 · 外观同步进化”.\nExactly SIX item cards in a single left-to-right progression, each depicting the SAME Qingfeng long sword silhouette evolving through materials and ornament, arrows BETWEEN the cards:\n“凡品” WHITE/SILVER: plain iron steel, plain handle, no aura, restrained silver frame.\n“良品” GREEN: jade-green handle and slim green edge aura, subtle jade leaf frame.\n“上品” BLUE: vivid blue blade energy and blue gem ornament, blue frame.\n“极品” PURPLE: purple crystal inset and violet runic aura, ornate purple frame.\n“灵宝” GOLD: gilded double-edged ornament and glowing gold runes, elaborate gold frame.\n“至宝” RED: vermilion celestial blade accents and red-gold halo, striking red-gold ornate frame.\nEach card must carry a large readable written rarity badge in its distinct color. Do not use colored frames alone; actual item art changes across rarities. Small common line beneath each rarity: “Lv.1–10”.\nBelow the sequence, clearly typeset rule strip: “当前品阶 Lv.10 → 突破 → 下一品阶 Lv.1”\nAnd two small equal footer statements: “六件装备默认凡品 Lv.1” and “至宝 Lv.10 为最终上限”.\nMaintain aesthetic continuity with attached screen, but make this sheet legible at glance: big icons, clear three profession columns and six-rarity sequence. No ordinary-equipment active skills, no random affixes, no equipment shop, no forging acquisition, no equipment drops, no separate tiers or cultivation realms. No percentages or extra stats."
+    },
+    {
+      "file": "03-upgrade-breakthrough-flow.png",
+      "purpose": "默认配备、仅灵石升级、Lv.10升品突破",
+      "prompt": "Use case: ui-mockup with user-flow storyboard. Produce ONE high-resolution landscape review board, roughly 2400x1700, with THREE tall readable mobile UI panels side-by-side and thin gold directional arrows between them. Match the attached new game UI art exactly: luminous blue-white immortal mountains, ivory parchment panels, deep jade headings and antique-gold CTA buttons. No device hardware, no people. Keep the UI frames large so all Chinese text is readable. External board heading “装备成长流程 · 默认配备 → 灵石升级 → 品阶突破”. The screens are connected states, not three variants. Small number captions 01,02,03 above each.\n\nSCREEN 01 external caption “默认配备 · 凡品 Lv.1”.\nShow a compact disciple page headed “弟子详情”, “林望舒 · 剑修”, a tidy six-slot grid with visible simple WHITE/SILVER rarity frames and white “凡品” badges. Exactly six slots labeled 武器、上衣、下装、护肩、手套、鞋, each shows “Lv.1”. Weapon is the straight sword 青锋剑; other icons are robe upper, lower garment, shoulder guards, gloves, boots. All initial art is restrained white/silver without colored quality glows. A readable small rule “每位弟子默认拥有六件初始装备”. Beneath grid an ivory weapon preview shows “青锋剑”“剑修专属”“凡品 Lv.1”“生命 +40”“攻击 +20” and jade button “升级装备”. No purchase, unlock, forging, equipment loot or chest. All six items already equipped. This is the FIRST state.\n\nArrow between01 and02 annotation “灵石连续升级”.\n\nSCREEN 02 external caption “品阶内升级 · 只用灵石”.\nA polished equipment modal headed “装备升级” with small close ×. Plain silver sword icon, “青锋剑”, white badge “凡品”. Big clear progression “Lv.9 → Lv.10”. An attribute comparison: “生命 +72 → +76”, “攻击 +36 → +38”. Below is the ONLY cost panel: jade spirit-stone icon, “灵石 200”, small “持有 26936”. No special material of any kind here. The primary large gold button reads “升级至 Lv.10”. Muted helper “升级只消耗灵石”. Include no breakthrough currency or percent success.\nThis shows the final within-rarity upgrade, after earlier levels have already been upgraded.\n\nArrow between02 and03 annotation “达到当前品阶 10 级”.\n\nSCREEN 03 external caption “满级突破 · 材料齐全”.\nModal headed “品阶突破”. Show TWO small weapon cards horizontally with arrow, SAME sword silhouette: left simple white/silver item and badge “凡品 Lv.10”, right visibly GREEN-jade embellished item and GREEN badge “良品 Lv.1”. Make rarity word and numeral exact, NO Lv.11.\nBelow comparison “生命 +76 → +100” and “攻击 +38 → +50”. Only special-material cost: an illustrated PURPLE crystal cluster (distinct from spirit stone), name “淬灵晶”, counter “5 / 5” with a green check. Do not list spirit stones here. Main gold button “突破至良品”. Smaller hint “突破后从 Lv.1 继续升级”.\nBreakthrough must visibly change the card color, rarity badge, and sword's jade ornament, not only a text number. No probabilities, failure, loss, levels below1, cultivation realm or independent tier.\n\nOne clear rule strip across board bottom, outside the mobile UIs: “凡品 → 良品 → 上品 → 极品 → 灵宝 → 至宝 · 每品阶 Lv.1–10”\nSmall footnote outside screens “至宝 Lv.10 为最终上限；图中数值与材料名称为原型示意”.\nThis is ONLY ordinary equipment growth, artifact gets no upgrade or breakthrough options. Preserve six equipment slots, default ownership, simple stat rules and precise process arrows.",
+      "refinementPrompt": "Use case: precise-object-edit.\nEdit ONLY the equipment illustration rarity styling in this three-screen Chinese game progression storyboard. Preserve ALL layout, borders, labels, Chinese text, numbers, buttons, arrows, background, panel geometry, and the green 良品 breakthrough target exactly.\nIssue to fix: items labeled 凡品 in the left screen currently look like high-tier colored equipment. Every 凡品 item must unmistakably be beginner WHITE/SILVER quality, in contrast to the green 良品 target.\nIn the LEFT screen's six initial item cards: make upper robe and lower garment plain ivory / gray cloth with simple dark charcoal stitching and NO violet, green, red or gold ornaments. Make shoulder guards plain steel / aged pewter with simple straps, NO elaborate gold filigree. Make gloves and boots ordinary white-gray fabric/leather with plain silver trim, NO gemstones or elaborate gilding. Keep each slot silhouette and original readable name and 凡品 Lv.1 label.\nFor every sword labeled 凡品 anywhere in this board (left weapon slot, left weapon preview, center upgrade modal, right BEFORE card): change to the same modest plain polished-steel straight sword with simple iron hilt and charcoal silk tassel, NO luminous blue blade, NO blue gemstones, NO complex gold hilt, NO magical blue or purple aura. It should remain attractive and identifiable but clearly starter quality. The right AFTER sword labeled 良品 Lv.1 stays green and more embellished, unchanged.\nDo not alter any text or numerical values. Do not recolor the whole UI or reduce readability. This is a narrowly targeted equipment art correction, not a redesign."
+    },
+    {
+      "file": "04-material-acquisition-flow.png",
+      "purpose": "材料不足、材料来源、返回确认、突破成功",
+      "prompt": "Use case: ui-mockup with user-flow storyboard. Produce ONE high-resolution landscape review board, approximately 2400x1700, matching the attached three-screen equipment flow board in typography, generous panel scale, scenery, jade headings, ivory parchment, gold borders, and large clear arrows. This is its CONTINUATION for missing breakthrough materials. THREE tall readable mobile-style UI panels arranged left to right, no device frames. No people.\nBoard title: “突破材料流程 · 材料不足 → 获取材料 → 返回突破”\nNumber captions 04,05,06 above the panels.\n\nPANEL 04 external caption “材料不足”.\nGame modal title “品阶突破”, small × close.\nTwo compact weapon preview cards connected by arrow: plain WHITE/SILVER starter steel sword “凡品 Lv.10” → GREEN jade-upgraded sword “良品 Lv.1”. Beginner sword MUST remain plain steel with charcoal tassel, no blue glow or gold fancy hilt.\nStat rows “生命 +76 → +100”“攻击 +38 → +50”.\nCost panel shows the same PURPLE crystal cluster from reference, label “淬灵晶”, clearly red “2 / 5”, smaller “还差 3 枚”.\nA disabled gray button “材料不足”.\nBelow it, a prominent outlined jade button “前往获取 ›”.\nDo not show spirit stones as the breakthrough cost.\n\nArrow 04→05 labeled “查看材料来源”.\n\nPANEL 05 external caption “副本或探索 · 获取特殊材料”.\nGame page title “材料获取”, top left back chevron.\nHeader material card with purple crystal cluster, “淬灵晶”, “持有 2 / 需要 5”.\nTwo wide visually distinct scenic choice cards stacked:\nFirst “秘境试炼”, a tasteful purple-blue mountain portal thumbnail, smaller “可获得突破材料”, substantial jade button “前往副本”.\nSecond “山河游历”, airy mountain path thumbnail with route nodes, smaller “可获得突破材料”, substantial jade button “前往探索”.\nA pale compact hint panel says “完成活动并领取奖励后，可返回装备突破”.\nONLY breakthrough material sources: do not depict equipment loot, chests containing weapons, equipment acquisition, shop, forging, or a purchase price. Ordinary equipment is already owned by default.\n\nArrow 05→06 is a clear TWO-STEP connection annotation OUTSIDE the phones: “领取材料 → 返回确认突破”. A small purple-crystal reward token below arrow with “示例：获得 ×3” indicates stock becomes sufficient; this is an external flow annotation, not an impossible second UI state on the source page.\n\nPANEL 06 external caption “突破成功 · 继续成长”.\nA tasteful green/gold success modal headed “突破成功”, not overly flashy.\nOne beautiful green glowing sword hero icon with prominent GREEN badge “良品”, name “青锋剑”, profession chip “剑修专属”, level “Lv.1”.\nAn explicit line “凡品 Lv.10 → 良品 Lv.1”.\nTwo compact positive stat comparisons: “生命 +76 → +100” and “攻击 +38 → +50”.\nSmaller confirmation “已消耗 淬灵晶 ×5”.\nPrimary gold action “继续升级”; secondary jade outlined action “返回弟子详情”.\nNote “下次升级只消耗灵石”.\nNo increase to Lv.11, no independent numeric tier, no failure rate, no gamble, no success chance.\n\nAcross board bottom include a neat mini progression strip of six colored written badges:\n凡品 (white), 良品 (green), 上品 (blue), 极品 (purple), 灵宝 (gold), 至宝 (red).\nConcise footer rule “每品阶 Lv.10 可突破 · 至宝 Lv.10 显示「已满级」”.\nOutside screens in small print: “材料名称、数量与属性数值为原型示意；法宝沿用原系统，不参与升级或突破。”\nThe board should clearly demonstrate how a blocked action becomes possible after acquiring and claiming materials through EITHER source, then explicitly returning and confirming breakthrough. Maintain crisp readable Chinese and match the provided flow board."
+    }
+  ]
+}

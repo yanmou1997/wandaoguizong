@@ -50,7 +50,7 @@ assert.equal(model.alchemyQuantity,3);
 assert.equal(model.layout().find(e=>e.id==='alchemy-quantity-label')?.text,'× 3');
 model.activate('alchemy-start');
 assert.equal(model.modal.alchemyConfirm.quantity,3);
-assert.match(model.modal.body,/完炉统一领取/);
+assert.match(model.modal.body,/完成后再领取所得/);
 model.activate('alchemy-confirm');
 assert.equal(model.alchemy.state.job.quantity,3);
 model.clockNow=model.alchemy.state.job.endsAt-1;

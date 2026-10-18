@@ -10,10 +10,10 @@ import {traitModifiers} from '../disciple/TraitData';
 import {PillQuality,PILL_QUALITIES} from '../alchemy/AlchemyData';
 import {approvedBreakthrough,approvedSuccess} from '../disciple/PrototypeDisciple';
 export type TrainingRise={from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};at:number};
-export function adventurePage(store:AdventureStore,screen:string,top:number,bottom:number,now:number,map:number,stage:number,target:string,trainingId:string,impactIds:string[]=[],impactAt=0,exploreAt=0,trainingAt=0,trainingRise:TrainingRise|null=null,trainingXpFrom=0,trainingProgressFrom=0,actualHeight=bottom+32,navTop=actualHeight-108):Element[]{
+export function adventurePage(store:AdventureStore,screen:string,top:number,bottom:number,now:number,map:number,stage:number,target:string,trainingId:string,impactIds:string[]=[],impactAt=0,exploreAt=0,trainingAt=0,trainingRise:TrainingRise|null=null,trainingXpFrom=0,trainingProgressFrom=0,actualHeight=bottom+32,contentBottom=bottom):Element[]{
  if(screen==='exploration')return paintedExplore(store,top,bottom,now,map,exploreAt);
  if(screen==='dungeon')return paintedDungeon(store,top,bottom,stage,target,impactIds,impactAt);
- if(screen==='training')return trainingScene(store,trainingId,top,bottom,now,trainingAt,trainingRise,trainingXpFrom,trainingProgressFrom,actualHeight,navTop);
+ if(screen==='training')return trainingScene(store,trainingId,top,bottom,now,trainingAt,trainingRise,trainingXpFrom,trainingProgressFrom,actualHeight,contentBottom);
  const e:Element[]=[],start=top+153,s=(bottom-start-16)/900,Y=(n:number)=>start+n*s,fs=Math.min(1,s);
  const panel=(id:string,x:number,y:number,w:number,h:number,fill=C.paper,action?:string,stroke=C.gold)=>{e.push({id,kind:'panel',x,y:Y(y),w,h:h*s,fill,stroke,radius:12,action});};
  const text=(id:string,t:string,x:number,y:number,w:number,h=34,size=24,color=C.text)=>e.push({id,kind:'text',text:t,x,y:Y(y),w,h:h*s,size:Math.max(18,size*fs),color,align:'center'});
@@ -42,7 +42,7 @@ export function adventurePage(store:AdventureStore,screen:string,top:number,bott
 export function incomeLabel(store:AdventureStore,now:number){const n=income(store.state.incomeAt,now);return `静修收益 · ${n} 分钟 · 领取`;}
 
 export type BreakthroughOutcome={success:boolean;from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};chance:number;insight:number;insightGain:number};
-export function breakthroughPage(store:AdventureStore,id:string,top:number,bottom:number,pill:PillQuality|null,actualHeight=bottom+32,navTop=actualHeight-108):Element[]{
+export function breakthroughPage(store:AdventureStore,id:string,top:number,bottom:number,pill:PillQuality|null,actualHeight=bottom+32,contentBottom=bottom):Element[]{
  const d=store.disciples.find(id);if(!d)return [];
  const state=store.cultivation(id),force=traitModifiers(d.trait).forceBreakthroughSuccess,cost=store.breakthroughCost(id),canAfford=store.alchemy.state.stones>=cost.stones&&store.alchemy.state.herbs>=cost.herbs;
  const guaranteed=force||breakthroughChance(state,d.talent,d.trait)>=1,requested=guaranteed?null:pill;
@@ -50,7 +50,7 @@ export function breakthroughPage(store:AdventureStore,id:string,top:number,botto
  const bonus=effective?BREAKTHROUGH_PILL_BONUS[PILL_QUALITIES.indexOf(effective)]:0;
  const busy=store.busy(id),ready=readyToBreakthrough(state);
  const reason=busy?'弟子任务进行中，完成后才能突破。':!ready?'修为尚未达到突破要求。':!available?'所选破境丹库存不足，请重新选择。':!canAfford?'灵石或灵草不足，补齐资源后可开始突破。':undefined;
- return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy,navTop,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason},top+52);
+ return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy,contentBottom,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason},top+52);
 }
 export function breakthroughOutcomeView(result:BreakthroughOutcome,height:number,at:number,portrait?:Element['image'],name=''):Element[]{
  const e:Element[]=[],success=result.success,ritual=Date.now()-at<1350,scale=height/1334,V=(n:number)=>n*scale;

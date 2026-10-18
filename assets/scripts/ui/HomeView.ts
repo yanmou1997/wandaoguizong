@@ -12,7 +12,7 @@ export interface Element {
   size?: number; color?: string; align?: 'left' | 'center';
   font?: 'brush' | 'serif' | 'roster';
   bold?: boolean;
-  image?: DisciplePortrait | RosterArtName | 'sect' | 'guide' | 'discipleLandscape' | 'artifactAtlas' | 'gameplayAtlas' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  image?: DisciplePortrait | RosterArtName | 'startupScene' | 'sect' | 'guide' | 'discipleLandscape' | 'artifactAtlas' | 'gameplayAtlas' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
   /** Camera moves only the artwork inside its fixed clipping viewport. */
   camera?:{at:number;duration:number;scale:number;dx:number;dy:number};
   crop?: { x:number; y:number; w:number; h:number };

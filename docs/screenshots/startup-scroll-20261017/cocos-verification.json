@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:4174/build/web-startup-review/index.html",
+  "nodes": 54,
+  "labels": 2,
+  "artwork": {
+    "width": 750,
+    "height": 1333,
+    "valid": true
+  },
+  "reusedNodes": true,
+  "progressWidths": [
+    104.4,
+    417.6
+  ],
+  "browserErrors": 0
+}

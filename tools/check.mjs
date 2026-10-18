@@ -1,4 +1,5 @@
 import './test-preserved.mjs';
+await import('./test-module-redesign.mjs');
 await import('./test-final-systems.mjs');
 await import('./test-exploration-artifacts.mjs');
 await import('./test-exploration-map.mjs');
@@ -22,6 +23,7 @@ await import('./test-realm-browser.mjs');
 await import('./test-exploration-browser.mjs');
 await import('./test-outgame-ui.mjs');
 await import('./test-preview-assets.mjs');
+await import('./test-home.mjs');
 await import('./capture-cultivation.mjs');
 await import('./test-disciple-phone-review.mjs');
 

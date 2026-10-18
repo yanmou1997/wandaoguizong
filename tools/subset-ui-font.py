@@ -17,6 +17,15 @@ sources = [
     root / "assets/scripts/disciple/TraitData.ts",
     root / "assets/scripts/progression/ArtifactData.ts",
     root / "assets/scripts/progression/RealmData.ts",
+    root / "assets/scripts/ui/ModuleTheme.ts",
+    root / "assets/scripts/ui/AlchemyPresentation.ts",
+    root / "assets/scripts/ui/ExplorationPresentation.ts",
+    root / "assets/scripts/rogue/RoguePreparation.ts",
+    root / "assets/scripts/home/HomeController.ts",
+    root / "assets/scripts/alchemy/AlchemyData.ts",
+    root / "assets/scripts/rogue/DungeonConfig.ts",
+    root / "assets/scripts/progression/AdventureData.ts",
+    root / "assets/scripts/progression/ExplorationData.ts",
 ]
 characters = set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ◇❮❯·↑+/%：，。！？、─－（）()【】\n")
 # Only region headlines use the brush face; body copy uses the existing UI font.

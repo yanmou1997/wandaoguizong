@@ -1,0 +1,58 @@
+{
+  "mode": "built-in image_gen",
+  "status": "prototype only; awaiting user review before code changes",
+  "reference": "C:/Users/MYPC/AppData/Local/Temp/codex-clipboard-986b4a9c-47fc-4e9d-b418-48c9ac08396e.jpg",
+  "outputs": [
+    {
+      "file": "disciple-overview.png",
+      "prompt": "Use case: ui-mockup.\nCreate ONE high fidelity portrait mobile Chinese xianxia game screen, approx 1024x2216 aspect, full-bleed clean screenshot without phone frame, for developer/client review. Redesign the disciple details page using the attached OLD screen ONLY as art-direction and identity reference. Do NOT preserve its old layout. Exact visual system: bright blue-white immortal peaks and distant jade-roof pavilions, white plum blossoms confined to screen corners, pale ivory translucent parchment panels, refined thin antique-gold double frames and tiny corner diamonds, deep jade green #20554F, readable dark teal Chinese typography, brush calligraphy only for main headings. Professional Chinese fantasy game UI, restrained decoration, consistent aligned spacing. Small top safe area with painted scenery, jade cut-tail left header with back chevron and title “弟子详情”, a subtle WeChat capsule at upper right, with ample clearance; no empty colored top strip.\n\nHARD REMOVALS: absolutely NO giant character illustration, NO human standing portrait, NO paper doll body silhouette, and NO buttons labeled 立绘 / 传记 / 功法 / 装备. Do not make a bottom tab navigation. Equipment is integrated directly into this single page. Use no human portrait at all; a small jade sword-class seal suffices for identity.\n\nFull screen information design, top to bottom:\n1. Compact ivory identity panel: name “林望舒” prominent, subtle “凡品” badge, “剑修 · 炼气初期”, small jade status “空闲”, trait “平平无奇”. Three modest equal columns “天赋 40”, “炼丹 32”, “气运 54”. Small left/right chevrons for previous/next disciple at identity card edges.\n2. Two-column combat totals panel, life icon and sword icon, EXACT text: “生命 995” with supporting smaller “本体 495 + 装备 500”; “攻击 100” with supporting “本体 50 + 装备 50”. No defense, crit, percentages, set bonus or other combat stats here.\n3. Main emphasis is “随身装备” panel, small caption “点击装备 · 更换 / 强化”, six beautiful square-ish ITEM cards in exactly THREE columns by TWO rows, equal size and ample readable text. Each card has its SLOT label, distinct finely painted equipment item icon, item name, a jade “Lv.1” chip, then two compact stat lines. Exactly these six distinct slots and flat stats:\nRow 1: “武器” / “青锋剑” / “Lv.1” / “生命 +40” / “攻击 +20” (slender Chinese straight sword icon).\n“上衣” / “云纹道袍” / “Lv.1” / “生命 +160” / “攻击 +4” (jade ivory robe upper garment only).\n“下装” / “流云下装” / “Lv.1” / “生命 +120” / “攻击 +4” (matching flowing skirt/trouser lower garment, distinct from robe).\nRow 2: “护肩” / “玄玉护肩” / “Lv.1” / “生命 +80” / “攻击 +6” (a pair of jade shoulder guards, not chest armor).\n“手套” / “灵丝手套” / “Lv.1” / “生命 +40” / “攻击 +10” (silk gloves).\n“鞋” / “踏云履” / “Lv.1” / “生命 +60” / “攻击 +6” (a pair of boots).\nTiny concise footer inside equipment panel: “装备初始 1 级 · 最高强化至 10 级”. Each item card itself is the interaction target; do not cram extra small buttons into cards.\n4. Separate wide “本命法宝” ivory card with a gorgeous blue-glowing sword casket icon on left and clear description on right. Title “极品 · 青冥剑匣”. Gray outlined badge “不可强化”. EXACT ability name “入局主动 · 万剑出匣”. Secondary description “16 柄飞剑 · 每柄 150% 攻击伤害”. Smaller current passive “养剑 · 剑气伤害 +16%”. A small outlined jade button “更换法宝 ›”. NO level chip and NO enhance action on artifact card. The artifact is existing unique ability equipment, separate from the six ordinary stat equipment.\n5. Compact cultivation progress strip “修行进度” / “炼气初期” / “0 / 600”, slim jade progress bar.\n6. Two clear large bottom action buttons side by side: jade “修行培养” and antique gold “使用丹药”. Below them a discreet compact text action row “返回名册” / “设为保护” / “更多 ···”, retain enough bottom safe margin. This row is page actions, NOT a tab bar.\n\nEverything should fit into the tall screen in balanced proportions. About 12% header, 14% identity+totals, 36% equipment grid, 16% artifact, 6% progress, 10% actions with comfortable margins. Maximize functional readability, avoid huge empty decorative gaps. Crisp Chinese text, exact slot count six, exact level1 badge on every ordinary equipment slot, no character artwork. Preserve game identity. Do not add equipment quality systems, rarity rewards, crafting systems, random affixes, set bonuses, durability, gems or unrelated mechanics. This is a finished visual prototype, no annotations outside the interface."
+    },
+    {
+      "file": "equipment-enhance.png",
+      "prompt": "Use case: ui-mockup.\nCreate the SECOND review image for the attached new disciple equipment details screen. Preserve its exact Chinese xianxia style, ivory parchment, antique gold fine borders, jade green calligraphy, blue-white mountains and floral corners. The attached image is the actual redesigned main page to reuse as the softly DIMMED background, still recognizable but visually quiet. Output ONE tall portrait mobile screenshot matching the reference aspect ratio, no phone frame.\n\nShow a centered large beautifully crafted ivory equipment-management modal, comfortably within mobile safe areas, clear readable text and spacing. This is the real in-game interaction after tapping the weapon slot, not a design presentation. Modal top around 20% and bottom around 82% of screen. No full character artwork or silhouettes. Small top right × closes the dialog.\n\nModal content in exact order:\nTitle “装备强化”\nTop compact identity row: small illustrated slender jade-and-gold straight sword icon matching the reference weapon, name “青锋剑”, muted outlined slot badge “武器”, small “已装备” badge. Keep icon tasteful, less than one-fifth of modal.\nA strong jade and gold level strip: “Lv.1 → Lv.2” and smaller “最高 Lv.10”.\nA two-column attribute comparison table with clear headers “当前属性” and “强化后”.\nRow one heart icon: “生命 +40” on left, arrow, “生命 +48” on right, small green “+8”.\nRow two sword icon: “攻击 +20” on left, arrow, “攻击 +24” on right, small green “+4”.\nDo NOT include any defense, critical chance, percent effects, random affixes, gem slots, success odds or other equipment stats.\nA separate understated subpanel titled “弟子总属性变化”, two rows:\n“生命 995 → 1003”\n“攻击 100 → 104”\nA fine gold divider, then “强化消耗” with jade spirit-stone icon and “灵石 200”, below “持有 26936”.\nGenerous primary action area: two horizontally aligned substantial buttons, ivory-jade outlined “更换装备” on left, antique-gold filled “强化至 Lv.2” on right. A discreet text action “卸下装备” beneath left side, footer helper “装备最高强化至 10 级” in muted jade-gray.\nKeep all example numerical values internally consistent. The six ordinary equipment slots remain visible enough behind dim overlay to indicate context; the artifact section remains a distinct card with its unenhanceable label visible at screen bottom if possible. Do not accidentally depict an upgrade option for the artifact.\nThe overlay should feel lightweight, refined and readable on phone, with very small decorative diamond corner motifs, no excessive dragon frames, no giant empty gaps. Preserve the exact screen layout behind it and do not introduce a bottom navigation bar. Render crisp correctly spelled Chinese text."
+    }
+  ],
+  "rules": {
+    "ordinarySlots": [
+      "武器",
+      "上衣",
+      "下装",
+      "护肩",
+      "手套",
+      "鞋"
+    ],
+    "ordinaryStats": [
+      "固定生命值",
+      "固定攻击力"
+    ],
+    "defaultLevel": 1,
+    "maxLevel": 10,
+    "artifact": {
+      "enhanceable": false,
+      "keepExistingActiveAndPassive": true,
+      "activeBehavior": "原机制：进入战斗后手动释放，冷却结束可再次使用"
+    },
+    "removed": [
+      "巨型弟子立绘",
+      "立绘按钮",
+      "传记按钮",
+      "功法按钮",
+      "装备按钮"
+    ],
+    "unchanged": [
+      "弟子切换",
+      "修行培养",
+      "使用丹药",
+      "保护",
+      "更多",
+      "修行进度",
+      "弟子资质与特性"
+    ]
+  },
+  "reviewNotes": [
+    "普通装备加成与强化消耗仅为展示值；未确定产出与数值平衡。",
+    "点击普通装备打开更换/强化/卸下；10级强化入口变为已满级，不再允许强化。",
+    "法宝不显示强化等级或强化按钮；保留既有品质、道途限制与占用规则。",
+    "本轮不修改游戏代码，不构建、不上传。"
+  ]
+}

@@ -6,13 +6,13 @@ import {ActivityState} from '../disciple/DiscipleData';
 import {PILL_QUALITIES} from '../alchemy/AlchemyData';
 import {approvedTraining} from '../disciple/PrototypeDisciple';
 
-export function trainingScene(store:AdventureStore,id:string,top:number,bottom:number,now:number,trainingAt:number,rise:TrainingRise|null,xpFrom:number,progressFrom:number,actualHeight=bottom+32,navTop=actualHeight-108):Element[]{
+export function trainingScene(store:AdventureStore,id:string,top:number,bottom:number,now:number,trainingAt:number,rise:TrainingRise|null,xpFrom:number,progressFrom:number,actualHeight=bottom+32,contentBottom=bottom):Element[]{
  const d=store.disciples.find(id)??store.disciples.state.disciples[0];if(!d)return [];
  const state=store.cultivation(d.id),ready=readyToBreakthrough(state),activity=store.activityState(d.id),busy=activity!==ActivityState.IDLE;
  // Training consumes the first stocked quality, so its preview uses the same quality order.
  const qualityIndex=PILL_QUALITIES.findIndex(q=>store.alchemy.state.inventory.qi[q]>0),pillBase=[300,600,1200,2400][Math.max(0,qualityIndex)];
  const busyLabel=activity===ActivityState.ALCHEMY?'主炉中':activity===ActivityState.EXPLORING?'游历中':'副本中';
- const e=approvedTraining(d,actualHeight,realmName(state),store.xp(d.id),state.cultivationExpRequired,store.alchemy.state.stones,store.alchemy.count('qi'),store.cultivationGain(d.id,40),store.cultivationGain(d.id,pillBase),ready,busy,navTop,{busyLabel,immortal:state.majorRealm==='immortal',overflow:state.cultivationOverflow},top+52);
+ const e=approvedTraining(d,actualHeight,realmName(state),store.xp(d.id),state.cultivationExpRequired,store.alchemy.state.stones,store.alchemy.count('qi'),store.cultivationGain(d.id,40),store.cultivationGain(d.id,pillBase),ready,busy,contentBottom,{busyLabel,immortal:state.majorRealm==='immortal',overflow:state.cultivationOverflow},top+52);
  const heroH=Math.round(actualHeight*.495);
  if(trainingAt&&now-trainingAt<1050){
   if(!rise){
@@ -28,8 +28,8 @@ export function trainingScene(store:AdventureStore,id:string,top:number,bottom:n
  }
  // Stage advancement uses the same page beneath a short result overlay.
  if(rise&&now-rise.at<1100){
-  const y=Math.min(heroH-62,navTop-332);
-  e.push({id:'training-rise-veil',kind:'panel',x:0,y:0,w:750,h:navTop,fill:'#102D2B95',action:'blocked'});
+  const y=Math.min(heroH-62,contentBottom-332);
+  e.push({id:'training-rise-veil',kind:'panel',x:0,y:0,w:750,h:contentBottom,fill:'#102D2B95',action:'blocked'});
   e.push({id:'training-rise-bottom',kind:'panel',x:67,y,w:616,h:274,fill:'#FAF4E4F5',stroke:'#D1B575',strokeWidth:3,radius:12,skin:'paper'});
   const text=(id:string,value:string,x:number,dy:number,w:number,h:number,size:number,color='#294A43')=>e.push({id,kind:'text',text:value,x,y:y+dy,w,h,size,color,align:'center'});
   text('training-rise-title','道 基 新 成',105,18,540,55,37,'#96713A');

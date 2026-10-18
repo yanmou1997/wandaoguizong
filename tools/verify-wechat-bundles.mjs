@@ -72,9 +72,16 @@ assert.ok(loadInternalAt >= 0 && importEngineAt > loadInternalAt,
   'internal 分包必须在导入 Cocos 引擎前加载，避免 iOS 读取 config.json 失败');
 console.log('PASS startup: internal 分包在 Cocos 引擎初始化前显式加载');
 const firstScreen = readFileSync(join(output, 'first-screen.js'), 'utf8');
-assert.ok(firstScreen.includes('// Qingyun startup v2')&&firstScreen.includes('let useLogo = false;'), '正式包必须使用仙阵动画启动画面');
+assert.ok(firstScreen.includes('// Qingyun startup v3')&&firstScreen.includes('let useLogo = false;'), '正式包必须使用仙境画卷启动画面');
 assert.ok(firstScreen.includes('now - startupFrameAt >= 50'), '启动动画必须在等待资源时持续重绘');
 assert.ok(firstScreen.includes('QingyunBoot.drawStartupCanvas')&&firstScreen.includes('val * .35'), '引擎加载必须接续宗门资源加载进度');
+const startupArtwork=JSON.parse(firstScreen.match(/let bgName = ("[^"\n]+");/)?.[1]??'null');
+assert.ok(typeof startupArtwork==='string'&&!startupArtwork.startsWith('subpackages/')&&existsSync(join(output,startupArtwork)), '启动画卷必须位于引擎启动前可读取的微信主包');
+assert.ok(firstScreen.includes('bg.startupArtwork')&&firstScreen.includes('artwork.onerror = () => finish(false)'), '首屏必须加载画卷并在图片失败时保留启动能力');
+const startupResourcesPath=join(output,'assets/resources/config.json');
+assert.ok(existsSync(startupResourcesPath), '启动画卷的 resources 主包缺失，请重新构建');
+const startupResources=JSON.parse(readFileSync(startupResourcesPath,'utf8'));
+assert.ok(Object.values(startupResources.paths).some(entry=>entry[0]==='startup/immortal-scroll/spriteFrame'), 'Cocos 场景预载的启动画卷 SpriteFrame 缺失');
 assert.ok(gameEntry.includes('启动连接超时')&&gameEntry.includes('attempts < 3')&&gameEntry.includes('启动未完成'), '引擎启动缺少超时、有限重试或错误提示');
 console.log('PASS startup presentation: 品牌首屏、进度衔接与启动失败恢复提示');
 

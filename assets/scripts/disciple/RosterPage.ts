@@ -20,9 +20,9 @@ function control(p:Page,id:string,text:string,x:number,y:number,w:number,h:numbe
   p.text(id+'-label',text,x+9,y+3,w-18,h-6,size,selected?'#FFF0C8':ink);
 }
 
-export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,navTop=height-140,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0):Element[]{
-  const p=new Page(height,navTop),top=Math.max(0,topInset-90)+Math.max(-23,(height-1334)*.10);
-  const cardTop=top+316,recruitY=p.navY-100,gap=12,cardH=(recruitY-8-cardTop-gap*3)/4;
+export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,contentBottom=height-32,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0):Element[]{
+  const p=new Page(height,contentBottom),top=Math.max(0,topInset-90)+Math.max(-23,(height-1334)*.10);
+  const cardTop=top+316,recruitY=p.contentBottom-100,gap=12,cardH=(recruitY-8-cardTop-gap*3)/4;
   p.header('弟子名册','nav:home');
   for(const item of p.items)if(item.id.startsWith('disciple-header-'))item.y+=Math.max(0,topInset-90);
   p.panel('roster-count-wash',62,top+144,283,42,'#F9F5E49C',undefined,19);
@@ -86,7 +86,6 @@ export function approvedRoster(visible:Disciple[],height:number,pageCount:number
   p.items.find(e=>e.id==='roster-next')!.disabled=page>=pageCount-1;
   p.button('roster-recruit','招募弟子',388,recruitY+12,328,72,'recruit','gold',35);
   p.items[p.items.length-1].font='brush';
-  p.nav();
   for(const item of p.items)if(item.kind==='text'){item.font??='roster';item.lineHeight??=(item.size??23)*1.15;}
   return p.items;
 }

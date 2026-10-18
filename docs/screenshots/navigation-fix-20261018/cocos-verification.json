@@ -1,0 +1,18 @@
+{
+  "screens": [
+    "home",
+    "disciple",
+    "alchemy",
+    "exploration",
+    "dungeon"
+  ],
+  "errors": [],
+  "checks": [
+    "full-bleed sky",
+    "no bottom navigation",
+    "safe touch targets",
+    "canvas clicks",
+    "module returns",
+    "disciple training return chain"
+  ]
+}

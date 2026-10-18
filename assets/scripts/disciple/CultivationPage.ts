@@ -43,9 +43,9 @@ export class CultivationPage extends Page {
     this.panel(id+'-face',cx-r,cy-r,r*2,r*2,pale?'#F8F1D9':'#174A43','#DCC582',r);
     this.panel(id+'-bevel',cx-r+5,cy-r+5,r*2-10,r*2-10,'#FFFFFF00',pale?'#BCA065':'#698C6C',r-5);
   }
-  finishWithNav(height:number,navTop:number,topInset=0):Element[]{
-    const offset=Math.max(0,topInset-90),scale=Math.min(1,(navTop-offset)/1194);
-    const extra=Math.max(0,navTop-offset-1194);
+  finishContent(height:number,contentBottom:number,topInset=0):Element[]{
+    const offset=Math.max(0,topInset-90),scale=Math.min(1,(contentBottom-offset)/1194);
+    const extra=Math.max(0,contentBottom-offset-1194);
     for(const e of this.items){
       if(e.id==='disciple-scene-bg'){e.h=height;continue;}
       if(e.kind==='text'&&/^(training-name|training-progress-title|training-resource-title|break-name-plaque-label|break-current-label|break-target-label)$/.test(e.id))e.font='brush';
@@ -58,8 +58,6 @@ export class CultivationPage extends Page {
       if(e.radius)e.radius*=scale;if(e.strokeWidth)e.strokeWidth*=scale;
       if(e.kind==='text'&&!e.font)e.font='roster';
     }
-    const navigation=new Page(height,navTop);navigation.nav();
-    this.items.push(...navigation.items.slice(1));
     for(const e of this.items)if(e.kind==='text'){e.font??='roster';e.lineHeight??=(e.size??23)*1.15;}
     return this.items;
   }

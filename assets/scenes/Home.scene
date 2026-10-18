@@ -109,7 +109,11 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "_id": "qingyun-bootstrap"
+    "_id": "qingyun-bootstrap",
+    "startupArtwork": {
+      "__uuid__": "678a5239-cc35-48d4-9e17-8ec3dbd94613@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    }
   },
   {
     "__type__": "cc.SceneGlobals",

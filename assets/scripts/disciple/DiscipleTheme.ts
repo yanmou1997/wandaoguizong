@@ -10,8 +10,8 @@ export const pathIcon=(d:Disciple):IconName=>d.path==='剑修'?'sword':d.path===
 // These are the actual three saved attributes; vocation does not rename alchemy.
 export const secondary=(_d:Disciple)=>'炼丹';
 export class Page {
-  items:Element[]=[];navY:number;
-  constructor(readonly h:number,navTop=h-140){this.navY=navTop;this.image('disciple-scene-bg','discipleLandscape',0,0,W,h);}
+  items:Element[]=[];
+  constructor(readonly h:number,readonly contentBottom=h-32){this.image('disciple-scene-bg','discipleLandscape',0,0,W,h);}
   panel(id:string,x:number,y:number,w:number,h:number,fill:string,stroke?:string,radius=0,action?:string,gradient?:[string,string]){
     this.items.push({id,kind:'panel',x,y,w,h,fill,stroke,strokeWidth:stroke?2.5:0,radius,action,gradient});
   }
@@ -84,17 +84,6 @@ export class Page {
     this.diamond('disciple-header-back-gem',87,29,9,'#DAC78D');
     this.text('disciple-header-title',title,115,6,230,60,39,'#F9ECCE','left');
     this.diamond('disciple-header-decor',355,26,17,'#DAC78D');
-  }
-  nav(){
-    this.panel('disciple-nav-bg',0,this.navY,W,this.h-this.navY,'#123735F4','#BCAA77');
-    this.panel('disciple-nav-top-line',0,this.navY+2,W,1,'#D9BC7A');
-    (['home','disciple','alchemy','exploration','dungeon'] as const).forEach((name,i)=>{
-      const x=i*150,selected=name==='disciple';
-      if(selected){this.panel('disciple-nav-selected-'+name,x+9,this.navY+2,132,100,'#37726966',gold,9);this.corners('disciple-nav-frame',x+14,this.navY+7,122,90);this.diamond('disciple-nav-glint',x+71,this.navY+95,9,'#EEDBA3');}
-      this.panel('disciple-nav-hit-'+name,x,this.navY,150,108,'#FFFFFF00',undefined,0,'nav:'+name);
-      this.icon('disciple-nav-icon-'+name,name,x+51,this.navY+(selected?9:15),48,48,selected?lightGold:'#8FAEAA');
-      this.text('disciple-nav-label-'+name,['宗门','弟子','炼丹','探索','副本'][i],x,this.navY+64,150,32,23,selected?'#F8E6BC':'#A8BDB5');
-    });
   }
   hero(d:Disciple,height:number,nameId='disciple-hero-name',artId='disciple-hero-art'){
     this.image(artId,portrait(d),0,62,W,height-62,{crop:{x:0,y:0,w:1,h:Math.min(.76,(height-62)/1125)}});

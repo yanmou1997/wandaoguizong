@@ -42,7 +42,7 @@ const ready=(controller,id,realm='qi_refining')=>assert.ok(controller.adventure.
 }
 // A breakthrough notice appears only when its materials are actually available.
 {
- const h=new m.HomeController(1334,56,32,disk());ready(h,'d1');assert.ok(h.adventure.run(()=>{h.alchemy.state.stones=0;h.alchemy.state.herbs=0;return 'spent';}).ok);assert.equal(ui(h,'card-dot'),undefined);assert.equal(ui(h,'hotspot-dot'),undefined);assert.ok(h.adventure.run(()=>{h.alchemy.state.stones=1000;h.alchemy.state.herbs=100;return 'supplied';}).ok);assert.ok(ui(h,'card-dot'));
+ const h=new m.HomeController(1334,56,32,disk());ready(h,'d1');assert.ok(h.adventure.run(()=>{h.alchemy.state.stones=0;h.alchemy.state.herbs=0;return 'spent';}).ok);assert.notEqual(ui(h,'home-next-action')?.action,'breakthrough:d1');assert.ok(h.adventure.run(()=>{h.alchemy.state.stones=1000;h.alchemy.state.herbs=100;return 'supplied';}).ok);assert.equal(ui(h,'home-next-action')?.action,'breakthrough:d1');assert.equal(ui(h,'recruit')?.action,'recruit');
 }
 // Even a seven-line rare-reward receipt fits above the next-step buttons.
 {

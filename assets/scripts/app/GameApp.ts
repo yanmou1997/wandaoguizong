@@ -12,7 +12,7 @@ import { Element, iconLines } from '../ui/HomeView';
 import { SafeAreaAdapter, WechatWindow } from '../ui/SafeAreaAdapter';
 import { installPressScale } from '../ui/PressScale';
 import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 function color(value: string) { return new Color().fromHEX(value); }
 function startupPanel(item:Element){return item.kind==='panel'&&item.id.startsWith('startup-');}
 /** Graphics 3.8 writes vertex colors directly and does not apply UIOpacity. */
@@ -20,6 +20,9 @@ function panelColor(value:string,item:Element){const tint=color(value);if(startu
 
 @ccclass('GameApp')
 export class GameApp extends Component {
+  /** A scene dependency is decoded before onLoad, so the opening never waits on art-home. */
+  @property(SpriteFrame)
+  startupArtwork:SpriteFrame|null=null;
   private model!: HomeController;
   private canvas!: Node;
   private content!: Node;
@@ -49,9 +52,10 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['gameplayAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['gameplayAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
+    else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas');
     if(module!==GameModule.HOME)names.push(...DISCIPLE_PORTRAITS.map(p=>p.id));
     return names;
   }
@@ -65,7 +69,7 @@ export class GameApp extends Component {
     if(!this.resourcesReady()&&Date.now()-this.startupAttemptAt>25000)return '连接超时，请检查网络后重试';
     return '';
   }
-  private startupItems():Element[]{return startupView(this.model.height,this.startup.value,this.startupFailure(),Date.now()-this.startupAttemptAt>8000);}
+  private startupItems():Element[]{return startupView(this.model.height,this.startup.value,this.startupFailure(),Date.now()-this.startupAttemptAt>8000,this.startup.elapsed,!!this.sprites.get('startupScene'));}
   private syncJoystick() {
     const run=this.model.rogue.run,j=this.joystick;
     if(!j)return;
@@ -128,6 +132,7 @@ export class GameApp extends Component {
 
   onLoad() {
     this.disableDebugOverlay();
+    if(this.startupArtwork)this.sprites.set('startupScene',this.startupArtwork);
     view.setDesignResolutionSize(750,1334,ResolutionPolicy.FIXED_WIDTH);
     this.canvas = new Node('Canvas');
     this.canvas.layer = Layers.Enum.UI_2D;
@@ -146,7 +151,7 @@ export class GameApp extends Component {
     canvas.cameraComponent = this.camera;
     canvas.alignCanvasWithScreen = false;
     this.model = new HomeController(1334,56,32,{getItem:key=>sys.localStorage.getItem(key),setItem:(key,value)=>sys.localStorage.setItem(key,value)});
-    this.model.pageReady=(module:GameModule)=>this.requiredNames(module).every(name=>this.sprites.has(name))&&(![GameModule.HOME,GameModule.DISCIPLE].includes(module)||this.fontLoadingComplete);
+    this.model.pageReady=(module:GameModule)=>this.requiredNames(module).every(name=>this.sprites.has(name))&&this.fontLoadingComplete;
     const musicNode=new Node('MountainMusic'),effectNode=new Node('UIChime');this.node.addChild(musicNode);this.node.addChild(effectNode);
     this.musicAudio=musicNode.addComponent(AudioSource);this.musicAudio.playOnAwake=false;this.musicAudio.loop=true;this.musicAudio.volume=.3;this.effectAudio=effectNode.addComponent(AudioSource);this.effectAudio.playOnAwake=false;this.effectAudio.volume=.65;
     game.on(Game.EVENT_HIDE,this.pauseAudio);game.on(Game.EVENT_SHOW,this.resumeAudio);
@@ -158,7 +163,7 @@ export class GameApp extends Component {
     // same package race through wx.loadSubpackage before Cocos caches the Bundle.
     const bundleAssets:Record<string,{path:string;name:string}[]> = {
       'art-home':[
-        {path:'backgrounds/sect/spriteFrame',name:'sect'},
+        {path:'backgrounds/sect-home-v2/spriteFrame',name:'sect'},
         {path:'backgrounds/disciple-landscape/texture',name:'discipleLandscape'},
         {path:'character/guide/spriteFrame',name:'guide'},
         {path:'ui/paper/spriteFrame',name:'uiPaper'},
@@ -203,7 +208,7 @@ export class GameApp extends Component {
           if(this.sprites.has(asset.name))continue;
           const resolved=(loadError:Error|null,frame:SpriteFrame|null)=>{
             if(!isValid(this.node)||generation!==this.assetGeneration)return;
-            if(loadError){this.failedSprites.add(asset.name);console.error('绘图资源加载失败：'+bundleName+'/'+asset.path,loadError);if(bundleName==='art-home'&&(asset.name==='sect'||asset.name==='guide'))this.startupError='资源加载失败，请重试';}
+            if(loadError){this.failedSprites.add(asset.name);console.error('绘图资源加载失败：'+bundleName+'/'+asset.path,loadError);if(bundleName==='art-home'&&this.requiredNames(GameModule.HOME).includes(asset.name))this.startupError='资源加载失败，请重试';}
             else if(frame){this.failedSprites.delete(asset.name);this.sprites.set(asset.name,frame);this.invalidatePageCache();if(this.model.pageReady(GameModule.HOME))this.startupError='';}
             this.render();
           };
@@ -258,8 +263,8 @@ export class GameApp extends Component {
       tween(opacity).to(revealRemaining/1000,{opacity:255}).start();
       old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;
     }
-    // The bottom navigation is inside each page. A whole-page tween moves it and
-    // causes a visible jump when opening the disciple module; swap these pages in place.
+    // Disciple pages animate their own controls; swap the page roots in place
+    // so a second whole-page tween cannot move their headers and portraits.
     if(oldKey.startsWith('disciple/')||nextKey.startsWith('disciple/')){old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;}
     if(oldKey.startsWith('disciple/training/')&&nextKey.startsWith('disciple/training/')&&oldKey!==nextKey){Tween.stopAllByTarget(old);const opacity=old.getComponent(UIOpacity);if(opacity)Tween.stopAllByTarget(opacity);old.removeFromParent();if(!this.pageCache.has(oldKey))old.destroy();return;}
     if(nextKey.startsWith('breakthrough/')){old.removeFromParent();if(!oldKey)old.destroy();return;}
@@ -276,7 +281,7 @@ export class GameApp extends Component {
     if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}
     else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));
     g.fill();
-    if(item.gradient){const a=panelColor(item.gradient[0],item),b=panelColor(item.gradient[1],item);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),Math.round(a.a+(b.a-a.a)*t));g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=panelColor(item.stroke??'#00000000',item);if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
+    if(item.gradient){const a=panelColor(item.gradient[0],item),b=panelColor(item.gradient[1],item);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),Math.round(a.a+(b.a-a.a)*t));g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.lineTo((inset1-.5)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=panelColor(item.stroke??'#00000000',item);if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
     if(item.stroke)g.stroke();
   }
   private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){

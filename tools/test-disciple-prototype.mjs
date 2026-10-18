@@ -7,6 +7,11 @@ const memory=()=>{const values=new Map();return {getItem:key=>values.get(key)??n
 const fresh=(height=1334,bottom=32)=>new m.HomeController(height,56,bottom,memory());
 const act=(h,action)=>{h.lockUntil=0;h.activate(action);};
 const item=(h,id)=>h.layout().find(e=>e.id===id);
+const safeContent=h=>{
+ const items=h.layout();
+ assert.ok(!items.some(e=>/^(nav-|disciple-nav-)/.test(e.id)),'disciple routes must not restore bottom navigation');
+ for(const e of items.filter(e=>e.action&&e.action!=='blocked'))assert.ok(e.y+e.h<=h.height-h.bottom+.01,`${e.id} enters the bottom safe area`);
+};
 const ids=h=>h.visibleRoster().map(d=>d.id);
 const late=()=>({majorRealm:'golden_core',stage:'late',cultivationExp:7800,cultivationExpRequired:7800,cultivationOverflow:0,breakthroughInsightBonus:0});
 
@@ -32,16 +37,18 @@ for(const [height,bottom] of [[1200,32],[1334,16],[1624,68]]){
  const h=fresh(height,bottom);act(h,'nav:disciple');
  for(const action of ['resource','settings','training:open'])assert.equal(h.layout().some(e=>e.action===action),false,`hidden ${action} on roster`);
  assert.equal(item(h,'disciple-scene-bg').h,height);
- assert.equal(item(h,'disciple-nav-bg').y,height-bottom-108);
- act(h,'detail:d2');assert.equal(item(h,'disciple-nav-bg').y,height-bottom-108);
- act(h,'cultivate:d2');assert.equal(item(h,'disciple-scene-bg').h,height);assert.equal(item(h,'disciple-nav-bg').y,height-bottom-108);
+ safeContent(h);assert.equal(item(h,'disciple-header-back').action,'nav:home');
+ act(h,'detail:d2');safeContent(h);
+ act(h,'cultivate:d2');assert.equal(item(h,'disciple-scene-bg').h,height);safeContent(h);
  assert.equal(h.layout().some(e=>e.action==='resource'),false);
  act(h,'training:resources');assert.equal(h.modal.title,'修行资源');assert.ok(h.modal.body.includes(String(h.alchemy.state.stones)));
  act(h,'nav:home');assert.equal(h.training,true,'resource modal blocks navigation behind it');
  act(h,'close');act(h,'training:back');assert.equal(h.selectedId,'d2');
  h.adventure.state.training.d2=late();act(h,'cultivate:d2');act(h,'breakthrough:open');
- assert.equal(item(h,'disciple-scene-bg').h,height);assert.equal(item(h,'disciple-nav-bg').y,height-bottom-108);
+ assert.equal(item(h,'disciple-scene-bg').h,height);safeContent(h);
  act(h,'breakthrough:back');act(h,'training:back');assert.equal(h.selectedId,'d2');
+ act(h,item(h,'disciple-header-back').action);assert.equal(h.selectedId,'');safeContent(h);
+ act(h,item(h,'disciple-header-back').action);assert.equal(h.screen,'home');
 }
 
 // More exposes choices and keeps existing protection, task, and confirmation guards.

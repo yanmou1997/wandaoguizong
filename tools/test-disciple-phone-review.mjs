@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',tsconfig:'tsconfig.check.json'});
-const dir='docs/screenshots/disciple-game-ui-20261008';fs.mkdirSync(dir,{recursive:true});
+const dir='docs/screenshots/navigation-fix-20261018';fs.mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const errors=[];
 try{
@@ -15,13 +15,14 @@ try{
   const act=async action=>{await page.evaluate(action=>{home.lockUntil=0;home.activate(action);},action);await page.waitForTimeout(150);};
   const check=async screen=>{
    const problems=await page.evaluate(()=>{
-    const items=home.layout(),nav=items.find(e=>e.id==='disciple-nav-bg'),errors=[];
-    if(!nav||Math.abs(nav.y-(home.height-home.bottom-108))>.01)errors.push('navigation safe area');
-    const controls=items.filter(e=>e.action&&!e.id.startsWith('disciple-nav-'));
-    for(const e of controls){if(e.y+e.h>nav.y+.01)errors.push(e.id+' under navigation');if(e.x<0||e.x+e.w>750.01)errors.push(e.id+' outside width');}
+    const items=home.layout(),contentBottom=home.height-home.bottom,errors=[];
+    if(items.some(e=>/^(nav-|disciple-nav-)/.test(e.id)))errors.push('bottom navigation returned');
+    const controls=items.filter(e=>e.action&&e.action!=='blocked');
+    for(const e of controls){if(e.y+e.h>contentBottom+.01)errors.push(e.id+' enters bottom safe area');if(e.x<0||e.x+e.w>750.01)errors.push(e.id+' outside width');}
     for(const e of items.filter(e=>e.action&&e.action!=='blocked')){
      const hit=e.hit??e;
      if(hit.w<=0||hit.h<=0||hit.x>e.x+.01||hit.y>e.y+.01||hit.x+hit.w<e.x+e.w-.01||hit.y+hit.h<e.y+e.h-.01)errors.push(e.id+' touch area excludes visible control');
+     if(!/^(modal-|picker-)/.test(e.id)&&hit.y+hit.h>contentBottom+.01)errors.push(e.id+' touch area enters bottom safe area');
     }
     const ring=items.find(e=>e.id==='training-realm-ring-0'||e.id==='break-chance-ring');
     if(ring&&Math.abs(ring.w-ring.h)>.01)errors.push('stretched circular badge');
@@ -44,8 +45,10 @@ try{
   await act('breakthrough:open');await check('breakthrough-female');
   await act('breakthrough:pill:2');assert.equal(await page.evaluate(()=>home.layout().find(e=>e.id==='break-pill-label-0').color),'#183C3B');
   await act('breakthrough:back');await act('training:back');await act('nav:disciple');
+  await page.locator('button[data-id="disciple-header-back"]').click();
+  assert.equal(await page.evaluate(()=>home.screen),'home','roster header returns home without a bottom navigation');
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS 24 phone screenshots: four viewport sizes, WeChat top/bottom insets, male/female pages, circular badges, multiline labels, empty artifact, pill selection and navigation exit.');
+ console.log('PASS 24 phone screenshots: four viewport sizes, WeChat top/bottom insets, footer-free male/female pages, circular badges, multiline labels, empty artifact, pill selection and visible home return.');
 }finally{await browser.close();}

@@ -1,0 +1,25 @@
+{
+  "screens": [
+    "home",
+    "disciple",
+    "alchemy",
+    "exploration",
+    "dungeon"
+  ],
+  "errors": [],
+  "checks": [
+    "full-bleed sky",
+    "no bottom navigation",
+    "safe touch targets",
+    "canvas clicks",
+    "module returns",
+    "disciple training return chain",
+    "long and short viewport rendering",
+    "Chinese brush glyph coverage",
+    "batch quantity and alchemist canvas selection",
+    "alchemy confirmation and collection",
+    "exploration route selection and start",
+    "dungeon disciple and artifact selection",
+    "dungeon battle start"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "build": "web-home-review",
+  "realClicks": [
+    "disciple",
+    "alchemy",
+    "exploration",
+    "dungeon",
+    "recruit",
+    "view-recruited",
+    "training:back"
+  ],
+  "errors": []
+}

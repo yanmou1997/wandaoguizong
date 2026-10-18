@@ -6,7 +6,7 @@ import {ink,jade,muted,motto} from './DiscipleTheme';
 import {CultivationPage} from './CultivationPage';
 export {approvedRoster} from './RosterPage';
 
-export function approvedDetail(d:Disciple,height:number,stats:{hp:number;maxHp:number;attack:number;defense:number;xp:number;cultivation:CultivationState;status:string},navTop=height-140,topInset=0):Element[]{
+export function approvedDetail(d:Disciple,height:number,stats:{hp:number;maxHp:number;attack:number;defense:number;xp:number;cultivation:CultivationState;status:string},contentBottom=height-32,topInset=0):Element[]{
  const p=new CultivationPage(),realm=realmName(stats.cultivation);
  p.hero(d,610,'detail-plaque-name','detail-art');p.header('弟子详情','roster');
  p.quality('detail-grade',d.quality,452,175,88,34);
@@ -47,7 +47,7 @@ export function approvedDetail(d:Disciple,height:number,stats:{hp:number;maxHp:n
  p.button('detail-cultivate','修行培养',40,1041,326,72,'cultivate:'+d.id,'jade',34);
  p.button('detail-growth','使用丹药',385,1041,326,72,'growth:'+d.id,'gold',34);
  [['detail-return','返回名册','roster'],['detail-lock',d.locked?'解除保护':'设为保护','lock:'+d.id],['detail-more','更多 ···','detail:more']].forEach(([id,label,action],i)=>{p.tag(id,label,40+i*228,1131,215,49,'jade',22);p.items.find(e=>e.id===id)!.action=action;});
- return p.finishWithNav(height,navTop,topInset);
+ return p.finishContent(height,contentBottom,topInset);
 }
 
 export function approvedGrowth(d:Disciple,height:number,selected:'qi'|'body'|'blood',xp:number,required:number,attack:number,hp:number,counts:Record<'qi'|'body'|'blood',number>,action:string,feedback?:{before:number;after:number;name:string}|null,bottomInset=32):Element[]{

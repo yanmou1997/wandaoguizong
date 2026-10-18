@@ -16,102 +16,103 @@ export class StartupProgress {
 }
 
 type Point={x:number;y:number};
-const shard=[.5,0,1,.5,.5,1,0,.5];
+const diamond=[.5,0,.64,.36,1,.5,.64,.64,.5,1,.36,.64,0,.5,.36,.36];
+const artWidth=750,artHeight=1333;
 
+function progressY(h:number,error=false){return Math.min(h*.892,h-(error?224:116));}
 /** Keep the painted button and the browser's transparent hit area in sync. */
-export function startupRetryBounds(h:number){return {x:255,y:Math.min(h*.73+88,h-90),w:240,h:66};}
+export function startupRetryBounds(h:number){return {x:255,y:progressY(h,true)+124,w:240,h:60};}
 
 function polygon(id:string,points:Point[],fill:string,opacity=1,stroke?:string):Element{
   const x=Math.min(...points.map(p=>p.x)),y=Math.min(...points.map(p=>p.y));
-  const w=Math.max(1,Math.max(...points.map(p=>p.x))-x),h=Math.max(1,Math.max(...points.map(p=>p.y))-y);
+  const w=Math.max(.01,Math.max(...points.map(p=>p.x))-x),h=Math.max(.01,Math.max(...points.map(p=>p.y))-y);
   return {id,kind:'panel',x,y,w,h,fill,opacity,stroke,strokeWidth:1,points:points.flatMap(p=>[(p.x-x)/w,(p.y-y)/h])};
 }
 
-/** Shapes are transformed directly so Cocos can reuse the same nodes each frame. */
-function sword(items:Element[],id:string,x:number,y:number,scale:number,angle:number,hero=false){
-  const c=Math.cos(angle),s=Math.sin(angle);
-  const part=(name:string,coords:number[],fill:string,opacity=1,stroke?:string)=>{
-    const points:Point[]=[];
-    for(let i=0;i<coords.length;i+=2)points.push({x:x+(coords[i]*c-coords[i+1]*s)*scale,y:y+(coords[i]*s+coords[i+1]*c)*scale});
-    items.push(polygon(id+'-'+name,points,fill,opacity,stroke));
-  };
-  part('glow',[-3,-184,-29,-140,-23,-22,0,2,23,-22,29,-140,3,-184],'#76DCC9',.08);
-  part('blade',[0,-170,-14,-137,-11,-26,0,-9,11,-26,14,-137],'#90C8C8',1,'#C5E8DD');
-  part('edge',[0,-170,0,-12,11,-26,14,-137],'#E4F5E8');
-  part('fuller',[0,-152,-3,-133,-2,-32,0,-23,2,-32,3,-133],'#27787D',.8);
-  part('guard',[-43,-27,-27,-24,-14,-16,14,-16,27,-24,43,-27,35,-12,13,-5,-13,-5,-35,-12],'#BEA773',1,'#EAD7A0');
-  part('grip',[-6,-7,-7,43,0,50,7,43,6,-7],'#254B50',1,'#93AF9B');
-  if(hero){
-    for(let i=0;i<3;i++)part('binding-'+i,[-6,5+i*12,6,8+i*12,6,11+i*12,-6,8+i*12],'#CCB783');
-    part('tassel',[0,55,-3,77,-12,101,-6,92,-4,112,4,95,3,76,3,55],'#C7B081',.7);
+/** A thin curved ribbon; vertex count stays constant while its position changes. */
+function ribbon(id:string,curve:(t:number)=>Point,width:number,fill:string,opacity:number):Element{
+  const a:Point[]=[],b:Point[]=[];
+  for(let i=0;i<=28;i++){
+    const t=i/28,p=curve(t),next=curve(t+.001),dx=next.x-p.x,dy=next.y-p.y;
+    const normal=width*Math.sin(Math.PI*t)/Math.max(.001,Math.hypot(dx,dy));
+    a.push({x:p.x-dy*normal,y:p.y+dx*normal});b.push({x:p.x+dy*normal,y:p.y-dx*normal});
   }
-  part('pommel',[0,43,-9,51,0,62,9,51],'#D6C28D',1,'#F2E3B5');
+  return polygon(id,[...a,...b.reverse()],fill,opacity);
 }
 
-function flight(p:number,lane:number,cy:number,scale:number):Point{
-  return {x:lane?880-1010*p:-130+1010*p,y:cy+scale*(125-245*p+(lane?-48:48)*Math.sin(p*Math.PI*2))};
-}
-
-function trail(id:string,phase:number,lane:number,cy:number,scale:number,width:number,fill:string,opacity:number):Element{
-  const left:Point[]=[],right:Point[]=[];
-  for(let i=0;i<=18;i++){
-    const t=i/18,p=phase-(1-t)*.3,a=flight(p,lane,cy,scale),b=flight(p+.001,lane,cy,scale);
-    const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),r=Math.sin(t*Math.PI*.8)*width*scale;
-    left.push({x:a.x-dy/length*r,y:a.y+dx/length*r});right.push({x:a.x+dy/length*r,y:a.y-dx/length*r});
-  }
-  return polygon(id,[...left,...right.reverse()],fill,opacity);
-}
-
-/** A silent sword-and-cloud opening, available before textures or fonts download. */
-export function startupView(h:number,progress:number,error='',_slow=false,time=Date.now()/1000):Element[]{
+/** Shared painted scroll, celestial light and live gold rail across all runtimes. */
+export function startupView(h:number,progress:number,error='',slow=false,time=Date.now()/1000,artReady=true):Element[]{
   progress=Math.max(0,Math.min(1,progress));
-  const cx=375,cy=h*.43,scale=Math.min(1,h/1125),retry=startupRetryBounds(h);
-  const y=error?Math.min(h*.73,retry.y-90):h*.73;
-  const items:Element[]=[
-    {id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#0A202B',gradient:['#081923','#15343B'],radius:0},
-    {id:'startup-light',kind:'panel',x:cx-170*scale,y:cy-310*scale,w:340*scale,h:620*scale,points:[.48,0,.52,0,1,1,0,1],fill:'#73B8AE',opacity:.035},
-    {id:'startup-far',kind:'panel',x:-50,y:h*.4,w:850,h:h*.39,fill:'#2B5058',points:[0,.5,.08,.4,.12,.27,.15,.32,.18,.12,.2,.1,.23,.37,.29,.47,.35,.4,.39,.34,.42,.36,.46,.22,.49,0,.51,.06,.55,.33,.57,.3,.6,.46,.67,.48,.7,.39,.74,.15,.77,.24,.8,.07,.82,.16,.86,.4,.93,.35,1,.54,1,1,0,1]},
-    {id:'startup-mid',kind:'panel',x:-35,y:h*.52,w:820,h:h*.31,fill:'#1F424A',points:[0,.35,.07,.21,.12,.02,.14,.1,.17,.43,.23,.54,.28,.37,.3,.42,.34,.18,.37,.24,.4,.58,.48,.63,.53,.44,.58,.29,.61,.36,.66,.55,.71,.31,.75,0,.78,.11,.83,.46,.9,.57,1,.39,1,1,0,1]},
-    {id:'startup-rock-left',kind:'panel',x:-40,y:h*.62,w:240,h:h*.38,fill:'#12333C',points:[0,.14,.25,.28,.4,.06,.46,.02,.52,.08,.57,.32,.69,.5,.78,.58,1,.76,1,1,0,1]},
-    {id:'startup-rock-right',kind:'panel',x:570,y:h*.59,w:220,h:h*.41,fill:'#102E37',points:[0,.81,.17,.68,.23,.46,.35,.35,.42,.06,.48,0,.57,.11,.65,.44,.77,.59,1,.4,1,1,0,1]},
-  ];
-  // Long, soft-edged bands drift through the mountain layers without forming a ring.
-  for(let band=0;band<5;band++){
-    const points:Point[]=[],bottom:Point[]=[],base=h*(.57+band*.085),drift=Math.sin(time*.15+band)*65;
-    for(let i=0;i<=22;i++){
-      const u=i/22,x=-130+u*1010+drift,z=base+Math.sin(u*7+band+time*.13)*18*scale;
-      const thickness=Math.sin(u*Math.PI)*(18+band*6)*scale;
-      points.push({x,y:z-thickness});bottom.push({x,y:z+thickness});
-    }
-    items.push(polygon('startup-mist-'+band,[...points,...bottom.reverse()],'#97C4BC',.035+band*.006));
-  }
-  for(let i=0;i<16;i++){
-    const phase=(time*.085+i/16)%1,size=(i%4===0?5:3)*scale;
-    items.push({id:'startup-dust-'+i,kind:'panel',x:125+(i*137%500)+Math.sin(time*.4+i)*14,y:cy+(210-phase*460)*scale,w:size,h:size*1.8,points:shard,fill:i%3?'#92DDCF':'#E6D1A0',opacity:Math.sin(phase*Math.PI)*.55});
-  }
-  const phases=[(time*.24)%1,(time*.19+.54)%1];
-  for(let lane=0;lane<2;lane++){
-    const phase=phases[lane];
-    items.push(trail('startup-wake-'+lane,phase,lane,cy,scale,12,'#6CD8C9',.045));
-    items.push(trail('startup-trail-'+lane,phase,lane,cy,scale,3.5,'#80CCBD',.25));
-    items.push(trail('startup-thread-'+lane,phase,lane,cy,scale,.7,'#DBF0CC',.8));
-    const a=flight(phase,lane,cy,scale),b=flight(phase+.001,lane,cy,scale);
-    sword(items,'startup-flying-sword-'+lane,a.x,a.y,.36*scale,Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2);
-  }
-  const bob=Math.sin(time*1.6)*9*scale,angle=-.12+Math.sin(time*.7)*.025;
-  // Blade-shaped light keeps the focal point crisp instead of a filled aura disc.
-  for(let i=0;i<3;i++)items.push({id:'startup-blade-light-'+i,kind:'panel',x:cx-(32+i*15)*scale,y:cy-207*scale+bob,w:(64+i*30)*scale,h:246*scale,points:[.5,0,.8,.17,1,.8,.5,1,0,.8,.2,.17],fill:'#81D6C5',opacity:(.026-i*.005)*(1+.25*Math.sin(time*2))});
-  sword(items,'startup-spirit-sword',cx,cy+bob,1.22*scale,angle,true);
-  const glint=(time*.4)%1;
-  items.push({id:'startup-blade-glint',kind:'panel',x:cx-8*scale+(1-glint)*18*scale,y:cy+(-184+glint*166)*scale+bob,w:16*scale,h:3*scale,points:shard,fill:'#F2F8DF',opacity:Math.sin(glint*Math.PI)*.85});
-  // Nine small light shards reflect completed resources; there is no clock-based progress.
-  for(let i=0;i<9;i++)items.push({id:'startup-progress-'+i,kind:'panel',x:cx-102+i*24,y,w:12,h:4,points:[.25,0,1,0,.75,1,0,1],fill:'#D6CEAA',opacity:.12+.78*Math.max(0,Math.min(1,progress*9-i))});
-  const tip=cx-102+Math.min(8,progress*9)*24;
-  items.push({id:'startup-progress-spark',kind:'panel',x:tip-3,y:y-3,w:18,h:10,points:shard,fill:'#DEF1C9',opacity:error?0:.18+.12*Math.sin(time*3)});
-  if(error)items.push(
-    {id:'startup-state',kind:'text',x:65,y:retry.y-64,w:620,h:48,text:error,size:23,color:'#EDC6AD',align:'center'},
-    {id:'startup-retry',kind:'panel',...retry,fill:'#25494C',stroke:'#A89165',radius:8,action:'page:retry'},
-    {id:'startup-retry-label',kind:'text',...retry,text:'重新连接',size:25,color:'#F1E5C7',align:'center'},
+  // Portraits fill the screen; wide windows retain the complete portrait composition.
+  const wide=h<950,scale=wide?h/artHeight:Math.max(1,h/artHeight);
+  const aw=artWidth*scale,ah=artHeight*scale,ax=(750-aw)/2,ay=(h-ah)/2;
+  const at=(x:number,y:number):Point=>({x:ax+x*scale,y:ay+y*scale});
+  const py=progressY(h,!!error),railX=110,railW=530,fillX=114,fillW=522*progress;
+  const items:Element[]=[{id:'startup-bg',kind:'panel',x:0,y:0,w:750,h,fill:'#18323D',gradient:['#182D39','#3B5860'],radius:0}];
+  if(artReady)items.push({id:'startup-art',kind:'image',image:'startupScene',x:ax,y:ay,w:aw,h:ah,fit:'stretch'});
+  else items.push(
+    {id:'startup-fallback-mountains',kind:'panel',x:0,y:h*.45,w:750,h:h*.55,fill:'#68868A',opacity:.22,points:[0,.28,.08,.38,.18,.03,.26,.34,.38,.22,.47,.46,.59,.09,.7,.4,.83,.15,1,.32,1,1,0,1]},
+    {id:'startup-fallback-title',kind:'text',x:45,y:h*.27,w:660,h:120,text:'万道归宗录',size:76,color:'#F2D8A3',align:'center',font:'brush'},
+    {id:'startup-fallback-subtitle',kind:'text',x:50,y:h*.27+120,w:650,h:42,text:'剑起九霄 · 灵契万象 · 文心证道',size:23,color:'#D7DACA',align:'center'},
   );
+  // Glints follow the palace halo already present in the painting.
+  for(let i=0;i<3;i++){
+    const phase=time*(i%2?-.12:.09)+i*2.1;
+    items.push(ribbon('startup-halo-'+i,t=>{
+      const angle=phase+t*1.8;return at(408+Math.cos(angle)*(57+i*5),60+Math.sin(angle)*(57+i*5));
+    },(i===0?1.8:.8)*scale,'#FFF2BD',artReady?.45+.15*Math.sin(time*.9+i):0));
+  }
+  for(let band=0;band<5;band++){
+    const drift=Math.sin(time*.13+band*2)*68;
+    items.push(ribbon('startup-mist-'+band,t=>({
+      x:-170+t*1090+drift,
+      y:h*(.48+band*.115)+Math.sin(t*8+band+time*.16)*(15+band*3),
+    }),18+band*7,'#EFF4EA',.027+band*.007));
+  }
+  // Gold pollen rises slowly; the lower sword receives a finer blue-white highlight.
+  for(let i=0;i<24;i++){
+    const phase=(time*(.026+(i%3)*.007)+i*.618)%1,size=i%5===0?4.5:2.2;
+    items.push({id:'startup-dust-'+i,kind:'panel',x:38+(i*137%674)+Math.sin(time*.35+i)*20,y:h*(.88-phase*.8),w:size,h:size*(i%5===0?2.8:1.5),points:diamond,fill:i%5?'#FFF0BD':'#E0F6FF',opacity:Math.sin(phase*Math.PI)*(.34+(i%3)*.14)});
+  }
+  for(let i=0;i<2;i++){
+    const phase=(time*.11+i*.48)%1;
+    items.push(ribbon('startup-sword-light-'+i,t=>{
+      const p=phase-.18+t*.18;return at(-55+p*850,685+p*285-30*Math.sin(p*Math.PI));
+    },i?1.1:3.5,i?'#F0FDFF':'#C0EFFF',(i?.65:.16)*Math.sin(phase*Math.PI)));
+  }
+  // A soft bottom scrim makes the live loading UI readable over any cloud detail.
+  items.push(
+    {id:'startup-bottom-shade',kind:'panel',x:0,y:py-65,w:750,h:h-py+65,fill:'#102C3700',gradient:['#102C3700','#102C37CF'],radius:0},
+    {id:'startup-reveal',kind:'panel',x:0,y:0,w:750,h,fill:'#FFF2D1',opacity:.38*Math.max(0,1-time/.9)**2,radius:0},
+    {id:'startup-progress-shadow',kind:'panel',x:railX-4,y:py-3,w:railW+8,h:28,fill:'#071A2599',radius:10},
+    {id:'startup-progress-track',kind:'panel',x:railX,y:py,w:railW,h:22,fill:'#1A3540',stroke:'#E1BA75',strokeWidth:1.5,radius:6},
+    {id:'startup-progress-inlay',kind:'panel',x:railX+3,y:py+3,w:railW-6,h:16,fill:'#142B34',stroke:'#806B48',strokeWidth:.8,radius:3},
+    {id:'startup-progress-fill',kind:'panel',x:fillX,y:py+4,w:fillW,h:14,fill:'#DFAB50',gradient:['#FFF1B5','#C18B36'],radius:2,opacity:progress?1:0},
+    {id:'startup-progress-thread',kind:'panel',x:fillX,y:py+6,w:fillW,h:1.5,fill:'#FFF9D1',opacity:progress?.85:0,radius:0},
+  );
+  for(const side of [0,1]){
+    const cx=side?railX+railW:railX,dir=side?1:-1;
+    const ornament=[0,-10,8,-15,15,-12,25,-22,34,-19,39,-11,48,-5,52,0,47,6,37,10,32,19,23,18,14,11,6,14,0,9,-9,5,-12,0,-7,-5];
+    const points:Point[]=[];for(let i=0;i<ornament.length;i+=2)points.push({x:cx+ornament[i]*dir,y:py+11+ornament[i+1]});
+    items.push(polygon('startup-ornament-'+side,points,'#456E71',1,'#D9BC7E'));
+    const filigree=[0,-7,10,-10,16,-6,24,-16,31,-14,34,-8,27,-9,22,-3,31,0,24,4,21,12,15,5,6,9,0,5,-6,0];
+    const inner:Point[]=[];for(let i=0;i<filigree.length;i+=2)inner.push({x:cx+filigree[i]*dir,y:py+11+filigree[i+1]});
+    items.push(polygon('startup-filigree-'+side,inner,'#F2D391',1,'#9D743B'));
+    items.push({id:'startup-jewel-'+side,kind:'panel',x:cx+36*dir-4,y:py+7,w:8,h:8,points:[.5,0,1,.5,.5,1,0,.5],fill:'#B7D1BA',stroke:'#F6DC9B',strokeWidth:1});
+  }
+  const tip=fillX+fillW,pulse=.75+Math.sin(time*3)*.2,lit=progress>0&&!error?1:0;
+  const status=error?'仙途稍候':progress>=1?'山门已启':slow?'云深路远，静候片刻…':'正在踏入仙途…';
+  items.push(
+    {id:'startup-progress-glow',kind:'panel',x:tip-21,y:py-16,w:42,h:54,points:diamond,fill:'#FFDB82',opacity:.17*pulse*lit},
+    {id:'startup-progress-spark',kind:'panel',x:tip-5,y:py-9,w:10,h:40,points:diamond,fill:'#FFFAE2',opacity:pulse*lit},
+    {id:'startup-progress-flare',kind:'panel',x:tip-21,y:py+8,w:42,h:6,points:diamond,fill:'#FFEEAC',opacity:.8*pulse*lit},
+    {id:'startup-status-shadow',kind:'text',x:61,y:py+35,w:630,h:42,text:status,size:25,color:'#112A35',align:'center'},
+    {id:'startup-status',kind:'text',x:60,y:py+34,w:630,h:42,text:status,size:25,color:'#F8E2AB',align:'center'},
+  );
+  if(error){const retry=startupRetryBounds(h);items.push(
+    {id:'startup-state',kind:'text',x:45,y:py+78,w:660,h:34,text:error,size:21,color:'#FFE0BC',align:'center'},
+    {id:'startup-retry',kind:'panel',...retry,fill:'#24464B',stroke:'#E2C58B',radius:5,action:'page:retry'},
+    {id:'startup-retry-label',kind:'text',...retry,text:'重新连接',size:25,color:'#F7E5BF',align:'center'},
+  );}
   return items;
 }

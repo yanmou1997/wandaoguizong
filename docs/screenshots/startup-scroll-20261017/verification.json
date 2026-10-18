@@ -1,0 +1,71 @@
+{
+  "scope": "Shared StartupView, packaged artwork decoding, and real browser Canvas; standalone, no Cocos build required.",
+  "artwork": {
+    "path": "assets/resources/startup/immortal-scroll.jpg",
+    "width": 750,
+    "height": 1333
+  },
+  "nodeCounts": [
+    {
+      "width": 375,
+      "height": 600,
+      "normal": 54,
+      "failure": 57
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "normal": 54,
+      "failure": 57
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "normal": 54,
+      "failure": 57
+    },
+    {
+      "width": 750,
+      "height": 1334,
+      "normal": 54,
+      "failure": 57
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "normal": 54,
+      "failure": 57
+    }
+  ],
+  "rendered": [
+    {
+      "width": 375,
+      "height": 600,
+      "changedPixelFraction": 0.0085
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "changedPixelFraction": 0.0451
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "changedPixelFraction": 0.0444
+    },
+    {
+      "width": 750,
+      "height": 1334,
+      "changedPixelFraction": 0.0451
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "changedPixelFraction": 0.1492
+    }
+  ],
+  "externalRequests": 0,
+  "browserErrors": 0,
+  "video": true,
+  "recordedFrames": 223
+}

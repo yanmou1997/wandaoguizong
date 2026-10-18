@@ -24,8 +24,8 @@ function before(upper,lower){assert.ok(end(upper)<=lower.y+epsilon,`${upper.id} 
 function separate(left,right){
  assert.ok(left.x+left.w<=right.x+epsilon||right.x+right.w<=left.x+epsilon||end(left)<=right.y+epsilon||end(right)<=left.y+epsilon,`${left.id} overlaps ${right.id}`);
 }
-function geometry(label,items,height,navTop){
- if(!items.some(e=>e.id==='disciple-nav-bg'))navTop=undefined;
+function geometry(label,items,height,contentBottom=height){
+ assert.ok(!items.some(item=>/^(nav-|disciple-nav-)/.test(item.id)),`${label}: bottom navigation returned`);
  const ids=new Set();
  for(const item of items){
   assert.ok(!ids.has(item.id),`${label}: duplicate ${item.id}`);ids.add(item.id);
@@ -36,11 +36,7 @@ function geometry(label,items,height,navTop){
    const lines=item.text.split('\n').length,needed=(lines-1)*(item.lineHeight??item.size*1.5)+item.size;
    assert.ok(needed<=item.h+epsilon,`${label}: ${item.id} has ${lines} lines in ${item.h}px, needs ${needed}px`);
   }
-  if(navTop!==undefined&&item.id!=='disciple-scene-bg'&&!item.id.startsWith('disciple-nav-'))assert.ok(end(item)<=navTop+epsilon,`${label}: ${item.id} is under navigation`);
- }
- if(navTop!==undefined){
-  assert.equal(get(items,'disciple-nav-bg').y,navTop,`${label}: custom safe area ignored`);
-  assert.equal(items.filter(item=>item.id.startsWith('disciple-nav-hit-')).length,5);
+  if(item.action&&item.action!=='blocked')assert.ok(end(item)<=contentBottom+epsilon,`${label}: ${item.id} enters the bottom safe area`);
  }
  const actions=items.filter(item=>item.action&&item.w>1&&item.h>1);
  for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++)separate(actions[i],actions[j]);
@@ -82,27 +78,27 @@ const state={majorRealm:'foundation',stage:'early',cultivationExp:2154,cultivati
 const stats={...m.realmStats(state,d.talent),hp:826,xp:state.cultivationExp,cultivation:state,status:'空闲'};
 let scenarios=0;
 const layoutErrors=[];
-function checkPage(label,items,height,navTop,sections){
+function checkPage(label,items,height,contentBottom,sections){
  scenarios++;
- try{geometry(label,items,height,navTop);sections(items);}catch(error){layoutErrors.push(`${label}: ${error.message}`);}
+ try{geometry(label,items,height,contentBottom);sections(items);}catch(error){layoutErrors.push(`${label}: ${error.message}`);}
 }
-for(const height of [1200,1334,1624])for(const bottomInset of [140,185]){
- const navTop=height-bottomInset;
- const roster=m.approvedRoster(disciples,height,1,0,'全部','境界',{[d.id]:state},()=>m.ActivityState.IDLE,navTop);
- checkPage(`roster ${height}/${bottomInset}`,roster,height,navTop,rosterSections);
- const detail=m.approvedDetail(d,height,stats,navTop);
- checkPage(`detail ${height}/${bottomInset}`,detail,height,navTop,detailSections);
- const training=m.approvedTraining(d,height,m.realmName(state),2154,state.cultivationExpRequired,30871,2,53,396,false,false,navTop);
- checkPage(`training ${height}/${bottomInset}`,training,height,navTop,trainingSections);
- const breakthrough=m.approvedBreakthrough(d,height,'元婴后期','化神初期',10500,10500,.67,.08,30580,3200,490,32,2,true,navTop,{baseChance:.52,insight:.07,pillStocks:[0,1,0,2],guaranteed:false,forced:false});
- checkPage(`breakthrough ${height}/${bottomInset}`,breakthrough,height,navTop,breakthroughSections);
+for(const height of [1200,1334,1624])for(const bottomInset of [32,77]){
+ const contentBottom=height-bottomInset;
+ const roster=m.approvedRoster(disciples,height,1,0,'全部','境界',{[d.id]:state},()=>m.ActivityState.IDLE,contentBottom);
+ checkPage(`roster ${height}/${bottomInset}`,roster,height,contentBottom,rosterSections);
+ const detail=m.approvedDetail(d,height,stats,contentBottom);
+ checkPage(`detail ${height}/${bottomInset}`,detail,height,contentBottom,detailSections);
+ const training=m.approvedTraining(d,height,m.realmName(state),2154,state.cultivationExpRequired,30871,2,53,396,false,false,contentBottom);
+ checkPage(`training ${height}/${bottomInset}`,training,height,contentBottom,trainingSections);
+ const breakthrough=m.approvedBreakthrough(d,height,'元婴后期','化神初期',10500,10500,.67,.08,30580,3200,490,32,2,true,contentBottom,{baseChance:.52,insight:.07,pillStocks:[0,1,0,2],guaranteed:false,forced:false});
+ checkPage(`breakthrough ${height}/${bottomInset}`,breakthrough,height,contentBottom,breakthroughSections);
  const success=m.approvedSuccess(height,'元婴后期','化神初期',2420,2904,242,290,d.name,'disciplePortrait1');
  checkPage(`success ${height}`,success,height,undefined,successSections);
- const growth=m.approvedGrowth(d,height,'qi',2154,3300,83,826,{qi:2,body:1,blood:0},'rogue:use:qi',null,bottomInset-108);
- checkPage(`growth ${height}/${bottomInset}`,growth,height,undefined,items=>{
+ const growth=m.approvedGrowth(d,height,'qi',2154,3300,83,826,{qi:2,body:1,blood:0},'rogue:use:qi',null,bottomInset);
+ checkPage(`growth ${height}/${bottomInset}`,growth,height,contentBottom,items=>{
    for(const id of ['qi','body','blood'])before(get(items,'growth-pill-'+id),get(items,'growth-use'));
    assert.equal(get(items,'growth-pill-count-blood').text,'库存 0');
-   assert.ok(get(items,'growth-use').y+get(items,'growth-use').h<=height-(bottomInset-108));
+   assert.ok(get(items,'growth-use').y+get(items,'growth-use').h<=contentBottom);
  });
 }
 assert.deepEqual(layoutErrors,[],'responsive layout regressions:\n'+layoutErrors.join('\n'));

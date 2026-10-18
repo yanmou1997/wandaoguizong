@@ -26,26 +26,28 @@ export function exploreMapScene(store:AdventureStore,selected:number,routeIndex:
  const e:Element[]=[],job=store.state.expedition,area=MAPS[selected],route=EXPLORATION_ROUTES[routeIndex];
  const y=(v:number)=>origin+v*scale;
  const panel=(id:string,x:number,yy:number,w:number,h:number,fill:string,stroke?:string,action?:string,radius=8)=>{const item:Element={id,kind:'panel',x,y:y(yy),w,h:h*scale,fill,stroke,action,radius};e.push(item);return item;};
- const text=(id:string,value:string,x:number,yy:number,w:number,h:number,size=22,color='#F6E7BF')=>{const item:Element={id,kind:'text',text:value,x,y:y(yy),w,h:h*scale,size:Math.max(20,size*Math.min(1,scale)),color,align:'center'};e.push(item);return item;};
+ const text=(id:string,value:string,x:number,yy:number,w:number,h:number,size=22,color='#213C3A')=>{const item:Element={id,kind:'text',text:value,x,y:y(yy),w,h:h*scale,size:Math.max(19,size*Math.min(1,scale)),color,align:'center',font:'roster',lineHeight:Math.max(21,size*Math.min(1,scale)*1.15)};e.push(item);return item;};
  const traveler=store.disciples.find(job?.ids[0]??store.state.squad[0]);
  MAPS.forEach((m,i)=>{
   const chosen=i===selected,x=28+i*175,locked=!!traveler&&!!store.explorationRequirement(i,traveler.id);
-  panel('map-'+i,x,84,169,60,chosen?'#AD894A':'#25453F',chosen?'#EBD096':'#657F6E',job?undefined:'map:'+i);
-  text('map-name-'+i,m.name,x,87,169,29,24);
-  text('map-realm-'+i,locked?'需'+m.realm:m.realm,x,116,169,23,18,chosen?'#FFF0CC':'#BAC9B5');
-  if(chosen)panel('map-selected-'+i,x+49,145,71,3,'#F2D797');
+  const tab=panel('map-'+i,x,0,169,67,chosen?'#24544C':'#F8F3E5','#B8A16A',job?undefined:'map:'+i,2);tab.points=[.06,0,.94,0,1,.16,1,.84,.94,1,.06,1,0,.84,0,.16];tab.strokeWidth=2;
+  const inner=panel('map-inner-'+i,x+4,4,161,59,'#FFFFFF00',chosen?'#DBC589':'#D0C398',undefined,1);inner.points=tab.points;
+  text('map-name-'+i,m.name,x+3,7,163,29,25,chosen?'#F7E7B8':'#23483F');
+  text('map-realm-'+i,locked?'需'+m.realm:m.realm,x+3,38,163,22,19,chosen?'#E8D49E':'#62776B');
+  if(chosen)panel('map-selected-'+i,x+49,64,71,3,'#E5C784');
  });
- panel('explore-landscape-base',24,156,702,528,'#183633');
- e.push({id:'world-map-art',kind:'image',image:'gameplayAtlas',x:24,y:y(156),w:702,h:528*scale,crop:REGION_CROPS[selected],fit:'cover',clip:true});
- panel('explore-landscape-shade',24,156,702,528,selected===3?'#25111C32':'#142B2724');
- panel('explore-landscape-title-bg',40,173,328,91,'#102E2CDD','#C8AC73');
- const title=text('explore-landscape-title',area.name,51,177,305,44,35);title.font='brush';
- text('explore-landscape-subtitle',area.subtitle,51,225,305,27,19,'#E0D5B5');
- panel('explore-landscape-index-bg',627,175,77,44,'#122D2BDB','#C5AF7C');
- text('explore-landscape-index',`0${selected+1} / 04`,627,176,77,42,20);
+ const mapX=0,mapY=79,mapW=750,mapH=510;
+ e.push({id:'world-map-art',kind:'image',image:'gameplayAtlas',x:mapX,y:y(mapY),w:mapW,h:mapH*scale,crop:REGION_CROPS[selected],fit:'cover',clip:true});
+ panel('explore-landscape-shade',mapX,mapY,mapW,mapH,selected===3?'#F8F3E509':'#F8F3E510');
+ const plaque=panel('explore-landscape-title-bg',26,98,315,87,'#FBF6E8F2','#B8A16A',undefined,4);plaque.skin='paper';plaque.strokeWidth=2;
+ panel('explore-landscape-title-inner',31,103,305,77,'#FFFFFF00','#D9CDA7',undefined,2);
+ const title=text('explore-landscape-title',area.name,39,105,289,42,34);title.font='brush';
+ text('explore-landscape-subtitle',area.subtitle,39,150,289,27,19,'#526E62');
+ panel('explore-landscape-index-bg',639,99,87,42,'#214A41E8','#C5AF7C');
+ text('explore-landscape-index',`0${selected+1} / 04`,639,100,87,40,20,'#FAEAC2');
  const indices=routeIndex===0?[0,3,6]:routeIndex===1?[0,1,3,5,6]:[0,1,2,3,4,5,6];
- const points=indices.map(i=>({x:24+PATHS[selected][i][0]*702,y:y(156+PATHS[selected][i][1]*528)}));
- const start={x:Math.max(63,points[0].x-42),y:Math.min(y(614),points[0].y+42*scale)},journeyPoints=[start,...points];
+ const points=indices.map(i=>({x:mapX+PATHS[selected][i][0]*mapW,y:y(mapY+PATHS[selected][i][1]*mapH)}));
+ const start={x:Math.max(42,points[0].x-42),y:Math.min(y(544),points[0].y+42*scale)},journeyPoints=[start,...points];
  const progress=job?Math.max(0,Math.min(1,(now-job.startedAt)/Math.max(1,job.endsAt-job.startedAt))):0;
  // Polygon strokes use screen-space coordinates in both Canvas and Cocos.
  const line=(id:string,a:{x:number;y:number},b:{x:number;y:number},width:number,fill:string)=>{
@@ -58,12 +60,12 @@ export function exploreMapScene(store:AdventureStore,selected:number,routeIndex:
  });
  points.forEach((point,i)=>{const visited=!!job&&job.events[i]?.at<=now;
   e.push({id:'explore-node-'+i,kind:'panel',x:point.x-17,y:point.y-17,w:34,h:34,fill:visited?'#DAC084':'#244D43',stroke:'#F0D798',radius:17});
-  e.push({id:'explore-node-number-'+i,kind:'text',text:visited?'✓':String(i+1),x:point.x-17,y:point.y-17,w:34,h:34,size:20,color:visited?'#183A32':'#FFEDC1',align:'center'});
-  e.push({id:'explore-node-caption-bg-'+i,kind:'panel',x:point.x-46,y:point.y+22,w:92,h:27,fill:'#17342DE8',radius:4});
-  e.push({id:'explore-node-caption-'+i,kind:'text',text:LANDMARKS[selected][indices[i]],x:point.x-45,y:point.y+22,w:90,h:27,size:20,color:'#FBEBC4',align:'center'});
+  e.push({id:'explore-node-number-'+i,kind:'text',text:visited?'✓':String(i+1),x:point.x-17,y:point.y-17,w:34,h:34,size:20,color:visited?'#183A32':'#FFEDC1',align:'center',font:'roster'});
+  e.push({id:'explore-node-caption-bg-'+i,kind:'panel',x:point.x-46,y:point.y+20,w:92,h:27,fill:'#FBF6E9F2',stroke:'#B69A5B',strokeWidth:1.4,radius:4});
+  e.push({id:'explore-node-caption-'+i,kind:'text',text:LANDMARKS[selected][indices[i]],x:point.x-45,y:point.y+20,w:90,h:27,size:20,color:'#23483F',align:'center',font:'roster'});
  });
- panel('explore-landscape-footer',24,635,702,49,'#112F2DEB');
- text('explore-landscape-route',`${route.name} · ${route.nodes}处机缘 · ${route.minutes}分钟`,41,640,668,37,23);
+ const footer=panel('explore-landscape-footer',24,556,702,41,'#FAF5E6F5','#B8A16A',undefined,4);footer.skin='paper';footer.strokeWidth=2;
+ text('explore-landscape-route',`${route.name} · ${route.nodes}处机缘 · ${route.minutes}分钟`,41,560,668,32,23);
  if(job){const journey={startedAt:job.startedAt,endsAt:job.endsAt,points:journeyPoints},seg=Math.min(points.length-1,Math.floor(progress*points.length)),t=progress*points.length-seg,a=journeyPoints[seg],b=journeyPoints[seg+1],x=a.x+(b.x-a.x)*t,yy=a.y+(b.y-a.y)*t;
   e.push({id:'explore-disciple-ring',kind:'panel',x:x-23,y:yy-23,w:46,h:46,fill:'#FAE5A4',stroke:'#315D50',radius:23,motion:'journey',journey},{id:'explore-disciple-marker',kind:'icon',icon:'disciple',x:x-16,y:yy-16,w:32,h:32,color:'#284E43',motion:'journey',journey});
  }

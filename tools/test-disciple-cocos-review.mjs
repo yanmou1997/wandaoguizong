@@ -20,8 +20,8 @@ try{
   await page.mouse.click(point.x,point.y);await page.waitForTimeout(1100);
  };
  const shot=async name=>{
-  const state=await page.evaluate(async()=>{const app=window.reviewApp,cc=await System.import('cc'),items=app.model.layout();return {error:app.startupError,nav:items.find(e=>e.id==='disciple-nav-bg')?.y,height:app.model.height,bottom:app.model.bottom,labels:app.content.getComponentsInChildren(cc.Label).filter(l=>l.node.activeInHierarchy).map(l=>({name:l.node.name,text:l.string,size:l.fontSize}))};});
-  assert.ok(!state.error,state.error);if(!name.includes('success'))assert.equal(state.nav,state.height-state.bottom-108);
+  const state=await page.evaluate(async()=>{const app=window.reviewApp,cc=await System.import('cc'),items=app.model.layout();return {error:app.startupError,hasNavigation:items.some(e=>/^(nav-|disciple-nav-)/.test(e.id)),height:app.model.height,bottom:app.model.bottom,labels:app.content.getComponentsInChildren(cc.Label).filter(l=>l.node.activeInHierarchy).map(l=>({name:l.node.name,text:l.string,size:l.fontSize}))};});
+  assert.ok(!state.error,state.error);assert.equal(state.hasNavigation,false,'bottom navigation must stay removed');
   assert.ok(state.labels.length>10,'live Cocos labels missing');
   await page.screenshot({path:`docs/screenshots/disciple-game-ui-20261008/cocos-${name}.png`});
  };
@@ -32,7 +32,7 @@ try{
  await tap('train:stone');assert.ok(await page.evaluate(()=>window.reviewApp.model.adventure.xp('d1'))>before);
  await page.evaluate(()=>{const h=window.reviewApp.model;h.adventure.state.training.d1={majorRealm:'nascent_soul',stage:'late',cultivationExp:10500,cultivationExpRequired:10500,cultivationOverflow:0,breakthroughInsightBonus:.05};h.alchemy.state.stones=36053;h.alchemy.state.herbs=644;h.onChange();});
  await page.waitForTimeout(250);await tap('breakthrough:open');assert.equal(await page.evaluate(()=>window.reviewApp.model.breakthroughOpen),true);await shot('breakthrough');
- await tap('breakthrough:back','disciple-header-back');assert.equal(await page.evaluate(()=>window.reviewApp.model.breakthroughOpen),false);await tap('breakthrough:open');await tap('breakthrough:back','break-return');assert.equal(await page.evaluate(()=>window.reviewApp.model.breakthroughOpen),false);await tap('training:back');await tap('nav:disciple');
+ await tap('breakthrough:back','disciple-header-back');assert.equal(await page.evaluate(()=>window.reviewApp.model.breakthroughOpen),false);await tap('breakthrough:open');await tap('breakthrough:back','break-return');assert.equal(await page.evaluate(()=>window.reviewApp.model.breakthroughOpen),false);await tap('training:back');await tap('roster');
  assert.equal(await page.evaluate(()=>window.reviewApp.model.training),false);
  assert.ok(await page.evaluate(()=>window.reviewApp.brushFont instanceof window.reviewCC.BitmapFont),'headlines must use bundled bitmap glyphs');
  for(const id of ['d1','d2']){
