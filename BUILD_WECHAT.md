@@ -154,3 +154,4 @@
 - Creator 3.8.8 Web 与微信正式构建、类型检查、装备数据/界面专项、首屏 WebGL 和六个分包校验已通过。微信整理包约 29.72 MiB；七张大纹理压缩清单为 `temp/logs/wechat-textures-0.7.41.json`。
 - 完整 `npm test` 退出码 0；修复旧 UI 断言、Cocos mock 与短寿命特效的墙钟采样竞态，回归截图使用独立临时目录，保留历史截图。日志为 `temp/logs/equipment-regression-0.7.41.log`。
 - 实际 Cocos 长短屏完成 12 张截图和坐标触控，验证 10%→11% 升级、19%→29% 突破、六品阶、法宝主动与遣散保护；页面、控制台、资源、字形错误均为 0。报告为 `docs/screenshots/equipment-20261019/cocos/review.json`。正式微信包的装备图集、两套 TTF 及书法位图与最新源文件 SHA256 一致。
+- 功能代码提交 `39fe158` 已推送至 Gitee `origin/master`。微信开发者工具重启连接恢复后，CLI 上传开发版 `0.7.41` 成功，退出码 0 并返回 `√ upload`；目标 AppID `wxb140176ffc55da43`，主包 3,091,083 字节，总包 31,147,490 字节（29.70 MiB），六个分包齐全。原始回执 `temp/logs/wechat-upload-0.7.41.json`，可追踪摘要 `docs/screenshots/equipment-20261019/wechat-upload-0.7.41.json`。本次为开发版上传。
