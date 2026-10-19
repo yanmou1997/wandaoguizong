@@ -1,6 +1,7 @@
 node_modules/
 library/
 temp/
+tmp/
 local/
 build/
 profiles/

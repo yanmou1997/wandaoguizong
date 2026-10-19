@@ -1,0 +1,1455 @@
+{
+  "url": "http://127.0.0.1:4173/build/web-trial-review/index.html",
+  "build": {
+    "file": "build/web-trial-review/assets/main/index.js",
+    "sha256": "bc7061c26aaddcda74dcf2a27b357aa89283dbddbac005cc5933c3f72d9b3cb3",
+    "mtime": "2026-10-19T15:42:21.253Z"
+  },
+  "errors": [],
+  "missing": [],
+  "glyphWarnings": [],
+  "reviews": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 694
+      },
+      "label": "initial-save",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1334.6153846153848,
+      "selected": "d1",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 85.6846153846154,
+          "actual": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "requested": 35.728506787330325,
+          "actual": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "练气初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "774",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "57",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 694
+      },
+      "label": "qingyun",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1334.6153846153848,
+      "selected": "d2",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 85.6846153846154,
+          "actual": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 35.728506787330325,
+          "actual": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 可挑战",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 694
+      },
+      "label": "blackwind",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1334.6153846153848,
+      "selected": "d2",
+      "dungeon": "foundation",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "黑风山谷",
+          "requested": 85.6846153846154,
+          "actual": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 35.728506787330325,
+          "actual": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 35,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入黑风山谷",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "黑风山谷",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "4分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 可挑战",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 已选中",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入黑风山谷",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 694
+      },
+      "label": "changed-disciple",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1334.6153846153848,
+      "selected": "d3",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 85.6846153846154,
+          "actual": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "陆听澜",
+          "requested": 35.728506787330325,
+          "actual": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "陆听澜",
+        "rogue-realm-label": "练气初期 · 御兽",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "759",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "56",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›",
+        "toast-text": "该弟子尚未达到副本境界。"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "initial-save",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1623.076923076923,
+      "selected": "d1",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 86,
+          "actual": 86
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "requested": 40,
+          "actual": 37
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 27,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 35
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "练气初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "774",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "57",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "qingyun",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1623.076923076923,
+      "selected": "d2",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 86,
+          "actual": 86
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 40,
+          "actual": 37
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 27,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 35
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 可挑战",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "blackwind",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1623.076923076923,
+      "selected": "d2",
+      "dungeon": "foundation",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "黑风山谷",
+          "requested": 86,
+          "actual": 86
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 40,
+          "actual": 37
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 27,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 35,
+          "actual": 35
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入黑风山谷",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "黑风山谷",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "4分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 可挑战",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 已选中",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入黑风山谷",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "changed-disciple",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1623.076923076923,
+      "selected": "d3",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 86,
+          "actual": 86
+        },
+        {
+          "id": "rogue-name",
+          "text": "陆听澜",
+          "requested": 40,
+          "actual": 37
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 27,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 35
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 30
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "陆听澜",
+        "rogue-realm-label": "练气初期 · 御兽",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "759",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "56",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "initial-save",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1200,
+      "selected": "d1",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 75.05,
+          "actual": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "requested": 31.294117647058826,
+          "actual": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "练气初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "774",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "57",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "qingyun",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1200,
+      "selected": "d2",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 75.05,
+          "actual": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 31.294117647058826,
+          "actual": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 可挑战",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "blackwind",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1200,
+      "selected": "d2",
+      "dungeon": "foundation",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "黑风山谷",
+          "requested": 75.05,
+          "actual": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "沈知微",
+          "requested": 31.294117647058826,
+          "actual": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 35,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入黑风山谷",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "黑风山谷",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "4分钟挑战 · 单弟子出战",
+        "rogue-name": "沈知微",
+        "rogue-realm-label": "筑基初期 · 儒修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "1220",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "89",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 可挑战",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 已选中",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入黑风山谷",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "changed-disciple",
+      "issues": [],
+      "screen": "dungeon",
+      "height": 1200,
+      "selected": "d3",
+      "dungeon": "qi_refining",
+      "headlines": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "requested": 39,
+          "actual": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "requested": 75.05,
+          "actual": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "陆听澜",
+          "requested": 31.294117647058826,
+          "actual": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "requested": 25,
+          "actual": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "requested": 35,
+          "actual": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "requested": 30,
+          "actual": 24
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "requested": 38,
+          "actual": 38
+        }
+      ],
+      "polygons": [
+        {
+          "id": "dungeon-scene-qi_refining",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-foundation",
+          "type": 2,
+          "graphics": true
+        },
+        {
+          "id": "dungeon-scene-golden_core",
+          "type": 2,
+          "graphics": true
+        }
+      ],
+      "mist": [
+        {
+          "id": "trial-mist-0",
+          "kind": "image",
+          "requested": 0.1,
+          "alpha": 25.5
+        },
+        {
+          "id": "trial-mist-1",
+          "kind": "image",
+          "requested": 0.08,
+          "alpha": 20.400000000000002
+        }
+      ],
+      "scene": {
+        "width": 941,
+        "height": 1672
+      },
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "陆听澜",
+        "rogue-realm-label": "练气初期 · 御兽",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "759",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "56",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›",
+        "toast-text": "该弟子尚未达到副本境界。"
+      }
+    }
+  ]
+}

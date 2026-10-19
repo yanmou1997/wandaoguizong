@@ -1,0 +1,826 @@
+{
+  "build": "http://127.0.0.1:4173/build/web-equipment-breakthrough/index.html",
+  "errors": [],
+  "missing": [],
+  "glyphWarnings": [],
+  "reviews": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "gather",
+      "elapsed": 300,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "灵气汇聚 · 淬炼器魂",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-gather-ring-0",
+        "equipment-breakthrough-gather-ring-1",
+        "equipment-breakthrough-gather-ring-2",
+        "equipment-breakthrough-gather-spark-0",
+        "equipment-breakthrough-gather-spark-1",
+        "equipment-breakthrough-gather-spark-2",
+        "equipment-breakthrough-gather-spark-3",
+        "equipment-breakthrough-gather-spark-4",
+        "equipment-breakthrough-gather-spark-5",
+        "equipment-breakthrough-gather-spark-6",
+        "equipment-breakthrough-gather-spark-7",
+        "equipment-breakthrough-gather-spark-8",
+        "equipment-breakthrough-gather-spark-9",
+        "equipment-breakthrough-gather-spark-10",
+        "equipment-breakthrough-gather-spark-11",
+        "equipment-breakthrough-gather-spark-12",
+        "equipment-breakthrough-gather-spark-13",
+        "equipment-breakthrough-gather-spark-14",
+        "equipment-breakthrough-gather-spark-15",
+        "equipment-breakthrough-gather-spark-16",
+        "equipment-breakthrough-gather-spark-17",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 39.818000000000005,
+          "actual": 39.818000000000005
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 23.150000000000002,
+          "actual": 24
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "凡品",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "灵气汇聚 · 淬炼器魂",
+          "requested": 27.78,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 25.002000000000002,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 27.78,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "淬灵入器，静候蜕变",
+          "requested": 20.372,
+          "actual": 21
+        }
+      ],
+      "glow": null
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "burst-early",
+      "elapsed": 860,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-burst-ring-0",
+        "equipment-breakthrough-burst-ring-1",
+        "equipment-breakthrough-burst-glow",
+        "equipment-breakthrough-burst-spark-0",
+        "equipment-breakthrough-burst-spark-1",
+        "equipment-breakthrough-burst-spark-2",
+        "equipment-breakthrough-burst-spark-3",
+        "equipment-breakthrough-burst-spark-4",
+        "equipment-breakthrough-burst-spark-5",
+        "equipment-breakthrough-burst-spark-6",
+        "equipment-breakthrough-burst-spark-7",
+        "equipment-breakthrough-burst-spark-8",
+        "equipment-breakthrough-burst-spark-9",
+        "equipment-breakthrough-burst-spark-10",
+        "equipment-breakthrough-burst-spark-11",
+        "equipment-breakthrough-burst-spark-12",
+        "equipment-breakthrough-burst-spark-13",
+        "equipment-breakthrough-burst-spark-14",
+        "equipment-breakthrough-burst-spark-15",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 39.818000000000005,
+          "actual": 39.818000000000005
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 23.150000000000002,
+          "actual": 24
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 44.448,
+          "actual": 44.448
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 25.002000000000002,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 27.78,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 20.372,
+          "actual": 21
+        }
+      ],
+      "glow": {
+        "fillAlpha": 52,
+        "vertices": 133,
+        "maxVertexAlpha": 0.20392157137393951,
+        "minVertexAlpha": 0.20392157137393951
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "burst-late",
+      "elapsed": 1180,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-burst-ring-0",
+        "equipment-breakthrough-burst-ring-1",
+        "equipment-breakthrough-burst-glow",
+        "equipment-breakthrough-burst-spark-0",
+        "equipment-breakthrough-burst-spark-1",
+        "equipment-breakthrough-burst-spark-2",
+        "equipment-breakthrough-burst-spark-3",
+        "equipment-breakthrough-burst-spark-4",
+        "equipment-breakthrough-burst-spark-5",
+        "equipment-breakthrough-burst-spark-6",
+        "equipment-breakthrough-burst-spark-7",
+        "equipment-breakthrough-burst-spark-8",
+        "equipment-breakthrough-burst-spark-9",
+        "equipment-breakthrough-burst-spark-10",
+        "equipment-breakthrough-burst-spark-11",
+        "equipment-breakthrough-burst-spark-12",
+        "equipment-breakthrough-burst-spark-13",
+        "equipment-breakthrough-burst-spark-14",
+        "equipment-breakthrough-burst-spark-15",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 39.818000000000005,
+          "actual": 39.818000000000005
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 23.150000000000002,
+          "actual": 24
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 44.448,
+          "actual": 44.448
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 25.002000000000002,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 27.78,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 20.372,
+          "actual": 21
+        }
+      ],
+      "glow": {
+        "fillAlpha": 0,
+        "vertices": 133,
+        "maxVertexAlpha": 0,
+        "minVertexAlpha": 0
+      }
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "settle",
+      "elapsed": 1700,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 39.818000000000005,
+          "actual": 39.818000000000005
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 23.150000000000002,
+          "actual": 24
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 44.448,
+          "actual": 44.448
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 25.002000000000002,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 27.78,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 24.076,
+          "actual": 25
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 20.372,
+          "actual": 21
+        }
+      ],
+      "glow": null
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "finished",
+      "elapsed": 2500,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": false,
+      "ids": [],
+      "labels": [],
+      "glow": null
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "gather",
+      "elapsed": 300,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "灵气汇聚 · 淬炼器魂",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-gather-ring-0",
+        "equipment-breakthrough-gather-ring-1",
+        "equipment-breakthrough-gather-ring-2",
+        "equipment-breakthrough-gather-spark-0",
+        "equipment-breakthrough-gather-spark-1",
+        "equipment-breakthrough-gather-spark-2",
+        "equipment-breakthrough-gather-spark-3",
+        "equipment-breakthrough-gather-spark-4",
+        "equipment-breakthrough-gather-spark-5",
+        "equipment-breakthrough-gather-spark-6",
+        "equipment-breakthrough-gather-spark-7",
+        "equipment-breakthrough-gather-spark-8",
+        "equipment-breakthrough-gather-spark-9",
+        "equipment-breakthrough-gather-spark-10",
+        "equipment-breakthrough-gather-spark-11",
+        "equipment-breakthrough-gather-spark-12",
+        "equipment-breakthrough-gather-spark-13",
+        "equipment-breakthrough-gather-spark-14",
+        "equipment-breakthrough-gather-spark-15",
+        "equipment-breakthrough-gather-spark-16",
+        "equipment-breakthrough-gather-spark-17",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 25,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "凡品",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "灵气汇聚 · 淬炼器魂",
+          "requested": 30,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 27,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 30,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "淬灵入器，静候蜕变",
+          "requested": 22,
+          "actual": 23
+        }
+      ],
+      "glow": null
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "burst-early",
+      "elapsed": 860,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-burst-ring-0",
+        "equipment-breakthrough-burst-ring-1",
+        "equipment-breakthrough-burst-glow",
+        "equipment-breakthrough-burst-spark-0",
+        "equipment-breakthrough-burst-spark-1",
+        "equipment-breakthrough-burst-spark-2",
+        "equipment-breakthrough-burst-spark-3",
+        "equipment-breakthrough-burst-spark-4",
+        "equipment-breakthrough-burst-spark-5",
+        "equipment-breakthrough-burst-spark-6",
+        "equipment-breakthrough-burst-spark-7",
+        "equipment-breakthrough-burst-spark-8",
+        "equipment-breakthrough-burst-spark-9",
+        "equipment-breakthrough-burst-spark-10",
+        "equipment-breakthrough-burst-spark-11",
+        "equipment-breakthrough-burst-spark-12",
+        "equipment-breakthrough-burst-spark-13",
+        "equipment-breakthrough-burst-spark-14",
+        "equipment-breakthrough-burst-spark-15",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 25,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 48,
+          "actual": 48
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 27,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 30,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 22,
+          "actual": 23
+        }
+      ],
+      "glow": {
+        "fillAlpha": 52,
+        "vertices": 133,
+        "maxVertexAlpha": 0.20392157137393951,
+        "minVertexAlpha": 0.20392157137393951
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "burst-late",
+      "elapsed": 1180,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-burst-ring-0",
+        "equipment-breakthrough-burst-ring-1",
+        "equipment-breakthrough-burst-glow",
+        "equipment-breakthrough-burst-spark-0",
+        "equipment-breakthrough-burst-spark-1",
+        "equipment-breakthrough-burst-spark-2",
+        "equipment-breakthrough-burst-spark-3",
+        "equipment-breakthrough-burst-spark-4",
+        "equipment-breakthrough-burst-spark-5",
+        "equipment-breakthrough-burst-spark-6",
+        "equipment-breakthrough-burst-spark-7",
+        "equipment-breakthrough-burst-spark-8",
+        "equipment-breakthrough-burst-spark-9",
+        "equipment-breakthrough-burst-spark-10",
+        "equipment-breakthrough-burst-spark-11",
+        "equipment-breakthrough-burst-spark-12",
+        "equipment-breakthrough-burst-spark-13",
+        "equipment-breakthrough-burst-spark-14",
+        "equipment-breakthrough-burst-spark-15",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 25,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 48,
+          "actual": 48
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 27,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 30,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 22,
+          "actual": 23
+        }
+      ],
+      "glow": {
+        "fillAlpha": 0,
+        "vertices": 133,
+        "maxVertexAlpha": 0,
+        "minVertexAlpha": 0
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "settle",
+      "elapsed": 1700,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": true,
+      "stage": "突破成功",
+      "ids": [
+        "equipment-breakthrough-scrim",
+        "equipment-breakthrough-heading",
+        "equipment-breakthrough-owner",
+        "equipment-breakthrough-halo",
+        "equipment-breakthrough-disc",
+        "equipment-breakthrough-model",
+        "equipment-breakthrough-quality",
+        "equipment-breakthrough-quality-edge",
+        "equipment-breakthrough-quality-label",
+        "equipment-breakthrough-stage",
+        "equipment-breakthrough-grades",
+        "equipment-breakthrough-bonus",
+        "equipment-breakthrough-total",
+        "equipment-breakthrough-hint"
+      ],
+      "labels": [
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-breakthrough-owner",
+          "text": "云衡 · 青锋剑",
+          "requested": 25,
+          "actual": 26
+        },
+        {
+          "id": "equipment-breakthrough-quality-label",
+          "text": "良品",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 48,
+          "actual": 48
+        },
+        {
+          "id": "equipment-breakthrough-grades",
+          "text": "凡品 Lv.10  →  良品 Lv.1",
+          "requested": 27,
+          "actual": 28
+        },
+        {
+          "id": "equipment-breakthrough-bonus",
+          "text": "攻击加成  19%  →  29%",
+          "requested": 30,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-total",
+          "text": "弟子总攻击  62  →  67",
+          "requested": 26,
+          "actual": 27
+        },
+        {
+          "id": "equipment-breakthrough-hint",
+          "text": "品阶提升 · 攻击 +5",
+          "requested": 22,
+          "actual": 23
+        }
+      ],
+      "glow": null
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "finished",
+      "elapsed": 2500,
+      "screen": "disciple",
+      "slot": "weapon",
+      "issueCount": 0,
+      "issues": [],
+      "effect": false,
+      "ids": [],
+      "labels": [],
+      "glow": null
+    }
+  ]
+}

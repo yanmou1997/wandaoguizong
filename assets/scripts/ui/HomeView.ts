@@ -1,6 +1,6 @@
 import type {DisciplePortrait} from '../disciple/DiscipleAppearance';
 import type {RosterArtName} from '../disciple/RosterArt';
-export type IconName = 'home' | 'disciple' | 'alchemy' | 'exploration' | 'dungeon' | 'stone' | 'herb' | 'token' | 'settings' | 'sword' | 'book' | 'beast' | 'heart' | 'shield' | 'gift' | 'scroll' | 'moon' | 'lotus' | 'meditate';
+export type IconName = 'home' | 'disciple' | 'alchemy' | 'exploration' | 'dungeon' | 'stone' | 'herb' | 'token' | 'settings' | 'sword' | 'book' | 'heart' | 'shield' | 'gift' | 'scroll' | 'moon' | 'lotus' | 'meditate';
 export interface Element {
   id: string; kind: 'panel' | 'text' | 'image' | 'icon' | 'cloud';
   x: number; y: number; w: number; h: number;
@@ -16,7 +16,7 @@ export interface Element {
   size?: number; color?: string; align?: 'left' | 'center';
   font?: 'brush' | 'serif' | 'roster';
   bold?: boolean;
-  image?: `explorePortrait${number}` | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'startupScene' | 'sect' | 'guide' | 'discipleLandscape' | 'breakthroughCeremony' | 'artifactAtlas' | 'gameplayAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'beastMotionAtlas' | 'combatInkAtlas' | 'summonAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  image?: `explorePortrait${number}` | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'moonForest' | 'moonFoxAtlas' | 'trialScene' | 'startupScene' | 'sect' | 'guide' | 'discipleLandscape' | 'breakthroughCeremony' | 'artifactAtlas' | 'gameplayAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'combatInkAtlas' | 'battleCalligraphy' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
   /** Camera moves only the artwork inside its fixed clipping viewport. */
   camera?:{at:number;duration:number;scale:number;dx:number;dy:number};
   crop?: { x:number; y:number; w:number; h:number };
@@ -25,8 +25,12 @@ export interface Element {
   /** Absolute viewport shared by every layer of an exploration scroll. */
   clipArea?:{x:number;y:number;w:number;h:number};
   scrollContent?:boolean;
+  /** Preserve a scrolling control's binding while its visible hit area is empty. */
+  scrollAction?:string;
   scrollLayout?:{key:string;top:number;bottom:number;height:number;background?:{x:number;y:number;w:number;h:number}};
   clipShape?:'ellipse';
+  /** Normalized image silhouette shared by Canvas and Cocos stencil masks. */
+  clipPoints?:number[];
   points?: number[];
   /** Vertical jewel gradient, used with the six-sided action buttons. */
   gradient?: [string,string];
@@ -52,7 +56,6 @@ export function iconLines(name: IconName): number[][] {
     case 'settings': return [[24,3,30,9,39,9,39,18,45,24,39,30,39,39,30,39,24,45,18,39,9,39,9,30,3,24,9,18,9,9,18,9,24,3],[24,16,32,24,24,32,16,24,24,16]];
     case 'sword': return [[9,5,38,34,34,38,5,9,9,5],[39,5,10,34,14,38,43,9,39,5],[7,35,13,41],[35,41,41,35]];
     case 'book': return [[24,12,16,8,5,11,5,38,16,35,24,39,32,35,43,38,43,11,32,8,24,12,24,39],[10,16,17,14,21,16],[28,16,34,14,39,16]];
-    case 'beast': return [[11,29,6,25,5,21,8,18,12,20,14,25],[18,20,16,13,19,10,23,12,24,18],[30,20,29,12,33,9,37,13,36,20],[39,27,38,19,42,17,45,21,44,27],[10,34,13,31,18,33,22,29,27,29,32,33,37,31,41,34,39,40,32,43,24,41,16,43,9,40,10,34]];
     case 'heart': return [[24,40,6,23,5,14,10,8,17,8,24,15,31,8,38,8,43,14,42,23,24,40]];
     case 'shield': return [[24,4,41,10,39,28,33,38,24,44,15,38,9,28,7,10,24,4],[24,7,24,40]];
     case 'gift': return [[7,20,41,20,41,41,7,41,7,20],[4,14,44,14,44,21,4,21,4,14],[24,15,24,41],[23,14,14,12,13,8,16,5,20,6,24,14],[25,14,34,12,35,8,32,5,28,6,24,14]];

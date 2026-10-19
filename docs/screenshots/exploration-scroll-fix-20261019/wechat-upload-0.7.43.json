@@ -1,0 +1,50 @@
+{
+  "version": "0.7.43",
+  "appId": "wxb140176ffc55da43",
+  "channel": "development",
+  "baseCommit": "5e3322c0980bb3573cdea43be9be5951905f0e52",
+  "workingTreeContainsFix": true,
+  "uploadedAt": "2026-10-19T12:05:12.545Z",
+  "cliExitCode": 0,
+  "cliResult": "upload",
+  "mainBytes": 3085313,
+  "totalBytes": 31154916,
+  "packages": [
+    {
+      "name": "TOTAL",
+      "size": 31154916
+    },
+    {
+      "name": "main",
+      "size": 3085313
+    },
+    {
+      "name": "/subpackages/art-furnace/",
+      "size": 823498
+    },
+    {
+      "name": "/subpackages/art-home/",
+      "size": 10611114
+    },
+    {
+      "name": "/subpackages/art-sprites/",
+      "size": 2834904
+    },
+    {
+      "name": "/subpackages/art-world/",
+      "size": 12093192
+    },
+    {
+      "name": "/subpackages/internal/",
+      "size": 730783
+    },
+    {
+      "name": "/subpackages/main/",
+      "size": 976112
+    }
+  ],
+  "sourceReceipt": "temp/logs/wechat-upload-0.7.43.json",
+  "sourceLog": "temp/logs/wechat-upload-0.7.43.log",
+  "builtMainSha256": "4f38640765cb9463e12e0e4cbb24e6a0080e4e9e9bd019d5c30667bf9055cc12",
+  "description": "修复游历收获滚动卡顿与顶部重叠，优化资源栏及路线选中样式"
+}

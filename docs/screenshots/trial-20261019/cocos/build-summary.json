@@ -1,0 +1,130 @@
+{
+  "validatedAt": "2026-10-19T15:53:26.125Z",
+  "creator": "3.8.8",
+  "web": {
+    "output": "build/web-trial-review",
+    "exitCode": 36,
+    "finished": "2026-10-19T23:42:21+08:00"
+  },
+  "wechat": {
+    "output": "build/wechatgame-trial-final",
+    "exitCode": 36,
+    "finished": "2026-10-19T23:47:03+08:00",
+    "mainBytes": 3101435,
+    "totalBytes": 31434846,
+    "limitBytes": 31457280,
+    "remainingBytes": 22434,
+    "subpackages": [
+      {
+        "name": "art-furnace",
+        "bytes": 824022
+      },
+      {
+        "name": "art-home",
+        "bytes": 10611638
+      },
+      {
+        "name": "art-sprites",
+        "bytes": 2835428
+      },
+      {
+        "name": "art-world",
+        "bytes": 12330910
+      },
+      {
+        "name": "internal",
+        "bytes": 731477
+      },
+      {
+        "name": "main",
+        "bytes": 999936
+      }
+    ]
+  },
+  "sources": [
+    {
+      "file": "assets/scripts/app/GameApp.ts",
+      "bytes": 54197,
+      "sha256": "10e871cab8e58230d42186fd46733c8227085287d7ca78ddc3a4276bbde227bc",
+      "mtime": "2026-10-19T14:40:57.196Z"
+    },
+    {
+      "file": "assets/scripts/home/HomeController.ts",
+      "bytes": 74148,
+      "sha256": "f58274660bb38328b1b4a24390b04fc690bb0c387a181cd08efd5742077ddc49",
+      "mtime": "2026-10-19T14:40:56.769Z"
+    },
+    {
+      "file": "assets/scripts/rogue/RoguePreparation.ts",
+      "bytes": 9849,
+      "sha256": "d1e663c1878c752da37a1d95bfc357c8e0c826f453b265a87be190509ba75f50",
+      "mtime": "2026-10-19T15:10:53.879Z"
+    },
+    {
+      "file": "assets/scripts/ui/HomeView.ts",
+      "bytes": 5880,
+      "sha256": "e62f0f3f662dcf8804ca9396281f632e225bf76b70a4ac113feb0ba1668b8349",
+      "mtime": "2026-10-19T14:40:57.136Z"
+    }
+  ],
+  "buildCode": [
+    {
+      "file": "build/web-trial-review/assets/main/index.js",
+      "bytes": 981010,
+      "sha256": "bc7061c26aaddcda74dcf2a27b357aa89283dbddbac005cc5933c3f72d9b3cb3",
+      "mtime": "2026-10-19T15:42:21.253Z"
+    },
+    {
+      "file": "build/wechatgame-trial-final/subpackages/main/index.js",
+      "bytes": 498812,
+      "sha256": "7b77303c3c8c4d65b6f5bc9c2699962ac3b3db1f74f35ceeb4520103d4d990ee",
+      "mtime": "2026-10-19T15:47:02.436Z"
+    }
+  ],
+  "sceneImages": [
+    {
+      "file": "assets/gameplay-art/world/trial-sanctuary.jpg",
+      "bytes": 236954,
+      "sha256": "30a562492d742ff4270c13c51c4af40ca37d9927fe5ffbdaf049dbedeefe00fa",
+      "mtime": "2026-10-19T15:21:56.455Z"
+    },
+    {
+      "file": "build/web-trial-review/assets/art-world/native/34/342e6cc7-f979-4ca6-b900-4fb04fbe5ac7.jpg",
+      "bytes": 236954,
+      "sha256": "30a562492d742ff4270c13c51c4af40ca37d9927fe5ffbdaf049dbedeefe00fa",
+      "mtime": "2026-10-19T15:42:10.485Z"
+    },
+    {
+      "file": "build/wechatgame-trial-final/subpackages/art-world/native/34/342e6cc7-f979-4ca6-b900-4fb04fbe5ac7.jpg",
+      "bytes": 236954,
+      "sha256": "30a562492d742ff4270c13c51c4af40ca37d9927fe5ffbdaf049dbedeefe00fa",
+      "mtime": "2026-10-19T15:42:10.485Z"
+    }
+  ],
+  "checks": {
+    "cocosThreeViewports": true,
+    "polygonStencilMasks": true,
+    "fontsAndButtonSizing": true,
+    "transparentMist": true,
+    "realmSelectionAndGate": true,
+    "discipleAndArtifactMenus": true,
+    "realTouchCombatStart": true,
+    "wechatTextureOptimization": true,
+    "wechatPrepare": true,
+    "wechatBundleVerification": true,
+    "uploaded": false,
+    "physicalPhoneTested": false
+  },
+  "commands": [
+    "CocosCreator.exe --project D:/code/wandaoguizonglu --build configPath=D:/code/wandaoguizonglu/temp/trial-web-build.json",
+    "CocosCreator.exe --project D:/code/wandaoguizonglu --build configPath=D:/code/wandaoguizonglu/temp/trial-wechat-final.json",
+    "node tools/test-trial-cocos.mjs",
+    "node tools/optimize-wechat-textures.cjs build/wechatgame-trial-final",
+    "node tools/prepare-wechat-upload.mjs build/wechatgame-trial-final",
+    "node tools/verify-wechat-bundles.mjs build/wechatgame-trial-final"
+  ],
+  "engineMaskReview": {
+    "file": "C:/ProgramData/cocos/editors/Creator/3.8.8/resources/resources/3d/engine/cocos/2d/components/mask.ts",
+    "conclusion": "Mask.type GRAPHICS_STENCIL creates a Graphics rendering component; public subComp exposes it; _updateGraphics returns without clearing custom stencil paths for this type."
+  }
+}

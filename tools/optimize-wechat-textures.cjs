@@ -8,7 +8,7 @@ const sharp = require(process.env.QINGYUN_SHARP || 'sharp');
 const project = path.resolve(__dirname, '..');
 const output = path.resolve(process.argv[2] || path.join(project, 'build/wechatgame'));
 const textures = {
-  sprites: ['sprites-cutout', 'summon-atlas', 'enemy-atlas', 'beast-motion-atlas', 'combat-ink-atlas'],
+  sprites: ['sprites-cutout', 'enemy-atlas', 'combat-ink-atlas'],
   world: ['exploration-artifacts', 'exploration-ornaments'],
 };
 
@@ -37,7 +37,7 @@ async function main() {
     }
   }
   const version = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8')).version;
-  const report = path.join(project, 'temp/logs', `wechat-textures-${version}.json`);
+  const report = path.resolve(process.argv[3] || path.join(project, 'temp/logs', `wechat-textures-${version}.json`));
   fs.mkdirSync(path.dirname(report), {recursive: true});
   fs.writeFileSync(report, JSON.stringify({version, encoding: 'PNG palette 256, dither 1, unchanged dimensions', textures: rows}, null, 2) + '\n');
   console.log(`Optimized ${rows.length} built textures; saved ${(rows.reduce((n, r) => n + r.sourceBytes - r.encodedBytes, 0) / 1024 / 1024).toFixed(2)} MiB.`);

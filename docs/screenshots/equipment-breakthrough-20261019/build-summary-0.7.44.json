@@ -1,0 +1,42 @@
+{
+  "version": "0.7.44",
+  "capturedAt": "2026-10-19T12:28:09.5603709+00:00",
+  "sources": [
+    {
+      "path": "assets/scripts/app/GameApp.ts",
+      "sha256": "8e68a0a5e2bb17b72ef9d78b6e8b2cc92a695d3a9b2bc7d39b809cd65e94c0bd"
+    },
+    {
+      "path": "assets/scripts/home/HomeController.ts",
+      "sha256": "b1de3ebcadb4881a4237cef941b6205d861784977375a9eb01728ca6782747b1"
+    },
+    {
+      "path": "assets/scripts/disciple/EquipmentBreakthrough.ts",
+      "sha256": "c3c845a645b5881b492e614858e367290bce9589d6c370815768542e50d070f4"
+    },
+    {
+      "path": "assets/scripts/ui/ExplorationPresentation.ts",
+      "sha256": "82e762d4e318a5cb93f3d1f5235630fc2be7038cd2b2c8da1dcdb1d05e51526e"
+    },
+    {
+      "path": "assets/scripts/ui/ExplorationResult.ts",
+      "sha256": "f92a7cad6eb1ebf35e9b88d6e1c58ac2d95550092be1c2754c90c64fc2a5d0d6"
+    },
+    {
+      "path": "assets/scripts/ui/HomeView.ts",
+      "sha256": "350af5bf81b1fca3fed55e75853fc61204ed25bdfc466c56872e6ed74e734fe9"
+    }
+  ],
+  "builtMainSha256": "c8b6564419cb1ba2a223ce6cb7845ed919032b08fac5cbccb228b1114e8f690a",
+  "appId": "wxb140176ffc55da43",
+  "checks": {
+    "typecheck": "passed",
+    "equipmentBreakthrough": "passed",
+    "cocosAnimation": "passed: short and long phones",
+    "wechatBundles": "passed: six packages",
+    "wechatStartup": "passed",
+    "fullRegressionLog": "temp/logs/release-regression-0.7.44.log"
+  },
+  "creatorLog": "temp/logs/creator-wechat-0.7.44.stdout.log",
+  "texturesReport": "temp/logs/wechat-textures-0.7.44.json"
+}

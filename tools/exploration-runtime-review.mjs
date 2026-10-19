@@ -37,6 +37,27 @@ export async function reviewExploration(page,{folder,cocos=false,boot}){
   const s=await snapshot();for(const e of s.e.filter(e=>e.action&&e.clipArea)){const r=e.hit??e,c=e.clipArea;assert.ok(r.x>=c.x-.01&&r.y>=c.y-.01&&r.x+r.w<=c.x+c.w+.01&&r.y+r.h<=c.y+c.h+.01,`clipped hit ${e.id}`);}
   if(cocos)assert.equal(await page.evaluate(()=>{const visit=n=>n?.children.flatMap(child=>[child,...visit(child)])??[];return visit(reviewApp.content).filter(n=>n.name.startsWith('ExploreClipArea-')).length;}),s.e.some(e=>e.clipArea)?1:0,'scrollable content shares one body mask');
  };
+ const checkPreparation=async()=>{
+  const s=await snapshot(),item=id=>s.e.find(e=>e.id===id),selected=item('route-art-'+s.route);
+  assert.equal(s.bounds.max,0,'preparation stays on one screen');
+  assert.ok(item('module-resources')?.fill,'resource labels have a contrasting landscape backing');
+  for(const [key,label]of [['stone','灵石'],['herb','灵草'],['crystal','淬灵晶']]){
+   assert.equal(item(`module-${key}-label`)?.text,label);
+   assert.equal(item('module-'+key)?.color,'#FFF3D6','resource value remains light on the jade bar');
+  }
+  assert.ok(item('explore-landscape-title')?.text&&item('explore-landscape-subtitle')?.text,'regional heading and subtitle are visible');
+  assert.ok(!item('route-selected-paper'),'jade selection is not hidden by paper');
+  for(let route=0;route<3;route++){
+   assert.equal(item('route-time-'+route)?.text,`${route+1}分 · ${[3,5,7][route]}处`,'all route durations and encounter counts are visible');
+   const art=item('route-art-'+route),name=item('route-name-'+route);
+   if(route===s.route)assert.equal(name.color,'#FFF0BD','selected route has pale gold lettering');
+   else{
+    assert.notDeepEqual(art.crop,selected.crop,'unselected route keeps its ivory face');
+    assert.ok(selected.w>art.w&&selected.h>art.h&&selected.y<art.y,'selected route is larger and raised');
+    assert.notEqual(name.color,item('route-name-'+s.route).color,'each unselected option is distinct from the selection');
+   }
+  }
+ };
  const resize=async(width,height)=>{await page.setViewportSize({width,height});await page.waitForTimeout(350);if(cocos)await page.evaluate(()=>{reviewHome.top=185;reviewHome.bottom=65;reviewHome.onChange();});await page.waitForTimeout(250);};
  await boot();
  await page.evaluate(()=>{const a=reviewHome.adventure;a.random=()=>.99;a.run(()=>{a.state.training.d1={majorRealm:'spirit_transformation',stage:'late',cultivationExp:13200,cultivationExpRequired:13200,cultivationOverflow:0,breakthroughInsightBonus:0};a.state.squad=[];return 'runtime-review';});reviewHome.onChange();});
@@ -45,18 +66,21 @@ export async function reviewExploration(page,{folder,cocos=false,boot}){
   await scrollTo(false);await touchAction('map:'+map,850);const s=await snapshot();assert.equal(s.map,map);assert.equal(s.e.find(e=>e.id==='world-map-art')?.image,['explorationQingyun','explorationForest','explorationRuins','explorationAbyss'][map]);await shot('region-'+map);await checkHits();
  }
  await scrollTo(false);await touchAction('map:0');
- for(let route=0;route<3;route++){if((await snapshot()).route!==route)await touchAction('route:'+route);const s=await snapshot();assert.equal(s.e.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);}
+ for(let route=0;route<3;route++){if((await snapshot()).route!==route)await touchAction('route:'+route);const s=await snapshot();assert.equal(s.e.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);await checkPreparation();await shot('route-'+route);}
  await touchAction('squad:0');await touchAction('pick:d1');await scrollTo(false);await shot('before');
  await touchAction('explore:route-detail');assert.equal(await page.evaluate(()=>reviewHome.modal.explorationRoute.route),2);await shot('before-details');await touchAction('explore:route-confirm');
  await resize(375,600);await scrollTo(false);await shot('before-short');await checkHits();
  const short=await snapshot();assert.equal(short.bounds.max,0,'short-screen preparation fits without scrolling');
- for(const id of ['route-0','route-1','route-2','explore-selected-name','explore-selected-time','explore-selected-risk','explore-selected-reward','explore-selected-rare','explore-traveler-portrait','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-main']){
+ await checkPreparation();
+ for(const id of ['route-0','route-1','route-2','route-time-0','route-time-1','route-time-2','explore-selected-name','explore-selected-risk','explore-selected-reward','explore-selected-rare','explore-traveler-portrait','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-main']){
   const e=short.e.find(item=>item.id===id);assert.ok(e&&e.y>=0&&e.y+e.h<=short.height-short.bottom+.1,`short first-screen content ${id}`);
   if(e.clipArea)assert.ok(e.y>=e.clipArea.y-.1&&e.y+e.h<=e.clipArea.y+e.clipArea.h+.1,`short content is not clipped ${id}`);
  }
  const selectedMap=short.map,tab=short.e.find(e=>e.action==='map:1'),r=tab.hit??tab;await drag(r.x+r.w/2,r.y+r.h/2,-130);
  assert.equal((await snapshot()).map,selectedMap,'drag over tab cannot select another map');
  assert.equal((await snapshot()).scroll,0,'preparation remains fixed after a drag');
+ const routeControls=e=>e.filter(item=>/^route-[0-2]$/.test(item.id)).map(({id,x,y,w,h})=>({id,x,y,w,h}));
+ assert.deepEqual(routeControls((await snapshot()).e),routeControls(short.e),'drag cannot move selected or unselected route controls');
  await touchAction('explore:route-detail');await shot('before-short-details');
  assert.equal(await page.evaluate(()=>reviewHome.modal.explorationRoute.route),2);await touchAction('explore:route-close');
  await touchAction('squad:0');assert.ok(await page.evaluate(()=>reviewHome.picker));await touchAction('picker:close');

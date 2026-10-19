@@ -6,7 +6,7 @@ import {disciplePortrait as portrait} from './DiscipleAppearance';
 export {portrait};
 export const motto=(d:Disciple)=>d.id==='d2'?'心有明月，落笔生花。':d.id==='d3'?'与山海为伴，听万物之声。':d.id==='d4'?'与剑同行，心向云巅。':'以道养人，与天同修。';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
-export const pathIcon=(d:Disciple):IconName=>d.path==='剑修'?'sword':d.path==='儒修'?'book':'beast';
+export const pathIcon=(d:Disciple):IconName=>d.path==='剑修'?'sword':'book';
 // These are the actual three saved attributes; vocation does not rename alchemy.
 export const secondary=(_d:Disciple)=>'炼丹';
 export class Page {

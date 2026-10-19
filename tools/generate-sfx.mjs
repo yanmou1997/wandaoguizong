@@ -72,7 +72,6 @@ const cues={
  'dungeon-defeat':[.49,({tone,breath,thump})=>{thump(0,100,.2,.3);breath(.05,.33,.28);tone(.07,.35,392,.19,'gong',247);}],
  'combat-sword':[.21,({breath,tone,wood})=>{breath(0,.16,.85,.82,.1);tone(.035,.14,900,.19,'bell',360);wood(.08,.24);}],
  'combat-scholar':[.29,({wood,tone,breath})=>{wood(0,.27);breath(.015,.17,.32);tone(.045,.24,587,.20,'bell');}],
- 'combat-beast':[.27,({thump,breath,tone})=>{thump(0,95,.37,.19);breath(.01,.19,.57,.1,.4);tone(.05,.17,165,.17,'gong',125);}],
  'combat-warning':[.51,({thump,tone,breath})=>{thump(0,96,.35,.31);breath(.02,.35,.4);tone(.13,.32,220,.18,'gong',180);}],
 };
 let total=0;for(const [name,[duration,compose]] of Object.entries(cues)){const bytes=make(name,duration,compose);total+=bytes;console.log(name,bytes);}

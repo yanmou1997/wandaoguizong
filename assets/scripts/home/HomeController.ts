@@ -16,6 +16,7 @@ import { HOME_MOCK as DATA } from '../data/HomeMockData';
 import {homePresentation} from './HomePresentation';
 import { GameModule, MODULES, NAV_MODULES } from '../app/PhaseConfig';
 import {moduleShell} from '../ui/ModuleTheme';
+import {roguePreparationShell} from '../rogue/RoguePreparation';
 import {explorationShell} from '../ui/ExplorationPresentation';
 import {explorationRouteDetail} from '../ui/ExplorationRouteDetail';
 import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
@@ -34,6 +35,7 @@ import {alchemyResultView,exploreResultView} from '../ui/FormalOutgame';
 import {readyToBreakthrough,realmName,breakthroughChance} from '../progression/RealmData';
 import {EQUIPMENT_SLOTS,EquipmentSlot} from '../progression/EquipmentData';
 import {approvedEquipment} from '../disciple/DiscipleEquipmentPage';
+import {EquipmentBreakthrough,EQUIPMENT_BREAKTHROUGH_MS,equipmentBreakthroughPhase,equipmentBreakthroughView} from '../disciple/EquipmentBreakthrough';
 
 export interface ReturnContext {source:'DISCIPLE_CULTIVATION';discipleId:string;requiredItemId?:string;requiredRecipeId?:RecipeId;page?:'TRAINING'|'GROWTH'}
 const RETURN_CONTEXT_KEY='qingyun.ui.return.v1';
@@ -45,6 +47,7 @@ export class HomeController {
   feedback={kind:'',at:0};
   changed(kind:string){this.feedback={kind,at:Date.now()};this.toast='';this.onChange();}
   equipmentSlot:EquipmentSlot|null=null;
+  equipmentBreakthrough:EquipmentBreakthrough|null=null;
   equipmentReturn:{discipleId:string;slot:EquipmentSlot}|null=null;
   detailInfo(){const d=this.disciples.find(this.selectedId);if(!d)return;const cultivation=this.adventure.cultivation(d.id),level=this.adventure.level(d.id),stats=this.rogue?this.rogue.store.snapshot(d.id):combatStats(d,cultivation),fighter=this.adventure.state.battle?.friends.find(f=>f.id===d.id),list=this.detailList();return {level,xp:this.adventure.xp(d.id),cultivation,...stats,hp:fighter?.hp??stats.maxHp,attack:fighter?.attack??stats.attack,defense:fighter?.defense??stats.defense,mp:fighter?.mp??3,status:this.alchemy.busy(d.id)?'正在主炉':this.adventure.occupied(d.id)?'执行任务中':'宗门待命',position:list.findIndex(v=>v.id===d.id)+1,count:list.length,equipment:this.rogue.store.equipment(d.id),baseStats:this.rogue.store.equipmentBaseStats(d.id),equipmentBonuses:this.rogue.store.equipmentBonuses(d.id),artifact:this.adventure.state.artifacts.find(item=>item.uid===d.artifactId)??null,spiritStones:this.alchemy.state.stones,spiritCrystals:this.alchemy.state.materials.spirit_crystal,busy:this.adventure.busy(d.id)};}
   visibleRoster(){return sortedRoster(this.disciples.state.disciples,this.filter,this.sort,this.adventure.state.training,id=>this.adventure.activityState(id),this.pathFilter,this.stateFilter);}
@@ -87,6 +90,7 @@ export class HomeController {
       if(item.journey)item.journey={...item.journey,points:item.journey.points.map(p=>({x:p.x,y:p.y-offset}))};
       if(item.transition?.originY!==undefined)item.transition={...item.transition,originY:item.transition.originY-offset};
       if(item.action){
+        item.scrollAction=item.action;
         const hit=item.hit??item,x=Math.max(0,hit.x),y=Math.max(clip.y,hit.y-(item.hit?offset:0));
         const right=Math.min(750,hit.x+hit.w),bottom=Math.min(clip.y+clip.h,hit.y+hit.h-(item.hit?offset:0));
         if(bottom<=y||right<=x){item.action=undefined;item.hit=undefined;}
@@ -167,11 +171,12 @@ export class HomeController {
     try{const raw=world.getItem(RETURN_CONTEXT_KEY),saved=raw?JSON.parse(raw):null;if(saved?.source==='DISCIPLE_CULTIVATION'&&typeof saved.discipleId==='string'&&this.disciples.find(saved.discipleId)&&(!saved.requiredRecipeId||RECIPES.some(r=>r.id===saved.requiredRecipeId))){this.returnContext=saved;this.recipeId=saved.requiredRecipeId??'qi';this.recipePage=Math.max(0,RECIPES.findIndex(r=>r.id===this.recipeId)-1);}}catch{/* A stale UI return target never changes the core save. */}
     try{const raw=world.getItem(TUTORIAL_KEY);if(raw){const guide=JSON.parse(raw);if(Number.isInteger(guide.stage)&&guide.stage>=0&&guide.stage<=5){this.tutorialStage=guide.stage;this.tutorialDiscipleId=typeof guide.id==='string'?guide.id:'';}}else if(fresh&&!this.disciples.notice&&!this.alchemy.notice&&!this.adventure.notice){this.tutorialStage=0;world.setItem(TUTORIAL_KEY,JSON.stringify({stage:0,id:''}));}}catch{/* Existing players continue without repeated guidance. */}
     try{const raw=world.getItem(EXPLORE_SELECTION_KEY),selection=raw?JSON.parse(raw):null;if(Number.isInteger(selection?.map)&&selection.map>=0&&selection.map<MAPS.length)this.exploreMap=selection.map;if(Number.isInteger(selection?.route)&&selection.route>=0&&selection.route<=2)this.adventure.exploreRoute=selection.route;}catch{/* A corrupt UI preference cannot replace the expedition save. */}
-    if(this.adventure.state.expedition){this.exploreMap=this.adventure.state.expedition.map;this.adventure.exploreRoute=this.adventure.state.expedition.route;this.rememberExploreSelection();}
+    if(this.adventure.state.expedition){this.exploreMap=this.adventure.state.expedition.map;this.adventure.exploreRoute=this.adventure.state.expedition.route;if(!this.disciples.notice&&!this.alchemy.notice&&!this.adventure.notice)this.rememberExploreSelection();}
     if(this.disciples.notice||this.alchemy.notice||this.adventure.notice)this.showToast(this.disciples.notice||this.alchemy.notice||this.adventure.notice);
   }
 
   isActionAllowed(action:string) {
+    if(this.equipmentBreakthrough&&Date.now()<this.equipmentBreakthrough.at+EQUIPMENT_BREAKTHROUGH_MS)return action==='blocked';
     if(this.pendingScreen)return action==='page:cancel'||action==='page:retry';
     if(this.journalOpen)return action==='journal:close'||action==='explore:collect'||action==='blocked';
     if(this.rogue?.run){if(action==='blocked')return true;if(!action.startsWith('rogue:'))return false;const r=this.rogue.run;if(r.choices.length)return action.startsWith('rogue:upgrade:');if(r.status!=='playing')return action==='rogue:settle';if(r.paused)return action==='rogue:pause'||action==='rogue:exit';return action==='rogue:pause'||action==='rogue:artifact'||action.startsWith('rogue:pill:');}
@@ -207,6 +212,7 @@ export class HomeController {
   private commitModule(){
     const module=this.pendingScreen;if(!module)return;
     this.equipmentSlot=null;
+    this.equipmentBreakthrough=null;
     const now=Date.now();
     // GameApp keeps the outgoing page instance alive through the transition.
     // Duplicating every element here doubled the rendering tree at each tab switch.
@@ -232,7 +238,13 @@ export class HomeController {
     if(action==='equipment:upgrade'||action==='equipment:breakthrough'){
       if(!this.equipmentSlot||!this.disciples.find(this.selectedId)||this.screen!==GameModule.DISCIPLE)return;
       const id=this.selectedId,slot=this.equipmentSlot,item=this.rogue.store.equipment(id)[slot],actionId=`${action}:${id}:${slot}:${item.quality}:${item.level}`;
+      const before=this.rogue.store.snapshot(id);
       const result=action==='equipment:upgrade'?this.rogue.store.upgradeEquipment(id,slot,actionId):this.rogue.store.breakthroughEquipment(id,slot,actionId);
+      if(result.ok&&action==='equipment:breakthrough'){
+        const after=this.rogue.store.snapshot(id),at=Date.now();
+        this.equipmentBreakthrough={discipleId:id,slot,from:item,to:this.rogue.store.equipment(id)[slot],before:slot==='weapon'?before.attack:before.maxHp,after:slot==='weapon'?after.attack:after.maxHp,at};
+        this.lockUntil=at+EQUIPMENT_BREAKTHROUGH_MS;this.toast='';this.onChange();return;
+      }
       if(result.ok){this.lockUntil=Date.now()+250;this.changed('equipment');}this.showToast(result.ok?result.value:result.message);return;
     }
     if(action==='equipment:explore'||action==='equipment:dungeon'){
@@ -455,11 +467,17 @@ export class HomeController {
     this.onChange();
   }
   tick(now: number) {
+    const previousNow=this.clockNow;
     this.clockNow=now;
     this.rogue.tick(now,this.screen===GameModule.DUNGEON);
     if(this.pendingScreen&&this.pageReady(this.pendingScreen))this.commitModule();
     if(this.lockUntil&&now>=this.lockUntil){this.lockUntil=0;this.onChange();}
     let changed = false;
+    if(this.equipmentBreakthrough){
+      const effect=this.equipmentBreakthrough;
+      if(now>=effect.at+EQUIPMENT_BREAKTHROUGH_MS||this.screen!==GameModule.DISCIPLE||this.selectedId!==effect.discipleId||this.equipmentSlot!==effect.slot){this.equipmentBreakthrough=null;changed=true;}
+      else if(equipmentBreakthroughPhase(effect.at,now)!==equipmentBreakthroughPhase(effect.at,previousNow))changed=true;
+    }
     if(this.exploreSwitch&&now>=this.exploreSwitch.at+EXPLORE_SWITCH_MS){this.exploreSwitch=null;changed=true;}
     const effectState=[now-this.impactAt<700,this.receipt&&now-this.receipt.at<900,now-this.feedback.at<800].join('/');if(effectState!==this.lastEffectState){this.lastEffectState=effectState;changed=true;}
     if(this.modalGhost.length&&now>=this.modalGhostAt+UI.motion.modal){this.modalGhost=[];changed=true;}
@@ -527,7 +545,8 @@ export class HomeController {
     }
     if(this.screen!==GameModule.HOME) {
       const landscapeModule=this.screen===GameModule.ALCHEMY||this.screen===GameModule.EXPLORATION||this.screen===GameModule.DUNGEON&&!this.rogue.run&&this.rogue.menu!=='grow';
-      if(landscapeModule){
+      if(this.screen===GameModule.DUNGEON&&!this.rogue.run&&this.rogue.menu==='setup')e.push(...roguePreparationShell(top,H));
+      else if(landscapeModule){
         const title=this.screen===GameModule.ALCHEMY?'炼丹房':this.screen===GameModule.EXPLORATION?'山河游历':this.rogue.menu==='disciples'?'出战弟子':this.rogue.menu==='artifacts'?'宗门法宝':this.rogue.menu==='pills'?'秘境行囊':'秘境试炼';
         e.push(...(this.screen===GameModule.EXPLORATION?explorationShell(top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.adventure.state.expedition?.map??this.exploreMap,this.alchemy.state.materials.spirit_crystal,this.adventure.state.expedition?undefined:contentBottom):moduleShell(title,top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.screen===GameModule.DUNGEON&&this.rogue.menu!=='setup'?'rogue:back':'nav:home')));
       }
@@ -535,7 +554,11 @@ export class HomeController {
       else if(this.training&&this.breakthroughOpen)e.push(...breakthroughPage(this.adventure,this.trainingId,top-52,H-this.bottom,this.breakthroughPill,H,contentBottom));
       else if(this.training||this.screen===GameModule.EXPLORATION)e.push(...adventurePage(this.adventure,this.training?'training':this.screen,top-52,contentBottom,this.clockNow,this.exploreMap,this.dungeonStage,this.battleTarget,this.trainingId,this.impactIds,this.impactAt,this.exploreAt,this.trainingFeedbackId===this.trainingId?this.trainingAt:0,this.trainingFeedbackId===this.trainingId?this.trainingRise:null,this.trainingXpFrom,this.trainingProgressFrom,H,contentBottom));
       else if(this.screen===GameModule.DISCIPLE&&this.rogue.menu==='grow'&&this.rogue.growthOrigin)e.push(...this.rogue.layout(top,H-this.bottom,H));
-      else if(this.screen===GameModule.DISCIPLE&&this.equipmentSlot&&this.disciples.find(this.selectedId))e.push(...approvedEquipment(this.disciples.find(this.selectedId)!,H,this.detailInfo()!,this.equipmentSlot,contentBottom,top));
+      else if(this.screen===GameModule.DISCIPLE&&this.equipmentSlot&&this.disciples.find(this.selectedId)){
+        const d=this.disciples.find(this.selectedId)!;
+        e.push(...approvedEquipment(d,H,this.detailInfo()!,this.equipmentSlot,contentBottom,top));
+        if(this.equipmentBreakthrough?.discipleId===d.id&&this.equipmentBreakthrough.slot===this.equipmentSlot)e.push(...equipmentBreakthroughView(this.equipmentBreakthrough,d,H,contentBottom,top));
+      }
       else if(this.screen===GameModule.DISCIPLE)e.push(...disciplePage(this.disciples.state.disciples,this.selectedId?top:top-52,contentBottom,this.filter,this.sort,this.page,this.disciples.find(this.selectedId),this.detailInfo(),this.adventure.state.training,id=>this.adventure.activityState(id),H,this.pathFilter,this.stateFilter));
       else {
         e.push(...alchemyPage(this.alchemy,this.disciples.state.disciples,this.recipeId,this.alchemistId,top-52,contentBottom,this.clockNow,this.recipePage,this.alchemyAt,this.alchemyQuantity));

@@ -1,0 +1,37 @@
+{
+  "artworkName": "assets/resources/native/67/678a5239-cc35-48d4-9e17-8ec3dbd94613.jpg",
+  "results": [
+    {
+      "failArtwork": false,
+      "progress": 0.21,
+      "drawCount": 14,
+      "imageDraws": 12,
+      "imageRequests": [
+        "assets/resources/native/67/678a5239-cc35-48d4-9e17-8ec3dbd94613.jpg"
+      ],
+      "decodedSize": {
+        "width": 750,
+        "height": 1333
+      },
+      "mainContextTypes": [
+        "webgl"
+      ],
+      "animatedFrames": 16
+    },
+    {
+      "failArtwork": true,
+      "progress": 0.21,
+      "drawCount": 20,
+      "imageDraws": 0,
+      "imageRequests": [
+        "assets/resources/native/67/678a5239-cc35-48d4-9e17-8ec3dbd94613.jpg"
+      ],
+      "decodedSize": null,
+      "mainContextTypes": [
+        "webgl"
+      ],
+      "animatedFrames": 15
+    }
+  ],
+  "browserErrors": 0
+}

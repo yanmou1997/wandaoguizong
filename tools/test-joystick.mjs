@@ -21,6 +21,7 @@ const stubs={
   SafeAreaAdapter:'export const SafeAreaAdapter={};',
   PressScale:'export const installPressScale=()=>{};',
   AlchemyIcons:'export const alchemyIconCrop=()=>({x:0,y:0,w:1,h:1});',
+  AdventureView:'export const BREAKTHROUGH_RITUAL_MS=4300;',
 };
 const output=await build({stdin:{contents:"export {GameApp} from './assets/scripts/app/GameApp.ts';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,plugins:[{name:'mock-cocos',setup(builder){
   builder.onResolve({filter:/^cc$/},()=>({path:'cc',namespace:'mock'}));

@@ -8,9 +8,9 @@ export class RogueRenderer {
  private readonly idleLimit:Record<string,number>={panel:256,image:96,text:32};
  private readonly warmCrops:{image:string;crop:{x:number;y:number;w:number;h:number}}[]=[
   ...Array.from({length:6},(_,i)=>({image:'enemyAtlas',crop:{x:i%3/3,y:Math.floor(i/3)/2,w:1/3,h:1/2}})),
+  ...Array.from({length:2},(_,i)=>({image:'moonFoxAtlas',crop:{x:i/2,y:0,w:.5,h:1}})),
   ...Array.from({length:4},(_,i)=>({image:'combatInkAtlas',crop:{x:i%2/2,y:Math.floor(i/2)/2,w:.5,h:.5}})),
   ...Array.from({length:6},(_,i)=>({image:'battleCalligraphy',crop:{x:i%2/2,y:Math.floor(i/2)/3,w:.5,h:1/3}})),
-  ...Array.from({length:30},(_,i)=>({image:'beastMotionAtlas',crop:{x:[0,239,477,690,921,1153][i%6]/1374,y:[0,245,510,710,899][Math.floor(i/6)]/1145,w:([239,477,690,921,1153,1374][i%6]-[0,239,477,690,921,1153][i%6])/1374,h:([245,510,710,899,1145][Math.floor(i/6)]-[0,245,510,710,899][Math.floor(i/6)])/1145}})),
  ];private warmCursor=0;
  constructor(private parent:Node,private sprites:Map<string,SpriteFrame>){}
  private color(hex:string){let c=this.colors.get(hex);if(!c){c=new Color().fromHEX(hex);this.colors.set(hex,c);}return c;}

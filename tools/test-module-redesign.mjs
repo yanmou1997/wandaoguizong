@@ -14,6 +14,7 @@ const use=(game,id)=>{let element=item(game,id);if(element.scrollContent&&!eleme
 const contains=(outer,inner)=>inner.x>=outer.x-.1&&inner.y>=outer.y-.1&&inner.x+inner.w<=outer.x+outer.w+.1&&inner.y+inner.h<=outer.y+outer.h+.1;
 const shell=(game,expectedBack='nav:home')=>{
  const elements=game.layout();
+ const scenicTrial=game.screen==='dungeon'&&game.rogue.menu==='setup'&&!game.rogue.run;
  assert.equal(new Set(elements.map(e=>e.id)).size,elements.length,'page must not duplicate element ids');
  assert.ok(!elements.some(e=>/^(nav-|disciple-nav-|compact-top)/.test(e.id)),'old navigation/header must stay removed');
  const backdrop=item(game,game.screen==='exploration'?'world-map-art':'module-scene-bg');
@@ -22,10 +23,13 @@ const shell=(game,expectedBack='nav:home')=>{
   if(game.adventure.state.expedition)assert.equal(backdrop.w/backdrop.h,853/1844,'running journey terrain retains its natural aspect ratio');
   else for(const node of elements.filter(e=>/^explore-node-\d+$/.test(e.id)))assert.ok(contains(backdrop,node),'preparation keeps route nodes inside the adapted terrain');
   assert.ok(backdrop.x<=0&&backdrop.x+backdrop.w>=750,'terrain painting covers the width');
- }else assert.deepEqual({kind:backdrop.kind,image:backdrop.image,x:backdrop.x,y:backdrop.y,w:backdrop.w,h:backdrop.h},{kind:'image',image:'discipleLandscape',x:0,y:0,w:750,h:game.height},'the landscape must reach every screen edge');
+ }else assert.deepEqual({kind:backdrop.kind,image:backdrop.image,x:backdrop.x,y:backdrop.y,w:backdrop.w,h:backdrop.h},{kind:'image',image:scenicTrial?'trialScene':'discipleLandscape',x:0,y:0,w:750,h:game.height},'the landscape must reach every screen edge');
  assert.equal(item(game,'module-back').action,expectedBack);
- assert.equal(item(game,'module-stone').text,(game.screen==='exploration'?'':'灵石 ')+game.alchemy.state.stones);
- assert.equal(item(game,'module-herb').text,(game.screen==='exploration'?'':'灵草 ')+game.alchemy.state.herbs);
+ if(scenicTrial)assert.ok(!elements.some(e=>/^module-(resources|stone|herb)/.test(e.id)),'trial preparation keeps resources out of the scenic header');
+ else{
+  assert.equal(item(game,'module-stone').text,(game.screen==='exploration'?'':'灵石 ')+game.alchemy.state.stones);
+  assert.equal(item(game,'module-herb').text,(game.screen==='exploration'?'':'灵草 ')+game.alchemy.state.herbs);
+ }
  for(const e of elements.filter(e=>e.action&&e.action!=='blocked')){
   const hit=e.hit??e;assert.ok(hit.w>0&&hit.h>0&&hit.x>=0&&hit.x+hit.w<=750.1&&hit.y>=0&&hit.y+hit.h<=game.height-game.bottom+.1,`${game.screen}: ${e.id} leaves the usable viewport`);
  }

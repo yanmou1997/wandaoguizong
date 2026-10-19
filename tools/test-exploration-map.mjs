@@ -5,15 +5,19 @@ const {HomeController,cultivationFromLevel,selectionMotion}=await import('data:t
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const game=new HomeController(1624,185,65,storage);game.screen='exploration';
 const scenes=new Set(),controls=()=>game.layout().filter(e=>/^map-[0-3]$|^route-[0-2]$/.test(e.id)).map(e=>({id:e.id,x:e.x,y:e.y,w:e.w,h:e.h}));
-const fixed=controls();
+const mapControls=()=>controls().filter(e=>e.id.startsWith('map-')),fixed=mapControls();
 for(let map=0;map<4;map++){
  game.activate('map:'+map);const items=game.layout();scenes.add(items.find(e=>e.id==='world-map-art').image);
- assert.deepEqual(controls(),fixed,'map and route controls must never jump');
+ assert.deepEqual(mapControls(),fixed,'regional controls stay fixed across region and route changes');
  if(map){const art=items.find(e=>e.id==='world-map-art'),at=game.exploreSwitch.at;assert.equal(art.camera,undefined,'terrain and route must remain aligned during a switch');assert.ok(items.some(e=>e.id==='explore-map-outgoing'));
   game.tick(at+520);assert.ok(!game.layout().some(e=>e.id==='explore-map-outgoing'),'redraw after fade must not resurrect old scenery');
   game.tick(at+800);assert.equal(game.exploreSwitch,null);
  }
- for(let route=0;route<3;route++){game.activate('route:'+route);const layout=game.layout();assert.equal(layout.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);assert.deepEqual(controls(),fixed);}
+ for(let route=0;route<3;route++){
+  game.activate('route:'+route);const layout=game.layout();assert.equal(layout.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);assert.deepEqual(mapControls(),fixed);
+  const selectedControls=controls();assert.deepEqual(controls(),selectedControls,'repeated layout does not move the selected card');
+  assert.equal(game.scrollExploration(400),false,'preparation stays fixed under a drag');assert.deepEqual(controls(),selectedControls,'drag does not move route touch targets');
+ }
 }
 assert.equal(scenes.size,4,'four independent regional image assets');
 game.activate('map:0');game.activate('map:2');game.activate('route:1');assert.equal(game.exploreMap,2);assert.equal(game.exploreSwitch.kind,'map');

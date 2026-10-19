@@ -1,0 +1,180 @@
+{
+  "validatedAt": "2026-10-19T11:55:49.874Z",
+  "baseCommit": "5e3322c0980bb3573cdea43be9be5951905f0e52",
+  "workingTreeContainsFix": true,
+  "packageVersion": "0.7.42",
+  "uploaded": true,
+  "creator": "3.8.8",
+  "creatorExitCode": 36,
+  "webFinished": "2026-10-19T19:46:29+08:00",
+  "wechatFinished": "2026-10-19T19:50:53+08:00",
+  "sourceFiles": [
+    {
+      "file": "assets/scripts/app/GameApp.ts",
+      "sha256": "6d962f752b1b0ba7747e372d5d8c1f343a4c85e14e4500809425d29ac283c4ff",
+      "mtime": "2026-10-19T11:22:44.834Z"
+    },
+    {
+      "file": "assets/scripts/home/HomeController.ts",
+      "sha256": "d554788b2dc8a6c16b6fe3b1b556b4b214549e13b4483580a9fb0767f68ab359",
+      "mtime": "2026-10-19T11:22:44.829Z"
+    },
+    {
+      "file": "assets/scripts/ui/HomeView.ts",
+      "sha256": "350af5bf81b1fca3fed55e75853fc61204ed25bdfc466c56872e6ed74e734fe9",
+      "mtime": "2026-10-19T11:22:44.824Z"
+    },
+    {
+      "file": "assets/scripts/ui/ExplorationPresentation.ts",
+      "sha256": "82e762d4e318a5cb93f3d1f5235630fc2be7038cd2b2c8da1dcdb1d05e51526e",
+      "mtime": "2026-10-19T11:40:00.682Z"
+    },
+    {
+      "file": "assets/scripts/ui/ExplorationResult.ts",
+      "sha256": "f92a7cad6eb1ebf35e9b88d6e1c58ac2d95550092be1c2754c90c64fc2a5d0d6",
+      "mtime": "2026-10-19T11:24:10.753Z"
+    }
+  ],
+  "buildCode": [
+    {
+      "file": "build/web-exploration-review/assets/main/index.js",
+      "sha256": "35bbe3ed63ecdf944bfa166911c09e21950be9d397db580fbe73b2162b3c7e7c",
+      "mtime": "2026-10-19T11:46:28.371Z",
+      "currentFixMarkers": true
+    },
+    {
+      "file": "build/wechatgame/subpackages/main/index.js",
+      "sha256": "4f38640765cb9463e12e0e4cbb24e6a0080e4e9e9bd019d5c30667bf9055cc12",
+      "mtime": "2026-10-19T11:50:52.723Z",
+      "currentFixMarkers": true
+    }
+  ],
+  "mainBytes": 3101435,
+  "totalBytes": 31178462,
+  "subpackages": [
+    {
+      "name": "internal",
+      "bytes": 731477
+    },
+    {
+      "name": "main",
+      "bytes": 980746
+    },
+    {
+      "name": "art-home",
+      "bytes": 10611638
+    },
+    {
+      "name": "art-world",
+      "bytes": 12093716
+    },
+    {
+      "name": "art-sprites",
+      "bytes": 2835428
+    },
+    {
+      "name": "art-furnace",
+      "bytes": 824022
+    }
+  ],
+  "checks": {
+    "typecheck": true,
+    "fullNpmTest": true,
+    "canvasExploration": true,
+    "cocosExploration": true,
+    "cocosScroll": true,
+    "wechatTextureOptimization": true,
+    "wechatPrepare": true,
+    "wechatVerify": true
+  },
+  "scrollBenchmark": {
+    "environment": "Desktop Chrome / Cocos WebGL, 375x600; 30 render updates; not phone FPS",
+    "before": {
+      "rootCount": 30,
+      "maskCount": 30,
+      "destroyCalls": 31,
+      "max": 752,
+      "renderMs": [
+        10.699999999254942,
+        12.599999999627471,
+        16.5,
+        15.800000000745058,
+        12.799999998882413,
+        15.400000000372529,
+        15.599999999627471,
+        16.699999999254942,
+        17.899999998509884,
+        20.200000001117587,
+        10.799999998882413,
+        19.399999998509884,
+        15.899999998509884,
+        17.59999999962747,
+        14.5,
+        17.699999999254942,
+        16.200000001117587,
+        16,
+        16.5,
+        12.400000000372529,
+        14.900000000372529,
+        17.100000001490116,
+        19.699999999254942,
+        20,
+        16.700000001117587,
+        18.299999998882413,
+        17.09999999962747,
+        19.399999998509884,
+        19.699999999254942,
+        20.40000000037253
+      ],
+      "mean": 16.483333333084982
+    },
+    "after": {
+      "rootCount": 1,
+      "maskCount": 1,
+      "destroyCalls": 0,
+      "nodesRetained": true,
+      "max": 752,
+      "scroll": 752,
+      "renderMs": [
+        0.40000000037252903,
+        0.2000000011175871,
+        0.3999999985098839,
+        0.40000000037252903,
+        0.40000000037252903,
+        0.40000000037252903,
+        0.2000000011175871,
+        0.40000000037252903,
+        0.40000000037252903,
+        0.30000000074505806,
+        0.40000000037252903,
+        0.30000000074505806,
+        0.40000000037252903,
+        0.30000000074505806,
+        0.5,
+        0.2999999988824129,
+        0.19999999925494194,
+        0.40000000037252903,
+        0.2000000011175871,
+        0.5,
+        0.30000000074505806,
+        0.30000000074505806,
+        0.40000000037252903,
+        0.19999999925494194,
+        0.30000000074505806,
+        0.2000000011175871,
+        0.30000000074505806,
+        0.40000000037252903,
+        0.19999999925494194,
+        0.2999999988824129
+      ],
+      "mean": 0.3300000002607703,
+      "headerAboveBody": true
+    }
+  },
+  "upload": {
+    "version": "0.7.43",
+    "uploadedAt": "2026-10-19T12:05:12.545Z",
+    "receipt": "wechat-upload-0.7.43.json",
+    "builtMainSha256": "4f38640765cb9463e12e0e4cbb24e6a0080e4e9e9bd019d5c30667bf9055cc12"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "validatedAt": "2026-10-19T08:19:45.506Z",
+  "commit": "5e3322c0980bb3573cdea43be9be5951905f0e52",
+  "version": "0.7.41",
+  "creator": "3.8.8",
+  "creatorPath": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+  "creatorWeChatExitCode": 36,
+  "creatorExitCodeEvidence": "Installed Creator app.asar declares BuildExitCode.BUILD_SUCCESS = 36",
+  "webFinished": "2026-10-19T16:15:10+08:00",
+  "wechatFinished": "2026-10-19T16:16:07+08:00",
+  "sourceFiles": [
+    {
+      "file": "assets/scripts/ui/ExplorationRouteDetail.ts",
+      "sha256": "2ea011b9544a96f6ffc08412574f9789dbede36db88ed51b9ffc3d78131b7305",
+      "mtime": "2026-10-19T08:09:46.341Z"
+    },
+    {
+      "file": "assets/scripts/ui/ExplorationPresentation.ts",
+      "sha256": "4ddc79c094cf7129766ccfdb493c030d9755697572e11df32fe85d472c5451b3",
+      "mtime": "2026-10-19T08:09:46.340Z"
+    },
+    {
+      "file": "assets/scripts/home/HomeController.ts",
+      "sha256": "37bfd54c3ae1be5c888aeca21a031d26e2a555e28c7fae6182e06cfa7d98cc81",
+      "mtime": "2026-10-19T08:09:46.339Z"
+    },
+    {
+      "file": "assets/scripts/app/GameApp.ts",
+      "sha256": "f1e3d03250a9459e1a0fb8318829c075f0eb1021730cc6b97ba1faff4b55f9ef",
+      "mtime": "2026-10-18T19:26:52.987Z"
+    }
+  ],
+  "webCode": {
+    "file": "build/web-exploration-review/assets/main/index.js",
+    "sha256": "b4b6063a802734ad9c733024cffcb805f718cab20f077b8a587a4633b8b1c48f",
+    "currentExplorationMarkers": true
+  },
+  "wechatCode": {
+    "file": "build/wechatgame/subpackages/main/index.js",
+    "sha256": "525ba0799288a9a4d29101863a207846539167548b102e042e3d11fc5e66c489",
+    "currentExplorationMarkers": true
+  },
+  "mainBytes": 3101435,
+  "totalBytes": 31175804,
+  "subpackages": [
+    {
+      "name": "internal",
+      "bytes": 731477
+    },
+    {
+      "name": "main",
+      "bytes": 978088
+    },
+    {
+      "name": "art-home",
+      "bytes": 10611638
+    },
+    {
+      "name": "art-world",
+      "bytes": 12093716
+    },
+    {
+      "name": "art-sprites",
+      "bytes": 2835428
+    },
+    {
+      "name": "art-furnace",
+      "bytes": 824022
+    }
+  ],
+  "textures": [
+    {
+      "name": "sprites-cutout",
+      "source": "assets\\gameplay-art\\sprites\\sprites-cutout.png",
+      "native": "subpackages\\art-sprites\\native\\50\\50025fcb-824f-4d4a-aa3c-dd0f0ed46165.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceBytes": 3072339,
+      "encodedBytes": 575278,
+      "sourceSha256": "5cdf023927c1cb719ae49ffc3b06abb4531d668cf860421d6c03fb330b878a57",
+      "encodedSha256": "4850cd6bbe2612ba8e706763b1b45e0a5a689431dfd1647214158a38acd265fe",
+      "verified": true
+    },
+    {
+      "name": "summon-atlas",
+      "source": "assets\\gameplay-art\\sprites\\summon-atlas.png",
+      "native": "subpackages\\art-sprites\\native\\3d\\3dac6fd4-4ff2-4f64-949a-ae8116fce64f.png",
+      "width": 1263,
+      "height": 1246,
+      "sourceBytes": 2769920,
+      "encodedBytes": 678460,
+      "sourceSha256": "48220636640a70d3c9c7f2027f7e663402f430daac89fb754f89973caaeb0cb4",
+      "encodedSha256": "6ee8beb5eada876aec6954290b74ee59d905d0aefaea601937e5355d394120b5",
+      "verified": true
+    },
+    {
+      "name": "enemy-atlas",
+      "source": "assets\\gameplay-art\\sprites\\enemy-atlas.png",
+      "native": "subpackages\\art-sprites\\native\\e9\\e9b5ef1f-0712-43b5-a706-1db4c77a6b9a.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceBytes": 2754623,
+      "encodedBytes": 596445,
+      "sourceSha256": "b19d434298e2084e3b9be646e57092f1e52d52cd7671dd5f81ea3190ad21e422",
+      "encodedSha256": "e7f297c0ea4b41da5f1e4c0fda814b27c25194e2b1f07a4faf88ee57e88f7828",
+      "verified": true
+    },
+    {
+      "name": "beast-motion-atlas",
+      "source": "assets\\gameplay-art\\sprites\\beast-motion-atlas.png",
+      "native": "subpackages\\art-sprites\\native\\a6\\a6f55461-0ce2-4d84-91ba-81d6e989b78b.png",
+      "width": 1374,
+      "height": 1145,
+      "sourceBytes": 1950735,
+      "encodedBytes": 483310,
+      "sourceSha256": "f4561b896a0ff9fa5e9ecf1d0ca68f403d88472db17697bb12cd1c2d1da6a999",
+      "encodedSha256": "dccfca707644124f9d2c10afbe22bae99f9c5eb0139726d39732d1c96cd0ac99",
+      "verified": true
+    },
+    {
+      "name": "combat-ink-atlas",
+      "source": "assets\\gameplay-art\\sprites\\combat-ink-atlas.png",
+      "native": "subpackages\\art-sprites\\native\\38\\3836cfe1-58b9-4c60-bce9-48af39848db4.png",
+      "width": 1254,
+      "height": 1254,
+      "sourceBytes": 1205152,
+      "encodedBytes": 353129,
+      "sourceSha256": "943afcad3029812194c5f6d9100fcdbefc70ce30c642c48ddc18fe25a4399259",
+      "encodedSha256": "96c17719c70e2dca67b982c2e9e36e5effac7cc89f2a824e24765dcfb1d55af9",
+      "verified": true
+    },
+    {
+      "name": "exploration-artifacts",
+      "source": "assets\\gameplay-art\\world\\exploration-artifacts.png",
+      "native": "subpackages\\art-world\\native\\0d\\0d056029-7206-41e6-aa2a-ea5535e7522d.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceBytes": 1779312,
+      "encodedBytes": 445833,
+      "sourceSha256": "ec3b5d9b595c3811c1e37fd3d30ad3012d68023b4541e06baeade28db5a8057e",
+      "encodedSha256": "15e771d3dda3032659305f1a38bf2099552d985bd3da088eb920b73232049f57",
+      "verified": true
+    },
+    {
+      "name": "exploration-ornaments",
+      "source": "assets\\gameplay-art\\world\\exploration-ornaments.png",
+      "native": "subpackages\\art-world\\native\\36\\3642c652-9566-4fe0-a964-230c6f386144.png",
+      "width": 1254,
+      "height": 1254,
+      "sourceBytes": 1563921,
+      "encodedBytes": 416340,
+      "sourceSha256": "2ddf288a2ee2f5374c5641e59344b66bdcdd7662868a774830e2095a77d0e9ee",
+      "encodedSha256": "b570b3fbf3a7dcbe28876e275829c3c875033aa2c9adf09313167011c11b7415",
+      "verified": true
+    }
+  ],
+  "checks": {
+    "optimizeTextures": 0,
+    "prepareWechat": 0,
+    "verifyWechat": 0,
+    "startupFirstScreen": 0
+  },
+  "startupReport": "temp/logs/handoff-validation-20261019/wechat-startup/wechat-verification.json",
+  "uploaded": false
+}

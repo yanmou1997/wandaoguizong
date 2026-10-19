@@ -10,8 +10,8 @@ interface Loot {id:string;label:string;value:number;art?:AlchemyArtId;icon?:Icon
 
 /** A physical travel scroll grows with the real loot; the hero never shrinks to fit it. */
 export function exploreResultView(receipt:RewardReceipt,height:number,portrait?:Element['image'],top=56,bottom=32):Element[]{
- const data=receipt.exploration,frame=new ExplorationCanvas(),bodyTop=Math.max(90,top+4),bodyBottom=height-bottom-180;
- const p=new ExplorationCanvas(bodyTop,true),footer=new ExplorationCanvas(),groups:ArtifactGroup[]=[],loot:Loot[]=[];
+ const data=receipt.exploration,frame=new ExplorationCanvas(),header=new ExplorationCanvas(),headerTop=Math.max(90,top+4),bodyTop=headerTop+190,bodyBottom=height-bottom-180;
+ const p=new ExplorationCanvas(headerTop,true),footer=new ExplorationCanvas(),groups:ArtifactGroup[]=[],loot:Loot[]=[];
  for(const item of data?.artifacts??[]){const group=groups.find(g=>g.id===item.id&&g.quality===item.quality);if(group)group.count++;else groups.push({...item,count:1});}
  groups.sort((a,b)=>qualityIndex(b.quality)-qualityIndex(a.quality));
  const featured=groups.find(g=>artifactDefinition(g.id)),def=featured&&artifactDefinition(featured.id);
@@ -26,11 +26,13 @@ export function exploreResultView(receipt:RewardReceipt,height:number,portrait?:
  const region=Math.max(0,Math.min(3,data?.map??0));
  frame.panel('explore-result-paper',0,0,750,height,'#DFE9E1');
  frame.image('explore-result-landscape',REGION_ART[region],0,0,750,height,undefined,'cover');
- frame.ornament('explore-result-header-cloud','cloud',-120,bodyTop-160,990,356,.9);
- frame.button('explore-result-back','‹',3,Math.max(6,top-113),122,103,'explore:adjust',false,50);
- p.text('explore-result-title','游历归来',106,0,538,98,84,INK,'brush');
- p.text('explore-result-route',data?data.area+' · '+data.route:receipt.subtitle,81,106,588,39,28,INK);
- p.text('explore-result-tagline',data?data.nodes+'处机缘，尽入行囊':'山河有遇，平安归宗',100,152,550,32,24,MUTED);
+ // The return heading belongs to the fixed header. Scrolling it into the
+ // fixed cloud/back/capsule region made a clipped fragment look like overlap.
+ header.ornament('explore-result-header-cloud','cloud',-120,headerTop-160,990,356,.96);
+ header.button('explore-result-back','‹',3,Math.max(6,top-113),122,103,'explore:adjust',false,50);
+ header.text('explore-result-title','游历归来',106,headerTop,538,98,84,INK,'brush');
+ header.text('explore-result-route',data?data.area+' · '+data.route:receipt.subtitle,81,headerTop+106,588,39,28,INK);
+ header.text('explore-result-tagline',data?data.nodes+'处机缘，尽入行囊':'山河有遇，平安归宗',100,headerTop+152,550,32,24,MUTED);
  // Preserve the selected disciple's original face and clothes through a true alpha cutout.
  if(portrait)p.image('explore-result-disciple',exploreCutout(portrait),-58,190,455,555);
  if(data?.discipleName){
@@ -73,5 +75,5 @@ export function exploreResultView(receipt:RewardReceipt,height:number,portrait?:
  footer.button('explore-result-again','再次游历',7,bodyBottom+65,366,121,'explore:again',true,37);
  footer.button('explore-result-close','调整后出发',377,bodyBottom+65,366,121,'explore:adjust',false,33);
  footer.text('explore-scroll-hint','',185,bodyBottom+5,380,26,21,MUTED);
- return [...frame.e,explorationScrollMarker('result:'+receipt.at,bodyTop,bodyBottom,Math.max(bodyH,bodyBottom-bodyTop)),...p.e,...footer.e];
+ return [...frame.e,explorationScrollMarker('result:'+receipt.at,bodyTop,bodyBottom,Math.max(bodyH-190,bodyBottom-bodyTop)),...p.e,...footer.e,...header.e];
 }

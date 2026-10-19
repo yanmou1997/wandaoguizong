@@ -16,8 +16,10 @@ import {BREAKTHROUGH_RITUAL_MS} from '../progression/AdventureView';
 const { ccclass, property } = _decorator;
 function color(value: string) { return new Color().fromHEX(value); }
 function startupPanel(item:Element){return item.kind==='panel'&&item.id.startsWith('startup-');}
+function equipmentEffectPanel(item:Element){return item.kind==='panel'&&item.id.startsWith('equipment-breakthrough-');}
 /** Graphics 3.8 writes vertex colors directly and does not apply UIOpacity. */
-function panelColor(value:string,item:Element){const tint=color(value);if(startupPanel(item))tint.a=Math.round(tint.a*(item.opacity??1));return tint;}
+function panelColor(value:string,item:Element){const tint=color(value);if(startupPanel(item)||equipmentEffectPanel(item))tint.a=Math.round(tint.a*(item.opacity??1)*(equipmentEffectPanel(item)&&item.transition?selectionMotion(item.transition,Date.now()).alpha:1));return tint;}
+type RenderedPage={node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]};
 
 @ccclass('GameApp')
 export class GameApp extends Component {
@@ -34,7 +36,8 @@ export class GameApp extends Component {
   private fontLoadingComplete=false;
   private croppedFrames = new Map<string,SpriteFrame>();
   private animated: {node: Node; item: Element; index: number}[] = [];
-  private pageCache=new Map<string,{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]}>();
+  private pageCache=new Map<string,RenderedPage>();
+  private renderedPage:RenderedPage|undefined;
   private activePageKey='';
   private combatHudNodes=new Map<string,{node:Node;item:Element}>();
   private combatHudElapsed=0;
@@ -58,7 +61,7 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
     else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
@@ -184,6 +187,8 @@ export class GameApp extends Component {
         {path:'artifacts/artifact-atlas/texture',name:'artifactAtlas'},
       ],
       'art-world':[
+        {path:'trial-sanctuary/texture',name:'trialScene'},
+        {path:'moon-forest/texture',name:'moonForest'},
         {path:'disciple-equipment-atlas/texture',name:'equipmentAtlas'},
         {path:'gameplay-atlas/spriteFrame',name:'gameplayAtlas'},
         {path:'arena-ground/spriteFrame',name:'arenaGround'},
@@ -198,9 +203,8 @@ export class GameApp extends Component {
       'art-sprites':[
         {path:'sprites-cutout/spriteFrame',name:'spriteAtlas'},
         {path:'enemy-atlas/spriteFrame',name:'enemyAtlas'},
-        {path:'summon-atlas/spriteFrame',name:'summonAtlas'},
+        {path:'moon-fox-atlas/texture',name:'moonFoxAtlas'},
         {path:'combat-ink-atlas/spriteFrame',name:'combatInkAtlas'},
-        {path:'beast-motion-atlas/spriteFrame',name:'beastMotionAtlas'},
         {path:'battle-calligraphy/spriteFrame',name:'battleCalligraphy'},
       ],
       'art-furnace':[
@@ -236,7 +240,7 @@ export class GameApp extends Component {
         }
         if(bundleName==='art-home'){
           bundle.load('audio/mountain',AudioClip,(loadError,clip)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError){console.warn('背景音乐加载失败',loadError);return;}this.musicAudio.clip=clip;this.syncAudio();});
-          const cues=['chime','nav-home','nav-disciple','nav-alchemy','nav-exploration','nav-dungeon','reveal-common','reveal-gold','reveal-red','disciple-select','disciple-train','disciple-breakthrough','disciple-dismiss','alchemy-select','alchemy-start','alchemy-ready','alchemy-claim','alchemy-fail','explore-start','explore-event','explore-return','dungeon-enter','dungeon-victory','dungeon-defeat','combat-sword','combat-scholar','combat-beast','combat-warning'];
+          const cues=['chime','nav-home','nav-disciple','nav-alchemy','nav-exploration','nav-dungeon','reveal-common','reveal-gold','reveal-red','disciple-select','disciple-train','disciple-breakthrough','disciple-dismiss','alchemy-select','alchemy-start','alchemy-ready','alchemy-claim','alchemy-fail','explore-start','explore-event','explore-return','dungeon-enter','dungeon-victory','dungeon-defeat','combat-sword','combat-scholar','combat-warning'];
           for(const name of cues)bundle.load('audio/'+name,AudioClip,(loadError,clip)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError){console.warn('音效加载失败：'+name,loadError);return;}this.effectClips.set(name,clip);if(name==='chime')this.effectAudio.clip=clip;});
         }
       });
@@ -260,7 +264,7 @@ export class GameApp extends Component {
     if(this.model.rogue.run||this.model.pendingScreen||this.model.modal||this.model.modalGhost.length||this.model.picker||this.model.receipt||this.model.journalOpen||this.model.toast)return '';
     return [this.model.screen,this.model.training?'training':'',this.model.breakthroughOpen?'breakthrough':'',this.model.training?this.model.trainingId:this.model.selectedId,this.model.rogue.menu].join('/');
   }
-  private invalidatePageCache(){for(const [key,entry] of this.pageCache)if(entry.node!==this.content&&isValid(entry.node)&&!(key==='startup'&&this.startup.done))entry.node.destroy();this.pageCache.clear();this.activePageKey='';}
+  private invalidatePageCache(){for(const [key,entry] of this.pageCache)if(entry.node!==this.content&&isValid(entry.node)&&!(key==='startup'&&this.startup.done))entry.node.destroy();this.pageCache.clear();this.renderedPage=undefined;this.activePageKey='';}
   private swapPage(old:Node|undefined,oldKey:string,next:Node,nextKey:string){
     if(!old||old===next)return;
     if(oldKey==='startup'&&nextKey!=='startup'){
@@ -299,31 +303,41 @@ export class GameApp extends Component {
     if(item.gradient){const a=panelColor(item.gradient[0],item),b=panelColor(item.gradient[1],item);for(let j=0;j<24;j++){const t0=j/24,t1=(j+1)/24,t=(t0+t1)/2,inset0=item.points?.07*Math.abs(2*t0-1):0,inset1=item.points?.07*Math.abs(2*t1-1):0;g.fillColor=new Color(Math.round(a.r+(b.r-a.r)*t),Math.round(a.g+(b.g-a.g)*t),Math.round(a.b+(b.b-a.b)*t),Math.round(a.a+(b.a-a.a)*t));g.moveTo((inset0-.5)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset0)*item.w,(.5-t0)*item.h);g.lineTo((.5-inset1)*item.w,(.5-t1)*item.h);g.lineTo((inset1-.5)*item.w,(.5-t1)*item.h);g.close();g.fill();}g.strokeColor=panelColor(item.stroke??'#00000000',item);if(item.points){g.moveTo((item.points[0]-.5)*item.w,(.5-item.points[1])*item.h);for(let i=2;i<item.points.length;i+=2)g.lineTo((item.points[i]-.5)*item.w,(.5-item.points[i+1])*item.h);g.close();}else g.roundRect(-item.w/2,-item.h/2,item.w,item.h,Math.min(item.radius??4,item.w/2,item.h/2));}
     if(item.stroke)g.stroke();
   }
-  private patchPage(cached:{node:Node;items:Element[];nodes:Map<string,Node>;animated:{node:Node;item:Element;index:number}[]},items:Element[]){
-    // Scrolling pages own clip parents; the generic page patcher assumes direct
-    // content children and cannot safely reuse their mask or hit-test geometry.
-    if(items.some(item=>item.clipArea)||cached.items.some(item=>item.clipArea))return false;
+  private patchPage(cached:RenderedPage,items:Element[]){
     if(cached.items.length!==items.length)return false;
-    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||old.layer!==item.layer||old.fadeBottom!==item.fadeBottom||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if((old.fadeBottom||item.fadeBottom)&&(old.w!==item.w||old.h!==item.h))return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||(old.scrollAction??old.action)!==(item.scrollAction??item.action)||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||old.layer!==item.layer||old.fadeBottom!==item.fadeBottom||JSON.stringify(old.clipArea)!==JSON.stringify(item.clipArea)||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if((old.fadeBottom||item.fadeBottom)&&(old.w!==item.w||old.h!==item.h))return false;if(old.action&&!old.clipArea&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    const oldById=new Map(cached.items.map(item=>[item.id,{...item}])),nextById=new Map(items.map(item=>[item.id,item]));
     for(let i=0;i<items.length;i++){
       const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
-      if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}
+      const oldParent=oldById.get(node.parent?.name??''),nextParent=nextById.get(node.parent?.name??'');
+      const parentDx=oldParent&&nextParent?nextParent.x-oldParent.x+(nextParent.w-oldParent.w)/2:0,parentDy=oldParent&&nextParent?nextParent.y-oldParent.y+(nextParent.h-oldParent.h)/2:0;
+      const dx=item.x-old.x+(item.w-old.w)/2-parentDx,dy=item.y-old.y+(item.h-old.h)/2-parentDy;
+      if(dx||dy)node.setPosition(node.position.x+dx,node.position.y-dy);
+      if(old.w!==item.w||old.h!==item.h)node.getComponent(UITransform)!.setContentSize(item.w,item.h);
+      const touchNode=node.getChildByName('ExploreHitTarget');
+      if(touchNode){const hit=item.hit??item;touchNode.active=!!item.action;touchNode.getComponent(UITransform)!.setContentSize(hit.w,hit.h);touchNode.setPosition(hit.x+hit.w/2-item.x-item.w/2,-(hit.y+hit.h/2-item.y-item.h/2));}
       if(item.kind==='text'){const label=node.getComponent(Label)!;if(label.string!==item.text)label.string=item.text??'';if(old.color!==item.color)label.color=color(item.color!);if(old.size!==item.size)label.fontSize=item.size!;if(old.size!==item.size||old.lineHeight!==item.lineHeight)label.lineHeight=(item.lineHeight??item.size!*1.5)*(label.font instanceof BitmapFont?label.font.fontSize/item.size!:1);}
       else if(item.kind==='panel'&&(old.fill!==item.fill||old.stroke!==item.stroke||old.w!==item.w||old.h!==item.h||old.radius!==item.radius||old.strokeWidth!==item.strokeWidth||(startupPanel(item)&&old.opacity!==item.opacity)||JSON.stringify(old.points)!==JSON.stringify(item.points)||JSON.stringify(old.gradient)!==JSON.stringify(item.gradient)))this.redrawPanel(node,item);
       if(old.opacity!==item.opacity){const opacity=node.getComponent(UIOpacity);if(opacity)opacity.opacity=(item.opacity??1)*255;}
+      // Event handlers and animation entries share this object. Keep their
+      // binding current when a clipped control enters or leaves the viewport.
+      for(const key of Object.keys(old) as (keyof Element)[])if(!(key in item))delete (old as Partial<Element>)[key];
+      Object.assign(old,item);
     }
-    cached.items=items;for(const entry of cached.animated){const item=items.find(v=>v.id===entry.item.id);if(item)entry.item=item;}
     return true;
   }
   private render() {
     this.renderPending = false;
     if(!this.model.rogue.run&&this.worldRenderer){this.worldLayer?.removeFromParent();this.worldRenderer.destroy();this.worldRenderer=null;this.worldLayer=null;this.joystick=null;}
-    const items=(this.startupReady()?this.model.layout():this.startupItems()).filter(item=>!item.id.startsWith('leaving-')),key=this.cacheKey(),cached=key?this.pageCache.get(key):undefined;
+    const items=(this.startupReady()?this.model.layout():this.startupItems()).filter(item=>!item.id.startsWith('leaving-')),key=this.cacheKey();
+    // Receipts and journals deliberately do not enter the navigation cache,
+    // but their active scene must survive a drag just like a cached page.
+    const cached=(key?this.pageCache.get(key):undefined)??(this.activePageKey===key&&items.some(item=>item.clipArea)?this.renderedPage:undefined);
     for(const item of items)if(item.transition&&(item.transition.at===this.model.enterAt||Date.now()>=item.transition.at+item.transition.duration))delete item.transition;
     if(cached&&this.patchPage(cached,items)){
       if(this.content!==cached.node){const old=this.content,oldKey=this.activePageKey;this.canvas.addChild(cached.node);this.content=cached.node;this.swapPage(old,oldKey,cached.node,key);}
-      this.pageCache.delete(key);this.pageCache.set(key,cached);
-      this.activePageKey=key;this.animated=cached.animated;return;
+      if(key){this.pageCache.delete(key);this.pageCache.set(key,cached);}
+      this.activePageKey=key;this.animated=cached.animated;this.renderedPage=cached;return;
     }
     if(cached){cached.node.removeFromParent();cached.node.destroy();this.pageCache.delete(key);if(this.content===cached.node)this.content=undefined!;}
     const oldContent=this.content,oldKey=this.activePageKey;
@@ -359,7 +373,7 @@ export class GameApp extends Component {
       const node = new Node(item.id); node.layer = Layers.Enum.UI_2D;
       nodeById.set(item.id,node);
       let group: {item:Element;node:Node}|undefined;
-      if(!item.layer&&!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition && JSON.stringify(p.clipArea)===JSON.stringify(item.clipArea));
+      if(!item.layer && !item.clipArea && !item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition && JSON.stringify(p.clipArea)===JSON.stringify(item.clipArea));
       (group?.node ?? parentFor(item)).addChild(node);
       const ox=group?group.item.x+group.item.w/2:0, oy=group?group.item.y+group.item.h/2:0;
       node.setPosition(item.x+item.w/2-ox,-(item.y+item.h/2-oy));
@@ -419,7 +433,18 @@ export class GameApp extends Component {
           }
         }else{
           let imageNode=node;
-          if(item.clip){node.addComponent(Mask).type=item.clipShape==='ellipse'?Mask.Type.GRAPHICS_ELLIPSE:Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
+          if(item.clip){
+            const mask=node.addComponent(Mask);
+            mask.type=item.clipPoints?Mask.Type.GRAPHICS_STENCIL:item.clipShape==='ellipse'?Mask.Type.GRAPHICS_ELLIPSE:Mask.Type.GRAPHICS_RECT;
+            if(item.clipPoints){
+              const stencil=mask.subComp as Graphics,points=item.clipPoints;
+              stencil.clear();stencil.fillColor=Color.WHITE;
+              stencil.moveTo((points[0]-.5)*item.w,(.5-points[1])*item.h);
+              for(let i=2;i<points.length;i+=2)stencil.lineTo((points[i]-.5)*item.w,(.5-points[i+1])*item.h);
+              stencil.close();stencil.fill();
+            }
+            imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);
+          }
           const sprite=imageNode.addComponent(Sprite);sprite.spriteFrame=frame;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
           imageNode.getComponent(UITransform)!.setContentSize(drawW,drawH);
         }
@@ -466,14 +491,16 @@ export class GameApp extends Component {
       if(item.opacity!==undefined&&!startupPanel(item)) node.addComponent(UIOpacity).opacity=item.opacity*255;
       if(item.motion||item.transition||item.counter){if(!node.getComponent(UIOpacity))node.addComponent(UIOpacity);}
       if(item.motion||item.transition||item.counter||item.camera) this.animated.push({node,item,index:this.animated.length});
-      if(item.action) {
+      if(item.scrollAction??item.action) {
         // A clipped touch region must not resize the Sprite's artwork. In
         // particular, a half-visible jade plaque keeps its original geometry.
         let touchNode=node;
-        if(item.hit&&item.clipArea){
+        if(item.clipArea){
+          const hit=item.hit??item;
           touchNode=new Node('ExploreHitTarget');touchNode.layer=Layers.Enum.UI_2D;node.addChild(touchNode);
-          touchNode.addComponent(UITransform).setContentSize(item.hit.w,item.hit.h);
-          touchNode.setPosition(item.hit.x+item.hit.w/2-item.x-item.w/2,-(item.hit.y+item.hit.h/2-item.y-item.h/2));
+          touchNode.active=!!item.action;
+          touchNode.addComponent(UITransform).setContentSize(hit.w,hit.h);
+          touchNode.setPosition(hit.x+hit.w/2-item.x-item.w/2,-(hit.y+hit.h/2-item.y-item.h/2));
         }else if(item.hit){const tr=node.getComponent(UITransform)!;tr.setContentSize(item.hit.w,item.hit.h);tr.setAnchorPoint((item.x+item.w/2-item.hit.x)/item.hit.w,1-(item.y+item.h/2-item.hit.y)/item.hit.h);}
         groups.push({item,node});
         let tapInside=true;
@@ -484,8 +511,8 @@ export class GameApp extends Component {
           touchNode.on(Node.EventType.TOUCH_END,(event:EventTouch)=>{tapInside=tapInside&&inside(event);this.explorationTouchEnd(event);});
           touchNode.on(Node.EventType.TOUCH_CANCEL,this.explorationTouchEnd,this);
         }
-        if(item.action!=='blocked'&&!item.disabled){
-          const activate=()=>{if(!tapInside||this.explorationSwipe?.dragging||Date.now()<this.explorationClickBlockedUntil)return;const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action!);this.audioUnlocked=true;const cue=this.actionEffect(item.action!,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();};
+        if((item.scrollAction??item.action)!=='blocked'&&!item.disabled){
+          const activate=()=>{if(!item.action||!tapInside||this.explorationSwipe?.dragging||Date.now()<this.explorationClickBlockedUntil)return;const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action);this.audioUnlocked=true;const cue=this.actionEffect(item.action,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();};
           if(touchNode===node)installPressScale(node,activate);
           else{
             const reset=()=>{Tween.stopAllByTarget(node);tween(node).to(.16,{scale:new Vec3(1,1,1)},{easing:'backOut'}).start();};
@@ -503,7 +530,8 @@ export class GameApp extends Component {
       }
     }
     this.lastModal=!!this.model.modal;this.lastToast=this.model.toast;
-    if(key){this.pageCache.set(key,{node:this.content,items,nodes:nodeById,animated:this.animated});while(this.pageCache.size>7){const first=this.pageCache.keys().next().value as string;if(first===key)break;const stale=this.pageCache.get(first)!;stale.node.removeFromParent();stale.node.destroy();this.pageCache.delete(first);}}
+    this.renderedPage={node:this.content,items,nodes:nodeById,animated:this.animated};
+    if(key){this.pageCache.set(key,this.renderedPage);while(this.pageCache.size>7){const first=this.pageCache.keys().next().value as string;if(first===key)break;const stale=this.pageCache.get(first)!;stale.node.removeFromParent();stale.node.destroy();this.pageCache.delete(first);}}
   }
   private refreshCombatHud(){
     if(!this.model.rogue.run||!this.content)return;
@@ -549,7 +577,7 @@ export class GameApp extends Component {
     for(const {node,item,index} of this.animated) {
       const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;if(numeric)node.getComponent(Label)!.string=display;
       if(item.camera){const art=node.getChildByName('ClippedArt');if(art){const c=selectionMotion(item.camera,Date.now());art.setScale(c.scale,c.scale,1);art.setPosition(c.dx,-c.dy);}}
-      if(item.transition){const t=selectionMotion(item.transition,Date.now());const ox=item.transition.originX??item.x+item.w/2,oy=item.transition.originY??item.y+item.h/2;node.setPosition(ox+(item.x+item.w/2-ox)*t.scale+t.dx,-(oy+(item.y+item.h/2-oy)*t.scale+t.dy));node.setScale(t.scale,t.scale,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??1)*255*t.alpha;if(t.done)delete item.transition;}
+      if(item.transition){const t=selectionMotion(item.transition,Date.now());const ox=item.transition.originX??item.x+item.w/2,oy=item.transition.originY??item.y+item.h/2;node.setPosition(ox+(item.x+item.w/2-ox)*t.scale+t.dx,-(oy+(item.y+item.h/2-oy)*t.scale+t.dy));node.setScale(t.scale,t.scale,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??1)*255*t.alpha;if(equipmentEffectPanel(item))this.redrawPanel(node,item);if(t.done)delete item.transition;}
       if(item.motion==='float')node.setPosition(item.x+item.w/2,-(item.y+item.h/2+Math.sin(this.elapsed*2.22)*9));
       if(item.motion==='flame'){const pulse=Math.sin(this.elapsed*6.1+item.x*.11);node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*3.8+index)*2,-(item.y+item.h/2+pulse*5));node.setScale(1+pulse*.075,1-pulse*.09,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??.72)*255*(.78+.22*Math.sin(this.elapsed*5.1+item.x*.17)**2);}
       if(item.motion==='cloud') node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*(0.04+index*0.015)+index)*70,-(item.y+item.h/2));

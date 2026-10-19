@@ -1,5 +1,5 @@
 import {Element} from '../ui/HomeView';
-import {Disciple,ActivityState,RECRUIT_RULES} from './DiscipleData';
+import {Disciple,ActivityState,PATHS,RECRUIT_RULES} from './DiscipleData';
 import {CultivationState,initialCultivation,readyToBreakthrough,realmName} from '../progression/RealmData';
 import {Page,ink,jade,muted,portrait,motto} from './DiscipleTheme';
 
@@ -30,7 +30,7 @@ export function approvedRoster(visible:Disciple[],height:number,pageCount:number
   p.text('roster-count',`门下弟子 ${totalCount} / ${RECRUIT_RULES.capacity} 人`,91,top+142,345,42,25,ink,'left');
   p.rule('roster-count-rule',69,top+184,244);
   if(visible.length!==totalCount)p.text('roster-filter-count',`筛得 ${visible.length} 人`,533,top+150,146,30,20,muted);
-  ['全部','剑修','儒修','御兽'].forEach((name,i)=>control(p,'roster-filter-'+i,name,56+i*164,top+201,150,54,pathFilter===name,'filter:'+name,27));
+  ['全部',...PATHS].forEach((name,i)=>control(p,'roster-filter-'+i,name,56+i*220,top+201,204,54,pathFilter===name,'filter:'+name,27));
   control(p,'roster-sort',sort+' ▾',65,top+265,143,42,false,'sort',23);
   ['可突破','空闲','游历中'].forEach((name,i)=>control(p,'roster-state-'+i,name,225+i*157,top+265,143,42,stateFilter===name,'filter:'+name,22));
   visible.slice(page*4,page*4+4).forEach((d,i)=>{

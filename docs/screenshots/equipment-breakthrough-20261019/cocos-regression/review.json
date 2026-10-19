@@ -1,0 +1,800 @@
+{
+  "build": "http://127.0.0.1:4173/build/web-equipment-breakthrough/index.html",
+  "errors": [],
+  "missing": [],
+  "glyphWarnings": [],
+  "reviews": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "detail-default",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 70,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 52.63803680981595,
+          "actual": 52.63803680981595
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 21.932515337423315,
+          "actual": 21.932515337423315
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        }
+      ],
+      "equipmentSprites": 11
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "upgrade",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 19,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备养成",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 40.67484662576687,
+          "actual": 40.67484662576687
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "消耗 60 灵石 · 升级",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        }
+      ],
+      "equipmentSprites": 1
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "breakthrough",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 19,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备突破",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 40.67484662576687,
+          "actual": 40.67484662576687
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "突破至 良品",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        }
+      ],
+      "equipmentSprites": 2
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "breakthrough-success",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 27,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备养成",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 40.67484662576687,
+          "actual": 40.67484662576687
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "消耗 150 灵石 · 升级",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        },
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 39.818000000000005,
+          "actual": 39.818000000000005
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 44.448,
+          "actual": 44.448
+        }
+      ],
+      "equipmentSprites": 2
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "six-rarities-artifact",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 75,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 52.63803680981595,
+          "actual": 52.63803680981595
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 21.932515337423315,
+          "actual": 21.932515337423315
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-artifact-name",
+          "text": "青冥剑匣",
+          "requested": 23.128834355828218,
+          "actual": 23.128834355828218
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        }
+      ],
+      "equipmentSprites": 11
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 600
+      },
+      "label": "dismiss-protected",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1200,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 82,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 34.29447852760736,
+          "actual": 34.29447852760736
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 52.63803680981595,
+          "actual": 52.63803680981595
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 21.932515337423315,
+          "actual": 21.932515337423315
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 20,
+          "actual": 20
+        },
+        {
+          "id": "detail-artifact-name",
+          "text": "青冥剑匣",
+          "requested": 23.128834355828218,
+          "actual": 23.128834355828218
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 24.723926380368095,
+          "actual": 24.723926380368095
+        }
+      ],
+      "equipmentSprites": 11
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "detail-default",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 70,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 66,
+          "actual": 66
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 27.500000000000004,
+          "actual": 27.500000000000004
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 31,
+          "actual": 31
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 31,
+          "actual": 31
+        }
+      ],
+      "equipmentSprites": 11
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "upgrade",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 19,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备养成",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 51,
+          "actual": 51
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "消耗 60 灵石 · 升级",
+          "requested": 31,
+          "actual": 31
+        }
+      ],
+      "equipmentSprites": 1
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "breakthrough",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 19,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 51,
+          "actual": 51
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "突破至 良品",
+          "requested": 31,
+          "actual": 31
+        }
+      ],
+      "equipmentSprites": 2
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "breakthrough-success",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": "weapon",
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 27,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "装备养成",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-name",
+          "text": "青锋剑",
+          "requested": 51,
+          "actual": 51
+        },
+        {
+          "id": "equipment-confirm-label",
+          "text": "消耗 150 灵石 · 升级",
+          "requested": 31,
+          "actual": 31
+        },
+        {
+          "id": "equipment-breakthrough-heading",
+          "text": "装备突破",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "equipment-breakthrough-stage",
+          "text": "突破成功",
+          "requested": 48,
+          "actual": 48
+        }
+      ],
+      "equipmentSprites": 2
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "six-rarities-artifact",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 75,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 66,
+          "actual": 66
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 27.500000000000004,
+          "actual": 27.500000000000004
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-artifact-name",
+          "text": "青冥剑匣",
+          "requested": 29,
+          "actual": 29
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 31,
+          "actual": 31
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 31,
+          "actual": 31
+        }
+      ],
+      "equipmentSprites": 11
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "dismiss-protected",
+      "issues": [],
+      "startupError": "",
+      "screen": "disciple",
+      "slot": null,
+      "height": 1623.076923076923,
+      "atlas": {
+        "width": 1024,
+        "height": 1024
+      },
+      "liveLabels": 82,
+      "headlines": [
+        {
+          "id": "disciple-header-title",
+          "text": "弟子详情",
+          "requested": 43,
+          "actual": 43
+        },
+        {
+          "id": "detail-name",
+          "text": "云衡",
+          "requested": 66,
+          "actual": 66
+        },
+        {
+          "id": "detail-dismiss-label",
+          "text": "遣散弟子",
+          "requested": 27.500000000000004,
+          "actual": 27.500000000000004
+        },
+        {
+          "id": "detail-equipment-weapon-name",
+          "text": "青锋剑",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-robe-name",
+          "text": "云纹道袍",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-trousers-name",
+          "text": "流云下装",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-shoulders-name",
+          "text": "玄玉护肩",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-gloves-name",
+          "text": "灵丝手套",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-equipment-boots-name",
+          "text": "踏云履",
+          "requested": 24,
+          "actual": 24
+        },
+        {
+          "id": "detail-artifact-name",
+          "text": "青冥剑匣",
+          "requested": 29,
+          "actual": 29
+        },
+        {
+          "id": "detail-cultivate-label",
+          "text": "修行培养",
+          "requested": 31,
+          "actual": 31
+        },
+        {
+          "id": "detail-growth-label",
+          "text": "使用丹药",
+          "requested": 31,
+          "actual": 31
+        }
+      ],
+      "equipmentSprites": 11
+    }
+  ]
+}
