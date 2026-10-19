@@ -6,56 +6,130 @@ import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
 import {realmName} from '../progression/RealmData';
 import {discipleArt} from '../disciple/DiscipleDossier';
 import {timeLabel} from '../alchemy/AlchemyData';
-import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
+import {alchemyIconCrop,alchemyIconImage} from '../alchemy/AlchemyIcons';
 import {ExplorationCanvas,exploreInsets,exploreCutout,explorationScrollMarker,EXPLORE_INK as INK,EXPLORE_MUTED as MUTED} from './ExplorationTheme';
 
 /** The frame stays anchored while the travel painting can unfold on short screens. */
-export function explorationShell(top:number,height:number,stones:number,herbs:number,map:number):Element[]{
+export function explorationShell(top:number,height:number,stones:number,herbs:number,map:number,crystals=0,preparationBottom?:number):Element[]{
  const p=new ExplorationCanvas(),inset=exploreInsets(top,height);
  p.panel('module-scene-bg',0,0,750,height,'#CCDCD8');
- p.image('world-map-fill',REGION_ART[map],0,0,750,height,undefined,'cover');
- p.image('world-map-art',REGION_ART[map],0,0,750,height,undefined,'cover');
+ if(preparationBottom!==undefined){
+  const {rect,crop}=prepareGeometry(top,preparationBottom),foregroundY=rect.y+rect.h;
+  // Adjacent source slices meet at the same pixel boundary, behind all controls.
+  p.image('world-map-fill',REGION_ART[map],0,0,750,rect.y,{x:0,y:0,w:1,h:crop.y},'stretch');
+  p.image('world-map-art',REGION_ART[map],rect.x,rect.y,rect.w,rect.h,crop,'stretch');
+  p.image('world-map-foreground',REGION_ART[map],0,foregroundY,750,Math.max(1,height-foregroundY),{x:0,y:crop.y+crop.h,w:1,h:1-crop.y-crop.h},'stretch');
+ }else{
+  p.image('world-map-fill',REGION_ART[map],0,0,750,height,undefined,'cover');
+  p.image('world-map-art',REGION_ART[map],0,0,750,height,undefined,'cover');
+ }
  p.ornament('module-header-art','jadeButton',-18,inset.headerY,476,130);
  p.panel('module-back',22,inset.headerY+24,79,72,'#FFFFFF00',undefined,'nav:home');
  p.text('module-back-label','‹',28,inset.headerY+23,64,70,66,'#F8E5B9');
  p.text('module-title','山河游历',104,inset.headerY+28,279,63,48,'#FFF1CD','brush','left');
  const y=inset.resourceY;
- const bar=p.panel('module-resources',34,y,560,45,'#214F46C7',undefined,undefined,20);bar.gradient=['#214F46D4','#214F46A8'];
- p.image('module-stone-icon','alchemyItems',48,y+2,37,39,alchemyIconCrop('spirit_stone'));
- p.text('module-stone','灵石 '+stones,90,y+3,235,37,25,'#FFF4DA','roster','left');
- p.panel('module-resource-rule',322,y+10,1,25,'#D5C193A8');
- p.push({id:'module-herb-icon',kind:'icon',icon:'herb',x:349,y:y+7,w:32,h:32,color:'#BBD395'});
- p.text('module-herb','灵草 '+herbs,392,y+3,182,37,25,'#FFF4DA','roster','left');
+ p.image('module-stone-icon','alchemyItems',50,y,43,43,alchemyIconCrop('spirit_stone'));
+ p.text('module-stone',String(stones),100,y+2,188,39,28,INK,'roster','left');
+ p.push({id:'module-herb-icon',kind:'icon',icon:'herb',x:306,y:y+3,w:38,h:38,color:'#426A42'});
+ p.text('module-herb',String(herbs),354,y+2,155,39,28,INK,'roster','left');
+ p.image('module-crystal-icon',alchemyIconImage('spirit_crystal'),544,y,43,43,alchemyIconCrop('spirit_crystal'));
+ p.text('module-crystal',String(crystals),595,y+2,125,39,28,INK,'roster','left');
  return p.e;
+}
+
+function prepareGeometry(top:number,bottom:number){
+ const inset=exploreInsets(top,bottom),available=bottom-inset.bodyTop;
+ const compact=available<1030,cardH=Math.max(176,Math.min(294,available*.205));
+ const footerY=bottom-(compact?134:151),companionH=compact?102:116,summaryH=compact?116:138;
+ const companionY=footerY-companionH-9,summaryY=companionY-summaryH-12,routeY=summaryY-cardH-12;
+ const tabsH=compact?108:128,mapTop=inset.bodyTop+tabsH+6,mapBottom=routeY+13;
+ const crop=EXPLORE_SCENE_CROP,rect={x:0,y:mapTop-15,w:750,h:Math.max(90,mapBottom-mapTop+30)};
+ return {inset,compact,cardH,footerY,companionH,summaryH,companionY,summaryY,routeY,tabsH,mapTop,mapBottom,crop,rect};
+}
+
+/** Preparation fits the viewport; extra height belongs to the landscape. */
+function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number):Element[]{
+ const {inset,compact,cardH,footerY,companionH,summaryH,companionY,summaryY,routeY,tabsH,mapTop,mapBottom,crop,rect}=prepareGeometry(top,bottom);
+ const p=new ExplorationCanvas(),routeIndex=store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex],traveler=store.disciples.find(store.state.squad[0]);
+ const scene=exploreMapScene(store,map,routeIndex,now,0,1,{mapTop,mapBottom,titleY:0,tabsY:inset.bodyTop,showTabs:false,showTitle:false,backgroundRect:rect,backgroundCrop:crop,backgroundFit:'stretch'});
+ scene.elements.forEach(item=>p.push(item));
+ MAPS.forEach((m,i)=>{
+  const x=7+i*184,chosen=i===map,locked=traveler?!!store.explorationRequirement(i,traveler.id):!store.disciples.state.disciples.some(d=>!store.explorationRequirement(i,d.id));
+  p.ornament('map-art-'+i,chosen||locked?'jadeCard':'ivoryCard',x,inset.bodyTop,182,tabsH);
+  p.panel('map-'+i,x+10,inset.bodyTop+10,162,tabsH-20,'#FFFFFF00',undefined,'map:'+i);
+  const color=locked?'#C5BD91':chosen?'#FFF0C8':INK;
+  p.text('map-name-'+i,m.name,x+24,inset.bodyTop+tabsH*.29,134,30,26,color,'brush');
+  p.text('map-realm-'+i,m.realm,x+22,inset.bodyTop+tabsH*.58,138,27,20,locked?'#BDAE81':chosen?'#F0DAB0':MUTED);
+  if(locked){
+   p.panel('map-lock-loop-'+i,x+84,inset.bodyTop+4,14,15,'#FFFFFF00','#E5CA83',undefined,7).strokeWidth=2;
+   p.panel('map-lock-'+i,x+80,inset.bodyTop+13,22,17,'#DEC47E',undefined,undefined,4);
+   p.panel('map-lock-key-'+i,x+90,inset.bodyTop+18,3,7,'#35594D');
+  }
+ });
+ EXPLORATION_ROUTES.forEach((r,i)=>{
+  const x=2+i*249,chosen=i===routeIndex,y=routeY-(chosen?5:0);
+  p.ornament('route-art-'+i,chosen?'jadeCard':'ivoryCard',x,y,247,cardH);
+  if(chosen){
+   const face=p.panel('route-selected-paper',x+48,y+cardH*.19,151,cardH*.64,'#FBF0D7','#E5CB89',undefined,6);
+   face.points=[0,.08,.2,.08,.5,0,.8,.08,1,.08,1,.94,.90,1,.1,1,0,.94];
+  }
+  const nameY=y+cardH*.20,imageY=y+cardH*.40,imageH=cardH*.43;
+  p.text('route-name-'+i,r.name.replace('路线',''),x+46,nameY,156,compact?36:47,compact?32:40,INK,'brush');
+  p.image('route-scene-'+i,REGION_ART[map],x+49,imageY,150,imageH,{x:.06+i*.20,y:.30+i*.08,w:.48,h:.28},'cover');
+  p.panel('route-scene-frame-'+i,x+49,imageY,150,imageH,'#FFFFFF00',chosen?'#EACD7A':'#C5A972');
+  p.panel('route-'+i,x+23,routeY+cardH*.16,201,cardH*.72,'#FFFFFF00',undefined,chosen?'explore:route-detail':'route:'+i);
+ });
+ const paper=(id:string,y:number,h:number)=>{
+  p.panel(id,35,y,680,h,'#F8F0DEFA','#BC9D63',undefined,7);
+  p.panel(id+'-inner',40,y+5,670,h-10,'#FFFFFF00','#DBC99C',undefined,4);
+  for(const [i,x,yy] of [[0,47,y+10],[1,696,y+10],[2,47,y+h-17],[3,696,y+h-17]]){
+   const jewel=p.panel(id+'-corner-'+i,x,yy,7,7,'#C8A667');jewel.points=[.5,0,1,.5,.5,1,0,.5];
+  }
+ };
+ paper('explore-selected-paper',summaryY,summaryH);
+ p.image('explore-selected-scene',REGION_ART[map],52,summaryY+14,100,summaryH-28,{x:.06+routeIndex*.20,y:.30+routeIndex*.08,w:.48,h:.28},'cover');
+ p.text('explore-selected-name',route.name.replace('路线',''),172,summaryY+13,121,40,34,INK,'brush','left');
+ p.text('explore-selected-time',route.minutes+'分 · '+route.nodes+'处',302,summaryY+16,230,35,28,INK,'roster','left');
+ p.text('explore-selected-more','详情 ›',591,summaryY+17,95,32,23,MUTED);
+ p.panel('explore-selected-rule',172,summaryY+summaryH*.49,514,1,'#D9C7A26B');
+ const statsY=summaryY+summaryH*.57;
+ p.text('explore-selected-risk','风险 '+Math.round(route.risk*100)+'%',172,statsY,160,32,26,'#B6382B','roster','left');
+ p.text('explore-selected-reward','收获 ×'+route.rewardMultiplier.toFixed(2),343,statsY,166,32,25,INK,'roster','left');
+ p.text('explore-selected-rare','稀有 ×'+route.rareMultiplier.toFixed(2),523,statsY,166,32,25,INK,'roster','left');
+ p.panel('explore-route-details-hit',35,summaryY,680,summaryH,'#FFFFFF00',undefined,'explore:route-detail');
+ paper('explore-companion-paper',companionY,companionH);
+ const faceSize=companionH-14;
+ p.panel('explore-traveler-frame',47,companionY+5,faceSize+4,faceSize+4,'#E4D5AC','#B79956',undefined,(faceSize+4)/2).strokeWidth=2;
+ if(traveler){
+  const face=p.image('explore-traveler-portrait',discipleArt(traveler),49,companionY+7,faceSize,faceSize,{x:.1,y:.01,w:.55,h:.37},'cover');face.clipShape='ellipse';
+ }else p.text('explore-empty-companion-caption','待选',49,companionY+26,faceSize,40,26,MUTED,'brush');
+ p.text('explore-traveler-heading','出行弟子',165,companionY+18,124,34,25,MUTED,'roster','left');
+ p.text('explore-traveler-name',traveler?.name??'尚未选择',293,companionY+13,225,41,33,INK,'brush','left');
+ p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck:'择一位弟子，共赴山河',165,companionY+58,365,31,24,INK,'roster','left');
+ p.button('explore-traveler-choose',traveler?'更换':'选择',535,companionY+(companionH-87)/2,174,87,'squad:0',false,29);
+ const busy=traveler&&store.busy(traveler.id),requirement=traveler?store.explorationRequirement(map,traveler.id):'';
+ p.ornament('explore-footer-cloud','cloud',-28,footerY+13,806,142,.7);
+ p.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':'启程游历',42,footerY,666,compact?131:145,!traveler||busy?'squad:0':requirement?'explore:requirement':'explore:start',false,compact?43:49);
+ return [explorationScrollMarker('prepare',inset.bodyTop,bottom,bottom-inset.bodyTop),...p.e];
 }
 
 /** Real terrain and controls share one uncompressed coordinate system. */
 export function formalExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number,exploreAt=0):Element[]{
+ if(!store.state.expedition)return prepareExplore(store,top+52,bottom,now,map);
  const insets=exploreInsets(top+52,bottom),p=new ExplorationCanvas(insets.bodyTop,true),footer=new ExplorationCanvas();
- const job=store.state.expedition,selected=job?.map??map,routeIndex=job?.route??store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex];
- const traveler=store.disciples.find(job?.ids[0]??store.state.squad[0]),seconds=job?Math.max(0,Math.ceil((job.endsAt-now)/1000)):0;
+ const job=store.state.expedition,selected=job.map,routeIndex=job.route,route=EXPLORATION_ROUTES[routeIndex];
+ const traveler=store.disciples.find(job.ids[0]),seconds=Math.max(0,Math.ceil((job.endsAt-now)/1000));
  const visibleH=insets.bodyBottom-insets.bodyTop;
- const routeY=Math.max(555,Math.min(785,visibleH-342)),companionY=routeY+380;
- const bodyH=job?Math.max(1230,visibleH):companionY+298,extra=job?bodyH-1230:0;
- const mapTop=p.origin+(job?165:235),mapBottom=p.origin+(job?795+extra:routeY+5);
+ const bodyH=Math.max(1230,visibleH),extra=bodyH-1230;
+ const mapTop=p.origin+165,mapBottom=p.origin+795+extra;
  const rect={x:0,y:mapTop-60,w:750,h:mapBottom-mapTop+120},crop=EXPLORE_SCENE_CROP;
  const zoom=Math.max(rect.w/(853*crop.w),rect.h/(1844*crop.h)),fullW=853*zoom,fullH=1844*zoom;
  const background={x:rect.x+(rect.w-853*crop.w*zoom)/2-crop.x*fullW,y:rect.y+(rect.h-1844*crop.h*zoom)/2-crop.y*fullH,w:fullW,h:fullH};
- const scene=exploreMapScene(store,selected,routeIndex,now,0,1,{mapTop,mapBottom,titleY:p.origin+(job?0:124),tabsY:p.origin,showTabs:false,showTitle:false,backgroundRect:rect,backgroundCrop:crop});
+ const scene=exploreMapScene(store,selected,routeIndex,now,0,1,{mapTop,mapBottom,titleY:p.origin,tabsY:p.origin,showTabs:false,showTitle:false,backgroundRect:rect,backgroundCrop:crop});
  // Soft, painted clouds sit behind lettering; they do not turn the scene into a white panel.
- p.ornament('explore-title-cloud','cloud',-48,job?-62:87,650,240,.75);
- if(!job){
-  MAPS.forEach((m,i)=>{
-   const x=7+i*184,chosen=i===selected;
-   p.ornament('map-art-'+i,chosen?'jadeCard':'ivoryCard',x,0,182,122);
-   p.panel('map-'+i,x+10,10,162,94,'#FFFFFF00',undefined,'map:'+i);
-   p.text('map-name-'+i,m.name,x+29,37,124,32,26,chosen?'#FFF0C8':INK,'brush');
-   p.text('map-realm-'+i,m.realm,x+29,72,124,27,21,chosen?'#F0DAB0':MUTED);
-  });
- }
- const titleY=job?8:130;
- p.text('explore-landscape-title',MAPS[selected].name,39,titleY,job?490:650,101,82,INK,'brush','left');
- p.text('explore-landscape-subtitle',job?`${route.name} · ${route.nodes}处机缘`:MAPS[selected].subtitle,49,titleY+101,525,38,27,INK,'roster','left');
+ p.ornament('explore-title-cloud','cloud',-48,-62,650,240,.75);
+ p.text('explore-landscape-title',MAPS[selected].name,39,8,490,101,82,INK,'brush','left');
+ p.text('explore-landscape-subtitle',`${route.name} · ${route.nodes}处机缘`,49,109,525,38,27,INK,'roster','left');
  scene.elements.forEach(item=>p.push(item));
  if(job){
   p.panel('explore-clock-cord',639,-12,2,39,'#BFA068');
@@ -76,37 +150,6 @@ export function formalExplore(store:AdventureStore,top:number,bottom:number,now:
   p.push({id:'explore-earned-herb-art',kind:'icon',icon:'herb',x:448,y:p.origin+letterY+225,w:28,h:28,color:'#4A765A'});
   p.text('explore-live-loot-herb','灵草 '+earnedHerbs,484,letterY+222,153,33,25,INK,'roster','left');
   p.text('explore-main-status',seconds?'游历仍在继续，可稍后归来查看':'行囊已满，此行见闻皆已记下',65,1174+extra,620,37,25,INK);
- }else{
-  p.ornament('explore-route-cloud','cloud',-24,routeY-60,793,410,.88);
-  EXPLORATION_ROUTES.forEach((r,i)=>{
-   const x=2+i*249,chosen=i===routeIndex,y=routeY+(chosen?-14:0);
-   p.ornament('route-art-'+i,chosen?'jadeCard':'ivoryCard',x,y,247,330);
-   p.panel('route-'+i,x+23,routeY+28,201,274,'#FFFFFF00',undefined,'route:'+i);
-   p.text('route-name-'+i,r.name.replace('路线',''),x+45,y+56,156,49,40,chosen?'#FFF0C8':INK,'brush');
-   p.image('route-scene-'+i,REGION_ART[selected],x+54,y+108,140,54,{x:.06+i*.20,y:.30+i*.08,w:.48,h:.28},'cover');
-   p.panel('route-time-wash-'+i,x+47,y+166,152,126,chosen?'#17463DEB':'#FBF2DEEB');
-   p.text('route-time-'+i,r.minutes+'分 · '+r.nodes+'处',x+48,y+168,150,29,24,chosen?'#FFF0C8':INK);
-   p.text('route-risk-'+i,'风险 '+Math.round(r.risk*100)+'%',x+45,y+201,156,29,25,chosen?'#F8D69D':'#944F39');
-   p.text('route-reward-'+i,'收获 ×'+r.rewardMultiplier.toFixed(2),x+45,y+235,156,28,24,chosen?'#F6EACB':INK);
-   p.text('route-rare-'+i,'稀有 ×'+r.rareMultiplier.toFixed(2),x+45,y+263,156,28,24,chosen?'#E0D3AE':MUTED);
-  });
-  p.panel('explore-route-details-hit',543,routeY+328,174,46,'#FFFFFF00',undefined,'explore:routes');
-  p.text('explore-route-details-label','路线详解 ›',545,routeY+334,166,32,24,INK);
-  p.ornament('explore-companion-cloud','cloud',115,companionY-12,661,310,.92);
-  if(traveler)p.image('explore-traveler-portrait',exploreCutout(discipleArt(traveler)),-30,companionY-53,318,333);
-  else{
-   p.ornament('explore-empty-companion','pendant',61,companionY-14,119,202);
-   p.text('explore-empty-companion-caption','待\n君',95,companionY+56,47,76,26,INK,'brush');
-  }
-  p.text('explore-traveler-heading','同行弟子',279,companionY+39,271,33,24,MUTED,'roster','left');
-  p.text('explore-traveler-name',traveler?.name??'待择同游之人',278,companionY+75,430,58,traveler?49:39,INK,'brush','left');
-  p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck:'择一位弟子，共赴山河',280,companionY+139,427,33,25,INK,'roster','left');
-  p.button('explore-traveler-choose',traveler?'更换 ›':'选弟子 ›',497,companionY+174,244,79,'squad:0',false,26);
-  const busy=traveler&&store.busy(traveler.id),requirement=traveler?store.explorationRequirement(selected,traveler.id):'';
-  p.text('explore-risk-note',requirement?'此境需更高修为，可更换弟子或游历地区':'每处机缘独立判险，失利仅影响该处收获',128,companionY+260,575,30,22,requirement?'#935F43':MUTED);
-  footer.ornament('explore-footer-cloud','cloud',-28,insets.footerY-20,806,260,.98);
-  footer.text('explore-footer-selection',traveler?`${traveler.name} · ${route.name} · 风险 ${Math.round(route.risk*100)}%`:`${route.name} · 风险 ${Math.round(route.risk*100)}% · 待选弟子`,60,insets.footerY+33,630,30,23,INK);
-  footer.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':'启程游历',42,insets.footerY+55,666,139,!traveler||busy?'squad:0':requirement?'explore:requirement':'explore:start',false,49);
  }
  if(job){
   footer.ornament('explore-footer-cloud','cloud',-28,insets.footerY-20,806,260,.98);
@@ -115,5 +158,5 @@ export function formalExplore(store:AdventureStore,top:number,bottom:number,now:
  }
  footer.text('explore-scroll-hint','',206,insets.footerY+5,338,25,21,MUTED);
  if(job&&exploreAt&&now-exploreAt<1000){const pt=scene.points[0];p.push({id:'explore-depart-light-0',kind:'icon',icon:'lotus',x:pt.x-20,y:pt.y-20,w:40,h:40,color:'#F4D58E',transition:{at:exploreAt,duration:1000,dy:55,fade:true}});}
- return [explorationScrollMarker(job?'active:'+job.startedAt:'prepare',insets.bodyTop,insets.bodyBottom,bodyH,background),...p.e,...footer.e];
+ return [explorationScrollMarker('active:'+job.startedAt,insets.bodyTop,insets.bodyBottom,bodyH,background),...p.e,...footer.e];
 }

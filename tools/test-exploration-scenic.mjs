@@ -12,11 +12,11 @@ try{
   const imageKeys=new Set();
   for(let map=0;map<4;map++)for(let route=0;route<3;route++){
    act(h,'map:'+map);act(h,'route:'+route);const items=bounds(h);imageKeys.add(items.find(e=>e.id==='world-map-art').image);
-   assert.equal(items.filter(e=>e.action?.startsWith('map:')).length,4);assert.equal(items.filter(e=>/^route-[0-2]$/.test(e.id)).length,3); const scrollBefore=h.explorationScroll; h.scrollExploration(9999); const lower=bounds(h); assert.equal(lower.filter(e=>e.action?.startsWith('route:')).length,3); h.scrollExploration(scrollBefore-h.explorationScroll);
+   assert.equal(items.filter(e=>e.action?.startsWith('map:')).length,4);assert.equal(items.filter(e=>/^route-[0-2]$/.test(e.id)).length,3);assert.equal(h.scrollExploration(9999),false,'preparation remains on one screen');
    assert.equal(items.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);assert.ok(!items.some(e=>e.id.startsWith('explore-node-number')));
   }
   assert.equal(imageKeys.size,4);
-  act(h,'explore:routes');assert.equal(h.modal.title,'游历路线');assert.ok(h.modal.body.includes('风险27%'));act(h,'close');
+  act(h,'explore:routes');assert.equal(h.modal.explorationRoute.route,2);assert.equal(h.layout().find(e=>e.id==='modal-route-risk')?.text,'27%');act(h,'explore:route-close');
   act(h,'map:0');act(h,'route:1');act(h,'explore:start');const job=h.adventure.state.expedition;assert.ok(job);
   let items=bounds(h);assert.ok(!items.some(e=>/^map-|^route-/.test(e.id)));assert.ok(items.some(e=>e.id==='explore-clock-value'));assert.ok(items.some(e=>e.action==='journal:open'));
   assert.ok(!items.some(e=>e.action==='explore:collect'));act(h,'journal:open');assert.equal(h.journalOpen,true);act(h,'journal:close');

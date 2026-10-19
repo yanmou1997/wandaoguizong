@@ -21,7 +21,7 @@ export interface ExploreMapOptions {
  mapTop:number;mapBottom:number;titleY:number;tabsY:number;
  viewportHeight?:number;showTabs?:boolean;showTitle?:boolean;showLocation?:boolean;
  /** Match the region image's cover viewport and crop exactly to pin paths to terrain. */
- backgroundRect?:Rect;backgroundCrop?:Rect;
+ backgroundRect?:Rect;backgroundCrop?:Rect;backgroundFit?:'cover'|'stretch';
 }
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const bound=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
@@ -48,7 +48,8 @@ export function exploreNodeName(map:number,route:number,index:number){
 }
 
 /** Same centre-cover calculation used by Canvas and Cocos image rendering. */
-export function projectExploreTerrain(point:Point,viewport:Rect,crop:Rect=EXPLORE_SCENE_CROP):Point{
+export function projectExploreTerrain(point:Point,viewport:Rect,crop:Rect=EXPLORE_SCENE_CROP,fit:'cover'|'stretch'='cover'):Point{
+ if(fit==='stretch')return {x:viewport.x+(point.x-crop.x)/crop.w*viewport.w,y:viewport.y+(point.y-crop.y)/crop.h*viewport.h};
  const sourceW=853*crop.w,sourceH=1844*crop.h,zoom=Math.max(viewport.w/sourceW,viewport.h/sourceH);
  return {x:viewport.x+(viewport.w-sourceW*zoom)/2+(point.x-crop.x)*853*zoom,
   y:viewport.y+(viewport.h-sourceH*zoom)/2+(point.y-crop.y)*1844*zoom};
@@ -93,7 +94,7 @@ export function exploreMapScene(store:AdventureStore,selected:number,routeIndex:
   const subtitle=text('explore-landscape-subtitle',job?`${route.name} · ${route.nodes}处机缘`:area.subtitle,{x:46,y:titleY+80,w:530,h:34},26);subtitle.align='left';
  }
  const terrain=TERRAIN[selected].map(([x,y])=>({x,y}));
- const project=(p:Point):Point=>options?.backgroundRect?projectExploreTerrain(p,options.backgroundRect,options.backgroundCrop):
+ const project=(p:Point):Point=>options?.backgroundRect?projectExploreTerrain(p,options.backgroundRect,options.backgroundCrop,options.backgroundFit):
   {x:p.x*750,y:mapTop+(p.y-.22)/.50*(mapBottom-mapTop)};
  const knots=terrain.map(project),indices=ROUTE_NODES[routeIndex],points=indices.map(i=>knots[TERRAIN_NODE_INDICES[i]]);
  const journeyPoints=[knots[0],...points];
@@ -165,9 +166,11 @@ export function animateExploreMap(items:Element[],change:ExploreSwitch|null,now:
  if(change.kind==='map'){
   // The projection stays stable: the scenery fades, while its terrain never slides
   // away from the live path and labels during rapid destination changes.
-  art.camera={at:change.at,duration:EXPLORE_SWITCH_MS,scale:1.035,dx:change.to>change.from?5:-5,dy:3};
-  const previous:Element={...art,id:'explore-map-outgoing',image:REGION_ART[change.from],camera:undefined,transition:{at:change.at,duration:480,exit:true}};
-  if(now-change.at<480)items.splice(items.indexOf(art)+1,0,previous);
+  art.camera=undefined;
+  if(now-change.at<480)for(const layer of items.filter(item=>['world-map-fill','world-map-art','world-map-foreground'].includes(item.id))){
+   const previous:Element={...layer,id:layer===art?'explore-map-outgoing':'explore-map-outgoing-'+layer.id,image:REGION_ART[change.from],camera:undefined,transition:{at:change.at,duration:480,exit:true}};
+   items.splice(items.indexOf(layer)+1,0,previous);
+  }
  }
  for(const item of items){
   if(item.id.startsWith('explore-node-')||item.id.startsWith('explore-path-')){

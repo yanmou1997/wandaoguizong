@@ -4,7 +4,7 @@ const out=await build({stdin:{contents:`export * from './assets/scripts/home/Hom
 const {HomeController,cultivationFromLevel,selectionMotion}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const game=new HomeController(1624,185,65,storage);game.screen='exploration';
-const scenes=new Set(),controls=()=>game.layout().filter(e=>e.action?.startsWith('map:')||e.action?.startsWith('route:')).map(e=>({id:e.id,x:e.x,y:e.y,w:e.w,h:e.h}));
+const scenes=new Set(),controls=()=>game.layout().filter(e=>/^map-[0-3]$|^route-[0-2]$/.test(e.id)).map(e=>({id:e.id,x:e.x,y:e.y,w:e.w,h:e.h}));
 const fixed=controls();
 for(let map=0;map<4;map++){
  game.activate('map:'+map);const items=game.layout();scenes.add(items.find(e=>e.id==='world-map-art').image);

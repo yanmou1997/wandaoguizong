@@ -19,12 +19,13 @@ const shell=(game,expectedBack='nav:home')=>{
  const backdrop=item(game,game.screen==='exploration'?'world-map-art':'module-scene-bg');
  if(game.screen==='exploration'){
   assert.equal(backdrop.image,['explorationQingyun','explorationForest','explorationRuins','explorationAbyss'][game.adventure.state.expedition?.map??game.exploreMap]);
-  assert.equal(backdrop.w/backdrop.h,853/1844,'terrain painting retains its natural aspect ratio');
+  if(game.adventure.state.expedition)assert.equal(backdrop.w/backdrop.h,853/1844,'running journey terrain retains its natural aspect ratio');
+  else for(const node of elements.filter(e=>/^explore-node-\d+$/.test(e.id)))assert.ok(contains(backdrop,node),'preparation keeps route nodes inside the adapted terrain');
   assert.ok(backdrop.x<=0&&backdrop.x+backdrop.w>=750,'terrain painting covers the width');
  }else assert.deepEqual({kind:backdrop.kind,image:backdrop.image,x:backdrop.x,y:backdrop.y,w:backdrop.w,h:backdrop.h},{kind:'image',image:'discipleLandscape',x:0,y:0,w:750,h:game.height},'the landscape must reach every screen edge');
  assert.equal(item(game,'module-back').action,expectedBack);
- assert.equal(item(game,'module-stone').text,'灵石 '+game.alchemy.state.stones);
- assert.equal(item(game,'module-herb').text,'灵草 '+game.alchemy.state.herbs);
+ assert.equal(item(game,'module-stone').text,(game.screen==='exploration'?'':'灵石 ')+game.alchemy.state.stones);
+ assert.equal(item(game,'module-herb').text,(game.screen==='exploration'?'':'灵草 ')+game.alchemy.state.herbs);
  for(const e of elements.filter(e=>e.action&&e.action!=='blocked')){
   const hit=e.hit??e;assert.ok(hit.w>0&&hit.h>0&&hit.x>=0&&hit.x+hit.w<=750.1&&hit.y>=0&&hit.y+hit.h<=game.height-game.bottom+.1,`${game.screen}: ${e.id} leaves the usable viewport`);
  }

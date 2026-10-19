@@ -51,29 +51,58 @@ function assertLimits(h){
 try{
  for(const height of [1200,1334,1624,1800]){
   const h=fresh(height);
+  h.alchemy.state.stones=30335+height;h.alchemy.state.herbs=843;h.alchemy.state.materials.spirit_crystal=15;
   for(let selected=0;selected<3;selected++){
    act(h,'route:'+selected);let items=scroll(h,-1e7);
-   const cloud=items.find(e=>e.id==='explore-footer-cloud'),bounds=h.explorationScrollBounds;
-   assert.ok(cloud.y-bounds.bottom>=8,'content clears the painted footer cloud by 8 px (28 px before footer origin)');
-   const footer=items.find(e=>e.id==='explore-footer-selection'),fixedButton=items.find(e=>e.id==='explore-main');
+   const fixedButton=items.find(e=>e.id==='explore-main');
    const expected=EXPLORATION_ROUTES[selected];
-   assert.ok(footer.text.includes(expected.name)&&footer.text.includes('风险 '+Math.round(expected.risk*100)+'%'),'fixed footer matches the selected route risk');
+   const value=id=>items.find(e=>e.id===id)?.text;
+   assert.equal(value('module-stone'),String(h.alchemy.state.stones));
+   assert.equal(value('module-herb'),String(h.alchemy.state.herbs));
+   assert.equal(value('module-crystal'),String(h.alchemy.state.materials.spirit_crystal));
+   assert.ok(!items.some(e=>e.id==='module-resources'),'resources no longer have a shared colored backing');
+   assert.equal(h.explorationScrollBounds.max,0,height+': preparation fits on the first screen');
+   assert.equal(value('explore-selected-name'),expected.name.replace('路线',''),'summary follows the selected route');
+   assert.equal(value('explore-selected-time'),expected.minutes+'分 · '+expected.nodes+'处');
+   assert.equal(value('explore-selected-risk'),'风险 '+Math.round(expected.risk*100)+'%');
+   assert.equal(value('explore-selected-reward'),'收获 ×'+expected.rewardMultiplier.toFixed(2));
+   assert.equal(value('explore-selected-rare'),'稀有 ×'+expected.rareMultiplier.toFixed(2));
+   for(const pattern of [/^风险 \d+%$/,/^收获 ×\d+\.\d+$/,/^稀有 ×\d+\.\d+$/])assert.equal(items.filter(e=>pattern.test(e.text??'')).length,1,'route statistics appear only in the selected summary');
    assert.equal(h.canScrollExploration(rect(fixedButton).y+rect(fixedButton).h/2),false,'fixed departure button never starts a scroll gesture');
    for(let route=0;route<3;route++){
-    const model=EXPLORATION_ROUTES[route];
-    assert.equal(items.find(e=>e.id==='route-risk-'+route)?.text,'风险 '+Math.round(model.risk*100)+'%');
-    assert.equal(items.find(e=>e.id==='route-reward-'+route)?.text,'收获 ×'+model.rewardMultiplier.toFixed(2));
-    assert.equal(items.find(e=>e.id==='route-rare-'+route)?.text,'稀有 ×'+model.rareMultiplier.toFixed(2));
-    if(height>=1624)assert.ok(fullyVisible(items.find(e=>e.id==='route-risk-'+route)),height+': all three risks are visible before scrolling');
-    for(const kind of ['name','time','risk','reward','rare'])assertReachable(h,`route-${kind}-${route}`);
+    assert.equal(value('route-name-'+route),EXPLORATION_ROUTES[route].name.replace('路线',''));
+    for(const kind of ['name','scene'])assert.ok(fullyVisible(items.find(e=>e.id===`route-${kind}-${route}`)),height+': every route card is visible before scrolling');
+    for(const kind of ['time','risk','reward','rare'])assert.ok(!items.some(e=>e.id===`route-${kind}-${route}`),'route cards omit route statistics');
+    const card=items.find(e=>e.id==='route-'+route);
+    assert.equal(card.action,route===selected?'explore:route-detail':'route:'+route);
    }
-   for(const id of ['explore-traveler-heading','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-risk-note'])assertReachable(h,id);
+   for(const id of ['explore-selected-name','explore-selected-time','explore-selected-risk','explore-selected-reward','explore-selected-rare','explore-traveler-portrait','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-main']){
+    const item=items.find(e=>e.id===id);
+    assert.ok(fullyVisible(item)&&item.y>=0&&item.y+item.h<=h.height-h.bottom+.01,height+': '+id+' is fully visible without scrolling');
+   }
+   const portrait=items.find(e=>e.id==='explore-traveler-portrait');
+   assert.ok(!portrait.image.startsWith('explorePortrait'),'preparation shows the disciple portrait instead of a full-body model');
+   const actions=items.filter(e=>e.action&&e.action!=='blocked');
+   for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++)assert.ok(!overlap(rect(actions[i]),rect(actions[j])),actions[i].id+' and '+actions[j].id+' have separate hit targets');
    items=scroll(h,1e7);
-   assert.equal(items.find(e=>e.id==='explore-footer-selection').y,footer.y,'summary stays fixed while the page scrolls');
    assert.deepEqual(rect(items.find(e=>e.id==='explore-main')),rect(fixedButton),'departure touch target stays fixed');
-   assert.ok(!items.some(e=>e.action?.startsWith('map:')),'scrolled-away tabs have no active touch targets');
-   if(height<=1334)assert.ok(h.explorationScrollBounds.max>100,'short screens retain scrollable content');
+   assert.equal(items.filter(e=>e.action?.startsWith('map:')).length,4,'all regions remain available in the preparation view');
    assertLimits(h);
+
+   // Either entry point opens only the currently selected route; modal controls cannot trigger the map below.
+   const open=items.find(e=>e.id===`route-${selected}`).action;
+   items=act(h,open);assert.equal(h.modal.explorationRoute.route,selected);
+   assert.equal(items.find(e=>e.id==='modal-route-risk')?.text,Math.round(expected.risk*100)+'%');
+   assert.equal(items.find(e=>e.id==='modal-route-time')?.text,expected.minutes+'分');
+   assert.equal(items.find(e=>e.id==='modal-route-nodes')?.text,expected.nodes+'处');
+   assert.equal(items.find(e=>e.id==='modal-route-reward')?.text,'×'+expected.rewardMultiplier.toFixed(2));
+   assert.equal(items.find(e=>e.id==='modal-route-rare')?.text,'×'+expected.rareMultiplier.toFixed(2));
+   assert.equal(h.canScrollExploration(),false,'route detail blocks gestures on the map below');
+   const before={map:h.exploreMap,route:h.adventure.exploreRoute};
+   for(const action of ['map:3','route:'+((selected+1)%3),'explore:start','squad:0'])act(h,action);
+   assert.equal(h.exploreMap,before.map);assert.equal(h.adventure.exploreRoute,before.route);assert.equal(h.adventure.state.expedition,null);assert.equal(h.picker,null);
+   act(h,'explore:route-confirm');assert.equal(h.modal,null);assert.equal(h.adventure.exploreRoute,selected);
+   act(h,'explore:route-detail');act(h,'explore:route-close');assert.equal(h.modal,null);assert.equal(h.adventure.exploreRoute,selected);
   }
 
   act(h,'route:2');act(h,'explore:start');const job=h.adventure.state.expedition;
@@ -131,5 +160,5 @@ try{
  assert.equal(failedItems.find(e=>e.id==='toast-text')?.text,writeError,'journal renders the storage failure message');
  assert.ok(failedItems.some(e=>e.action==='journal:close'),'return remains available after a failed claim');
  act(failure,'journal:close');assert.equal(failure.journalOpen,false);assert.equal(failure.explorationScroll,beforeJournalScroll,'failed claim does not disrupt return to the map');
- console.log('PASS exploration layout regression: 1200/1334/1624/1800; all route risks, readable multipliers and companion details; footer clearance, clipped hits and scroll limits; journal privacy, final entry, return position, single collection and visible storage-failure feedback with atomic rollback.');
+ console.log('PASS exploration layout regression: 1200/1334/1624/1800; first-screen route cards, selected summary, compact disciple and departure; single-route detail and modal isolation; safe hits; journal privacy, final entry, return position, single collection and visible storage-failure feedback with atomic rollback.');
 }finally{Date.now=originalNow;}

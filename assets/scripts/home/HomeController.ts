@@ -17,6 +17,7 @@ import {homePresentation} from './HomePresentation';
 import { GameModule, MODULES, NAV_MODULES } from '../app/PhaseConfig';
 import {moduleShell} from '../ui/ModuleTheme';
 import {explorationShell} from '../ui/ExplorationPresentation';
+import {explorationRouteDetail} from '../ui/ExplorationRouteDetail';
 import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
 import { COLORS as C, Element, IconName } from '../ui/HomeView';
 import { DiscipleStore, SaveStorage } from '../disciple/DiscipleStore';
@@ -100,7 +101,7 @@ export class HomeController {
   trainingRise:{from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};at:number}|null=null;
   music = true;
   sound = true;
-  modal: ({ title: string; body: string; settings?: boolean; alchemyConfirm?:{recipeId:RecipeId;discipleId:string;quantity:number}; kind?: undefined } | DiscipleModal) | null = null;
+  modal: ({ title: string; body: string; settings?: boolean; alchemyConfirm?:{recipeId:RecipeId;discipleId:string;quantity:number}; explorationRoute?:{map:number;route:number}; kind?: undefined } | DiscipleModal) | null = null;
   readonly disciples: DiscipleStore;
   readonly alchemy: AlchemyStore;
   readonly adventure: AdventureStore;
@@ -184,6 +185,7 @@ export class HomeController {
     if(this.modal.kind==='options')return action==='lock:'+this.modal.id||action==='dismiss:'+this.modal.id;
     if(this.modal.kind==='portrait'||this.modal.kind==='biography')return false;
     if(this.modal.kind)return false;
+    if(this.modal.explorationRoute)return action==='explore:route-close'||action==='explore:route-confirm';
     if(this.modal.alchemyConfirm)return action==='alchemy-confirm';
     if(this.receipt&&['alchemy:return','explore:again','explore:adjust'].includes(action))return true;
     if(this.modal.title==='离开试炼？')return action==='confirm-retreat';
@@ -280,7 +282,13 @@ export class HomeController {
     if(action.startsWith('map:')){if(this.adventure.state.expedition){this.showToast('探索进行中，归队后可切换地点。');return;}const i=Number(action.slice(4));if(!Number.isInteger(i)||i<0||i>=MAPS.length||i===this.exploreMap)return;this.exploreSwitch={at:Date.now(),from:this.exploreMap,to:i,kind:'map'};this.exploreMap=i;this.clockNow=Date.now();this.changed('explore-map');this.rememberExploreSelection();return;}
     if(action.startsWith('route:')){if(this.adventure.state.expedition){this.showToast('游历进行中，归来后可切换路线。');return;}const i=Number(action.slice(6));if(!Number.isInteger(i)||i<0||i>2||i===this.adventure.exploreRoute)return;this.adventure.exploreRoute=i;if(!this.exploreSwitch||Date.now()-this.exploreSwitch.at>=EXPLORE_SWITCH_MS)this.exploreSwitch={at:Date.now(),from:this.exploreMap,to:this.exploreMap,kind:'route'};this.clockNow=Date.now();this.changed('explore-route');this.rememberExploreSelection();return;}
     if(action.startsWith('stage:')){const i=Number(action.slice(6));if(Number.isInteger(i)&&i>=0&&i<=2)this.dungeonStage=i;this.changed('stage');return;}
-    if(action==='explore:routes'){this.modal={title:'游历路线',body:EXPLORATION_ROUTES.map(r=>`${r.name} · ${r.minutes}分 · ${r.nodes}处\n收获×${r.rewardMultiplier.toFixed(2)} · 稀有×${r.rareMultiplier.toFixed(2)} · 风险${Math.round(r.risk*100)}%`).join('\n')};this.onChange();return;}
+    if(action==='explore:routes'||action==='explore:route-detail'){
+      if(this.screen!==GameModule.EXPLORATION||this.adventure.state.expedition)return;
+      const route=this.adventure.exploreRoute;
+      this.modal={title:EXPLORATION_ROUTES[route].name,body:EXPLORATION_ROUTES[route].summary,explorationRoute:{map:this.exploreMap,route}};
+      this.onChange();return;
+    }
+    if(action==='explore:route-close'||action==='explore:route-confirm'){if(this.modal&&!this.modal.kind&&this.modal.explorationRoute)this.activate('close');return;}
     if(action==='explore:requirement'){this.showToast(this.adventure.explorationRequirement(this.exploreMap,this.adventure.state.squad[0]));return;}
     if(action==='explore:start'){const r=this.adventure.startExplore(this.exploreMap,Date.now(),this.adventure.exploreRoute,`explore:start:${this.adventure.state.explored+1}`);if(!r.ok){report(r);return;}this.exploreAt=Date.now();this.clockNow=this.exploreAt;this.exploreSwitch=null;this.lockUntil=this.exploreAt+950;this.toast='';this.onChange();return;}
     if(action==='explore:collect'){
@@ -520,7 +528,7 @@ export class HomeController {
       const landscapeModule=this.screen===GameModule.ALCHEMY||this.screen===GameModule.EXPLORATION||this.screen===GameModule.DUNGEON&&!this.rogue.run&&this.rogue.menu!=='grow';
       if(landscapeModule){
         const title=this.screen===GameModule.ALCHEMY?'炼丹房':this.screen===GameModule.EXPLORATION?'山河游历':this.rogue.menu==='disciples'?'出战弟子':this.rogue.menu==='artifacts'?'宗门法宝':this.rogue.menu==='pills'?'秘境行囊':'秘境试炼';
-        e.push(...(this.screen===GameModule.EXPLORATION?explorationShell(top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.adventure.state.expedition?.map??this.exploreMap):moduleShell(title,top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.screen===GameModule.DUNGEON&&this.rogue.menu!=='setup'?'rogue:back':'nav:home')));
+        e.push(...(this.screen===GameModule.EXPLORATION?explorationShell(top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.adventure.state.expedition?.map??this.exploreMap,this.alchemy.state.materials.spirit_crystal,this.adventure.state.expedition?undefined:contentBottom):moduleShell(title,top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.screen===GameModule.DUNGEON&&this.rogue.menu!=='setup'?'rogue:back':'nav:home')));
       }
       if(this.screen===GameModule.DUNGEON)e.push(...this.rogue.layout(top,contentBottom,H));
       else if(this.training&&this.breakthroughOpen)e.push(...breakthroughPage(this.adventure,this.trainingId,top-52,H-this.bottom,this.breakthroughPill,H,contentBottom));
@@ -576,9 +584,11 @@ export class HomeController {
       if(this.modal.kind==='recruit'||this.modal.kind==='result')e.push(...recruitPresentation(this.modal.kind==='result'?[this.disciples.find(this.modal.id)!]:this.disciples.candidates(),this.recruitChoice,H,this.modal.kind==='result',this.revealAt,this.disciples.state.tokens,this.disciples.state.disciples.length));
       else e.push(...discipleModal(this.modal,H,this.disciples.state.tokens,this.disciples.state.disciples.length,'id' in this.modal?this.disciples.find(this.modal.id):undefined,'id' in this.modal?this.adventure.cultivation(this.modal.id):undefined));
     } else if(this.modal&&this.receipt){e.push(...(this.receipt.title==='丹 成 入 匣'||this.receipt.title==='丹 火 未 成'?alchemyResultView(this.receipt,H,this.returnContext?this.disciples.find(this.returnContext.discipleId)?.name??'':''):rewardView(this.receipt,H)));if(this.artifactReveal)e.push(...artifactRevealView(this.artifactReveal,H,this.receipt.at));
+    } else if(this.modal?.explorationRoute) {
+      e.push(...explorationRouteDetail(this.modal.explorationRoute.map,this.modal.explorationRoute.route,H,top,this.bottom));
     } else if(this.modal) {
       panel('modal-scrim',0,0,750,H,'#0D2329B8','blocked','#0D232900',0);
-      const routeInfo=this.modal.title==='游历路线',modalHeight=routeInfo?520:410,y=(H-modalHeight)/2;
+      const modalHeight=410,y=(H-modalHeight)/2;
       panel('modal-panel',65,y,620,modalHeight,C.paper,'blocked',C.gold,18);
       text('modal-ornament','—  ✦  —',215,y+20,320,32,20,C.darkGold);
       text('modal-title',this.modal.title,95,y+58,560,52,34,C.ink);
@@ -589,7 +599,7 @@ export class HomeController {
           panel(`toggle-${i}`,429,y+142+i*70,140,46,on?C.jade:'#88918B',i===0?'music':'sound',C.gold,23);
           text(`toggle-value-${i}`,on?'开':'关',429,y+142+i*70,140,46,25,C.paper);
         });
-      } else text('modal-body',this.modal.body,95,y+132,560,routeInfo?260:132,routeInfo?22:25,C.text);
+      } else text('modal-body',this.modal.body,95,y+132,560,132,25,C.text);
       if(this.modal.title==='离开试炼？'){panel('modal-cancel',90,y+310,260,78,C.jade,'close');text('modal-cancel-text','继续试炼',90,y+310,260,78,26);panel('modal-confirm',399,y+310,260,78,'#803E3D','confirm-retreat');text('modal-confirm-text','确认离开',399,y+310,260,78,26);}
       else if(this.modal.alchemyConfirm){
         panel('modal-close',96,y+310,255,64,'#7D9688','close',C.gold,10);text('modal-close-text','暂不开炉',96,y+310,255,64,26);
