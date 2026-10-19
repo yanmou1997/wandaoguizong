@@ -1,0 +1,48 @@
+{
+  "version": "0.7.45",
+  "appId": "wxb140176ffc55da43",
+  "channel": "development",
+  "uploadedAt": "2026-10-19T16:12:54.427Z",
+  "cliExitCode": 0,
+  "cliResult": "upload",
+  "mainBytes": 3085313,
+  "totalBytes": 31411300,
+  "packages": [
+    {
+      "name": "TOTAL",
+      "size": 31411300
+    },
+    {
+      "name": "main",
+      "size": 3085313
+    },
+    {
+      "name": "/subpackages/art-furnace/",
+      "size": 823498
+    },
+    {
+      "name": "/subpackages/art-home/",
+      "size": 10611114
+    },
+    {
+      "name": "/subpackages/art-sprites/",
+      "size": 2834904
+    },
+    {
+      "name": "/subpackages/art-world/",
+      "size": 12330386
+    },
+    {
+      "name": "/subpackages/internal/",
+      "size": 730783
+    },
+    {
+      "name": "/subpackages/main/",
+      "size": 995302
+    }
+  ],
+  "builtMainSha256": "7b77303c3c8c4d65b6f5bc9c2699962ac3b3db1f74f35ceeb4520103d4d990ee",
+  "description": "秘境试炼全屏仙山场景与悬挂画卷重构，包含装备突破动画和游历滚动修复",
+  "sourceReceipt": "temp/logs/wechat-upload-0.7.45.json",
+  "note": "Uploaded before the profession-removal work; the new removal build is local."
+}

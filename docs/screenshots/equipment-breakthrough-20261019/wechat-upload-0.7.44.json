@@ -1,0 +1,50 @@
+{
+  "version": "0.7.44",
+  "appId": "wxb140176ffc55da43",
+  "channel": "development",
+  "baseCommit": "5e3322c0980bb3573cdea43be9be5951905f0e52",
+  "workingTreeContainsFix": true,
+  "uploadedAt": "2026-10-19T12:36:10.271Z",
+  "cliExitCode": 0,
+  "cliResult": "upload",
+  "mainBytes": 3085313,
+  "totalBytes": 31165734,
+  "packages": [
+    {
+      "name": "TOTAL",
+      "size": 31165734
+    },
+    {
+      "name": "main",
+      "size": 3085313
+    },
+    {
+      "name": "/subpackages/art-furnace/",
+      "size": 823498
+    },
+    {
+      "name": "/subpackages/art-home/",
+      "size": 10611114
+    },
+    {
+      "name": "/subpackages/art-sprites/",
+      "size": 2834904
+    },
+    {
+      "name": "/subpackages/art-world/",
+      "size": 12093192
+    },
+    {
+      "name": "/subpackages/internal/",
+      "size": 730783
+    },
+    {
+      "name": "/subpackages/main/",
+      "size": 986930
+    }
+  ],
+  "sourceReceipt": "temp/logs/wechat-upload-0.7.44.json",
+  "sourceLog": "temp/logs/wechat-upload-0.7.44.log",
+  "builtMainSha256": "c8b6564419cb1ba2a223ce6cb7845ed919032b08fac5cbccb228b1114e8f690a",
+  "description": "新增弟子装备突破动画，展示品阶与属性提升，包含游历滚动及页面样式修复"
+}

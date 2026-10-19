@@ -1,0 +1,48 @@
+{
+  "version": "0.7.42",
+  "appId": "wxb140176ffc55da43",
+  "channel": "development",
+  "featureCommit": "5e3322c0980bb3573cdea43be9be5951905f0e52",
+  "uploadedAt": "2026-10-19T18:13:02.4946292+08:00",
+  "cliExitCode": 0,
+  "cliResult": "upload",
+  "mainBytes": 3085313,
+  "totalBytes": 31152252,
+  "packages": [
+    {
+      "name": "TOTAL",
+      "size": 31152252
+    },
+    {
+      "name": "main",
+      "size": 3085313
+    },
+    {
+      "name": "/subpackages/art-furnace/",
+      "size": 823498
+    },
+    {
+      "name": "/subpackages/art-home/",
+      "size": 10611114
+    },
+    {
+      "name": "/subpackages/art-sprites/",
+      "size": 2834904
+    },
+    {
+      "name": "/subpackages/art-world/",
+      "size": 12093192
+    },
+    {
+      "name": "/subpackages/internal/",
+      "size": 730783
+    },
+    {
+      "name": "/subpackages/main/",
+      "size": 973448
+    }
+  ],
+  "sourceReceipt": "temp/logs/wechat-upload-0.7.42.json",
+  "sourceLog": "temp/logs/wechat-upload-0.7.42-fresh-session.log",
+  "builtMainSha256": "525ba0799288a9a4d29101863a207846539167548b102e042e3d11fc5e66c489"
+}

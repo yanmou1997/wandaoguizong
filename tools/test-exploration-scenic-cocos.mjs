@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {reviewExploration} from './exploration-runtime-review.mjs';
-const folder='docs/screenshots/exploration-20261019/cocos';
+const folder=process.env.EXPLORATION_REVIEW_OUTPUT??'docs/screenshots/exploration-20261019/cocos';
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true}),errors=[],missing=[];

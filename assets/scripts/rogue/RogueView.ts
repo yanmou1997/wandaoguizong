@@ -24,7 +24,7 @@ export function preparation(store:RogueStore,id:string,carry:Carry[],top:number,
 
   if(menu==='disciples')a.disciples.state.disciples.slice(page*6,page*6+6).forEach((v,i)=>{const x=38+i%2*344,y=103+Math.floor(i/2)*232;ui.panel('solo-'+v.id,x,y,330,212,a.busy(v.id)?'#576864':'#254F51','rogue:select:'+v.id);ui.items.push({id:'solo-art-'+v.id,kind:'image',image:discipleArt(v),x:x+6,y:ui.y+(y+6)*ui.s,w:120,h:155*ui.s,crop:{x:.1,y:0,w:.7,h:.48},fit:'cover',clip:true});ui.text('solo-name-'+v.id,v.name,x+125,y+15,196,43,29);ui.text('solo-state-'+v.id,`${v.path} · ${realmName(a.cultivation(v.id))}\n${a.busy(v.id)?'任务中':'可以出战'}`,x+128,y+75,190,79,23);ui.text('solo-aptitude-'+v.id,`天赋 ${v.talent} · 气运 ${v.luck}`,x+8,y+173,314,28,23);});
   if(menu==='artifacts'){
-   ['全部','剑修','儒修','御兽'].forEach((v,i)=>ui.button('artifact-filter-'+i,v,35+i*174,92,160,50,'rogue:filter:'+v,v===artifactFilter));
+   ['全部','剑修','儒修'].forEach((v,i)=>ui.button('artifact-filter-'+i,v,35+i*232,92,218,50,'rogue:filter:'+v,v===artifactFilter));
    const owned=[...a.state.artifacts].filter(v=>artifactFilter==='全部'||artifactDefinition(v.id)?.path===artifactFilter).sort((x,y)=>qualityIndex(y.quality)-qualityIndex(x.quality)||y.obtainedAt-x.obtainedAt);
    const catalog=[...owned.map(item=>({def:artifactDefinition(item.id)!,item})),...ARTIFACTS.filter(def=>(artifactFilter==='全部'||def.path===artifactFilter)&&!owned.some(item=>item.id===def.id)).map(def=>({def,item:null}))];
    const visible=catalog.slice(page*6,page*6+6);

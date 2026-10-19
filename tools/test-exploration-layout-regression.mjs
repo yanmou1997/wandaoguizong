@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 
-const bundle=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController'; export * from './assets/scripts/progression/RealmData'; export * from './assets/scripts/progression/ExplorationData';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false,tsconfig:'tsconfig.check.json'});
-const {HomeController,cultivationFromLevel,EXPLORATION_ROUTES}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const bundle=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController'; export * from './assets/scripts/progression/RealmData'; export * from './assets/scripts/progression/ExplorationData'; export * from './assets/scripts/ui/ExplorationOrnaments';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false,tsconfig:'tsconfig.check.json'});
+const {HomeController,cultivationFromLevel,EXPLORATION_ROUTES,EXPLORATION_ORNAMENTS}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const originalNow=Date.now;
 let now=1_800_000_000_000;
 Date.now=()=>now;
@@ -16,6 +16,29 @@ function act(h,action){now+=1300;h.tick(now);h.activate(action);now+=1300;h.tick
 const rect=item=>item.hit??item;
 const fullyVisible=item=>!!item&&(!item.clipArea||(item.y>=item.clipArea.y-.01&&item.y+item.h<=item.clipArea.y+item.clipArea.h+.01));
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const contains=(outer,inner)=>inner.x>=outer.x-.01&&inner.y>=outer.y-.01&&inner.x+inner.w<=outer.x+outer.w+.01&&inner.y+inner.h<=outer.y+outer.h+.01;
+const rgba=color=>{assert.match(color,/^#[0-9a-f]{6}([0-9a-f]{2})?$/i);return [1,3,5,7].map((i)=>i===7&&color.length===7?1:parseInt(color.slice(i,i+2),16)/255);};
+const luminance=rgb=>rgb.slice(0,3).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+function readableResources(items){
+ const backing=items.find(e=>e.id==='module-resources');
+ assert.ok(backing,'resource balances have a shared backing over the landscape');
+ const color=rgba(backing.fill),brightest=color.slice(0,3).map(v=>v*color[3]+1-color[3]);
+ assert.ok(color[3]>=.75&&color[3]<1,'resource backing remains substantially opaque but translucent');
+ assert.ok(color[1]>color[0]&&color[2]>color[0]&&luminance(color)<.12,'resource backing has the deep jade tone of the prototype');
+ const resourceText=[];
+ for(const [key,label]of [['stone','灵石'],['herb','灵草'],['crystal','淬灵晶']]){
+  const caption=items.find(e=>e.id===`module-${key}-label`),value=items.find(e=>e.id===`module-${key}`);
+  assert.equal(caption?.text,label,'each currency is identified by name');
+  for(const item of [caption,value]){
+   assert.ok(item&&contains(backing,item),item?.id+' stays inside the resource backing');
+   assert.ok(item.size>=22,item.id+' remains readable on a phone');
+   assert.ok(contrast(rgba(item.color),brightest)>=4.5,item.id+' stays readable over bright landscape pixels');
+   resourceText.push(item);
+  }
+ }
+ for(let i=0;i<resourceText.length;i++)for(let j=i+1;j<resourceText.length;j++)assert.ok(!overlap(resourceText[i],resourceText[j]),resourceText[i].id+' does not overlap '+resourceText[j].id);
+}
 function layout(h){
  const items=h.layout();
  assert.equal(new Set(items.map(e=>e.id)).size,items.length,'element ids remain unique');
@@ -49,6 +72,7 @@ function assertLimits(h){
 }
 
 try{
+ const companionSizes=new Map();
  for(const height of [1200,1334,1624,1800]){
   const h=fresh(height);
   h.alchemy.state.stones=30335+height;h.alchemy.state.herbs=843;h.alchemy.state.materials.spirit_crystal=15;
@@ -60,10 +84,10 @@ try{
    assert.equal(value('module-stone'),String(h.alchemy.state.stones));
    assert.equal(value('module-herb'),String(h.alchemy.state.herbs));
    assert.equal(value('module-crystal'),String(h.alchemy.state.materials.spirit_crystal));
-   assert.ok(!items.some(e=>e.id==='module-resources'),'resources no longer have a shared colored backing');
+   readableResources(items);
    assert.equal(h.explorationScrollBounds.max,0,height+': preparation fits on the first screen');
-   assert.equal(value('explore-selected-name'),expected.name.replace('路线',''),'summary follows the selected route');
-   assert.equal(value('explore-selected-time'),expected.minutes+'分 · '+expected.nodes+'处');
+   assert.equal(value('explore-selected-name'),expected.name,'summary follows the selected route');
+   assert.ok(!items.some(e=>e.id==='explore-selected-time'),'duration is shown once on each route card');
    assert.equal(value('explore-selected-risk'),'风险 '+Math.round(expected.risk*100)+'%');
    assert.equal(value('explore-selected-reward'),'收获 ×'+expected.rewardMultiplier.toFixed(2));
    assert.equal(value('explore-selected-rare'),'稀有 ×'+expected.rareMultiplier.toFixed(2));
@@ -71,17 +95,30 @@ try{
    assert.equal(h.canScrollExploration(rect(fixedButton).y+rect(fixedButton).h/2),false,'fixed departure button never starts a scroll gesture');
    for(let route=0;route<3;route++){
     assert.equal(value('route-name-'+route),EXPLORATION_ROUTES[route].name.replace('路线',''));
-    for(const kind of ['name','scene'])assert.ok(fullyVisible(items.find(e=>e.id===`route-${kind}-${route}`)),height+': every route card is visible before scrolling');
-    for(const kind of ['time','risk','reward','rare'])assert.ok(!items.some(e=>e.id===`route-${kind}-${route}`),'route cards omit route statistics');
+    for(const kind of ['name','scene','time'])assert.ok(fullyVisible(items.find(e=>e.id===`route-${kind}-${route}`)),height+': every route card is visible before scrolling');
+    assert.equal(value('route-time-'+route),EXPLORATION_ROUTES[route].minutes+'分 · '+EXPLORATION_ROUTES[route].nodes+'处','each route shows its own duration and encounter count');
+    for(const kind of ['risk','reward','rare'])assert.ok(!items.some(e=>e.id===`route-${kind}-${route}`),'detailed risk and reward statistics stay in the selected summary');
+    const art=items.find(e=>e.id==='route-art-'+route),chosen=route===selected;
+    assert.deepEqual(art.crop,EXPLORATION_ORNAMENTS[chosen?'jadeCard':'ivoryCard'].crop,'exactly the selected card uses the jade ornament');
+    for(const kind of ['name','time'])assert.ok((luminance(rgba(items.find(e=>e.id===`route-${kind}-${route}`).color))>.6)===chosen,'selected card has pale gold lettering; unselected cards have dark lettering');
     const card=items.find(e=>e.id==='route-'+route);
     assert.equal(card.action,route===selected?'explore:route-detail':'route:'+route);
    }
-   for(const id of ['explore-selected-name','explore-selected-time','explore-selected-risk','explore-selected-reward','explore-selected-rare','explore-traveler-portrait','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-main']){
+   assert.ok(!items.some(e=>e.id==='route-selected-paper'),'selected jade card is not covered by an ivory panel');
+   const chosenArt=items.find(e=>e.id==='route-art-'+selected);
+   for(const art of items.filter(e=>/^route-art-\d+$/.test(e.id)&&e.id!=='route-art-'+selected))assert.ok(chosenArt.w>art.w&&chosenArt.h>art.h&&chosenArt.y<art.y,'selection enlarges and lifts the complete card');
+   const title=items.find(e=>e.id==='explore-landscape-title'),subtitle=items.find(e=>e.id==='explore-landscape-subtitle');
+   assert.ok(title?.text&&title.font==='brush'&&title.size>=50,'preparation has the large regional calligraphy title');
+   assert.ok(subtitle?.text&&subtitle.y>=title.y+title.h,'regional subtitle is clearly below its title');
+   for(const id of ['explore-selected-name','explore-selected-risk','explore-selected-reward','explore-selected-rare','explore-traveler-portrait','explore-traveler-name','explore-traveler-stats','explore-traveler-choose','explore-main']){
     const item=items.find(e=>e.id===id);
     assert.ok(fullyVisible(item)&&item.y>=0&&item.y+item.h<=h.height-h.bottom+.01,height+': '+id+' is fully visible without scrolling');
    }
    const portrait=items.find(e=>e.id==='explore-traveler-portrait');
-   assert.ok(!portrait.image.startsWith('explorePortrait'),'preparation shows the disciple portrait instead of a full-body model');
+   assert.ok(portrait.image.startsWith('explorePortrait'),'preparation shows the transparent disciple cutout');
+   assert.equal(portrait.clipShape,undefined,'the companion is not cropped into a circular avatar');
+   assert.equal(portrait.crop,undefined,'the transparent companion keeps its natural silhouette');
+   companionSizes.set(height,{w:portrait.w,h:portrait.h});
    const actions=items.filter(e=>e.action&&e.action!=='blocked');
    for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++)assert.ok(!overlap(rect(actions[i]),rect(actions[j])),actions[i].id+' and '+actions[j].id+' have separate hit targets');
    items=scroll(h,1e7);
@@ -140,6 +177,7 @@ try{
   assert.equal(h.alchemy.state.stones-balance,h.receipt.exploration.stones,'receipt matches the credited reward');
   const claimed=h.alchemy.state.stones;act(h,'explore:collect');assert.equal(h.alchemy.state.stones,claimed,'collection cannot be repeated');
  }
+ assert.ok(companionSizes.get(1624).w>companionSizes.get(1200).w&&companionSizes.get(1624).h>companionSizes.get(1200).h,'tall screens show the larger companion from the prototype');
  // A failed durable write must leave the journey claimable and explain the failure on the journal itself.
  const saved=new Map(),writeError='存档空间不足，请稍后重试';let failWrite=false;
  const failure=new HomeController(1624,185,65,{getItem:k=>saved.get(k)??null,setItem:(k,v)=>{if(failWrite)throw Error(writeError);saved.set(k,v);}});
@@ -160,5 +198,5 @@ try{
  assert.equal(failedItems.find(e=>e.id==='toast-text')?.text,writeError,'journal renders the storage failure message');
  assert.ok(failedItems.some(e=>e.action==='journal:close'),'return remains available after a failed claim');
  act(failure,'journal:close');assert.equal(failure.journalOpen,false);assert.equal(failure.explorationScroll,beforeJournalScroll,'failed claim does not disrupt return to the map');
- console.log('PASS exploration layout regression: 1200/1334/1624/1800; first-screen route cards, selected summary, compact disciple and departure; single-route detail and modal isolation; safe hits; journal privacy, final entry, return position, single collection and visible storage-failure feedback with atomic rollback.');
+ console.log('PASS exploration layout regression: 1200/1334/1624/1800; readable labeled resources; one jade selected card, two ivory alternatives and per-route duration; regional title; transparent companion; first-screen preparation; single-route detail and modal isolation; safe hits; journal privacy, final entry, return position, single collection and visible storage-failure feedback with atomic rollback.');
 }finally{Date.now=originalNow;}

@@ -9,7 +9,7 @@ export type AttributeArt='hp'|'attack'|'talent'|'alchemy'|'luck';
 const SLOT_ART:Record<Exclude<EquipmentSlot,'weapon'>,number>={robe:3,trousers:4,shoulders:5,gloves:6,boots:7};
 const ATTRIBUTE_ART:Record<AttributeArt,number>={hp:8,attack:9,talent:10,alchemy:11,luck:12};
 export const equipmentAtlasCrop=(index:number)=>({x:(index%4)/4,y:Math.floor(index/4)/4,w:.25,h:.25});
-export const equipmentArtCrop=(slot:EquipmentSlot,path:DaoPath)=>equipmentAtlasCrop(slot==='weapon'?(path==='剑修'?0:path==='儒修'?1:2):SLOT_ART[slot]);
+export const equipmentArtCrop=(slot:EquipmentSlot,path:DaoPath)=>equipmentAtlasCrop(slot==='weapon'?(path==='剑修'?0:1):SLOT_ART[slot]);
 export const attributeArtCrop=(kind:AttributeArt)=>equipmentAtlasCrop(ATTRIBUTE_ART[kind]);
 const DARK=['#60716C','#376C3E','#245A92','#72439D','#99631E','#AB382F'];
 export const equipmentColor=(quality:ArtifactQuality)=>ARTIFACT_COLORS[qualityIndex(quality)];

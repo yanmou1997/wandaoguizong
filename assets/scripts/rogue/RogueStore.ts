@@ -13,7 +13,19 @@ interface RogueSave {version:3;profiles:Record<string,Loadout>;clears:number;cle
 const KEY='qingyun.rogue.v1';
 export class RogueStore {
  state:RogueSave={version:3,profiles:{},clears:0,serial:1,pending:null};notice='';migrated=false;
- constructor(public adventure:AdventureStore){try{const raw=adventure.world.getItem(KEY);if(raw){const old=JSON.parse(raw),s=old.version===1||old.version===2?{version:3,profiles:Object.fromEntries(Object.entries(old.profiles??{}).map(([id,p]:[string,any])=>[id,{growth:p.growth}])),clears:old.clears,serial:old.serial,pending:old.pending}:old;if(!this.valid(s))throw Error('秘境存档异常');this.state=s;this.migrated=old.version!==3;}}catch{this.notice='秘境记录异常，原存档已保留。';}adventure.combatSnapshot=id=>this.snapshot(id);}
+ constructor(public adventure:AdventureStore){
+  try{const raw=adventure.world.getItem(KEY);if(raw){
+   const old=JSON.parse(raw),s=old.version===1||old.version===2?{version:3,profiles:Object.fromEntries(Object.entries(old.profiles??{}).map(([id,p]:[string,any])=>[id,{growth:p.growth}])),clears:old.clears,serial:old.serial,pending:old.pending}:old;
+   // A running fight is never restored from cached combat stats. Keep only the
+   // settlement receipt so its remaining pills can still be recovered once.
+   if(s?.version===3){
+    delete s.snapshot;delete s.combatSnapshot;delete s.run;
+    if(s.pending&&typeof s.pending==='object'){delete s.pending.snapshot;delete s.pending.combatSnapshot;delete s.pending.run;}
+   }
+   if(!this.valid(s))throw Error('秘境存档异常');this.state=s;this.migrated=old.version!==3||JSON.stringify(s)!==raw;
+  }}catch{this.notice='秘境记录异常，原存档已保留。';}
+  adventure.combatSnapshot=id=>this.snapshot(id);
+ }
  private valid(s:RogueSave){return s&&s.version===3&&Number.isSafeInteger(s.serial)&&s.serial>=1&&Number.isSafeInteger(s.clears)&&s.clears>=0&&(!s.clearedDungeons||Object.entries(s.clearedDungeons).every(([id,n])=>DUNGEON_IDS.includes(id as DungeonId)&&Number.isSafeInteger(n)&&n>=0))&&s.profiles&&Object.entries(s.profiles).every(([id,p])=>/^d\d+$/.test(id)&&p&&p.growth&&[p.growth.bonusAttack,p.growth.bonusHp,...Object.values(p.growth.uses)].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9)&&(p.equipment===undefined||validEquipmentLoadout(p.equipment)))&&(!s.pending||(Number.isSafeInteger(s.pending.id)&&/^d\d+$/.test(s.pending.discipleId)&&(!s.pending.dungeonId||DUNGEON_IDS.includes(s.pending.dungeonId))&&Array.isArray(s.pending.carry)&&s.pending.carry.every(c=>DUNGEON_PILLS.includes(c.id)&&PILL_QUALITIES.includes(c.quality)&&Number.isInteger(c.count)&&c.count>=0&&c.count<=3)));}
  transaction(work:()=>string,actionId?:string){const prev=this.state;this.state=JSON.parse(JSON.stringify(prev));const r=this.adventure.run(()=>{if(this.notice)throw Error(this.notice);const message=work();if(!this.valid(this.state))throw Error('秘境存档校验失败');this.adventure.world.setItem(KEY,JSON.stringify(this.state));return message;},actionId);if(!r.ok)this.state=prev;return r;}
  profile(id:string):Loadout {const saved=this.state.profiles[id];if(saved)return saved;return {growth:{bonusAttack:0,bonusHp:0,uses:{}}};}
@@ -52,7 +64,7 @@ export class RogueStore {
   const p=this.state.pending;if(!p||p.id!==runId)throw Error('该场秘境已经结算。');
   if(!Number.isSafeInteger(kills)||kills<0||!Number.isFinite(extraHerbs))throw Error('秘境结算数值无效。');
   if(remaining.length!==p.carry.length||remaining.some((c,i)=>c.id!==p.carry[i].id||c.quality!==p.carry[i].quality||c.count!==p.carry[i].count))throw Error('携带丹药状态不一致，请刷新后处理秘境。');
-  const stones=win?800+Math.min(500,kills):Math.min(250,kills*2),herbs=Math.min(15,Math.max(0,Math.floor(extraHerbs))),dungeonId=p.dungeonId??'qi_refining',crystals=win?[3,5,8][DUNGEON_IDS.indexOf(dungeonId)]:0;
+  const stones=win?800+Math.min(500,kills):Math.min(250,kills*2),herbs=Math.min(15,Math.max(0,Math.floor(extraHerbs))),dungeonId=p.dungeonId??'qi_refining',crystals=win?({qi_refining:3,foundation:5,golden_core:8,nascent_soul:12} satisfies Record<DungeonId,number>)[dungeonId]:0;
   this.adventure.alchemy.state.stones=Math.min(1e9,this.adventure.alchemy.state.stones+stones);this.adventure.alchemy.state.herbs=Math.min(1e9,this.adventure.alchemy.state.herbs+herbs);
   if(win){this.state.clears++;this.state.clearedDungeons??={};this.state.clearedDungeons[dungeonId]=(this.state.clearedDungeons[dungeonId]??0)+1;this.adventure.alchemy.state.materials.spirit_crystal=Math.min(1e9,this.adventure.alchemy.state.materials.spirit_crystal+crystals);this.adventure.disciples.state.tokens=Math.min(9999,this.adventure.disciples.state.tokens+2);this.adventure.gainXp(p.discipleId,300);}
   for(const c of p.carry){if(!DUNGEON_PILLS.includes(c.id)||!PILL_QUALITIES.includes(c.quality)||!Number.isInteger(c.count)||c.count<0||c.count>3)throw Error('丹药结算异常');this.adventure.alchemy.state.inventory[c.id][c.quality]+=c.count;}

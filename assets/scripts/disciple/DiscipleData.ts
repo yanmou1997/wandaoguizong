@@ -4,9 +4,9 @@ import {rollTrait,TRAITS,TraitId} from './TraitData';
 export {TRAITS} from './TraitData';
 export const ROOTS = ['金', '木', '水', '火', '土', '五行'] as const;
 export type SpiritRoot = typeof ROOTS[number];
-export const PATHS=['剑修','儒修','御兽'] as const;
+export const PATHS=['剑修','儒修'] as const;
 export type DaoPath=typeof PATHS[number];
-export const PATH_CODES:Record<DaoPath,'sword'|'scholar'|'beast'>={剑修:'sword',儒修:'scholar',御兽:'beast'};
+export const PATH_CODES:Record<DaoPath,'sword'|'scholar'>={剑修:'sword',儒修:'scholar'};
 export const QUALITIES = ['凡品', '良品', '上品', '极品'] as const;
 export type Quality = typeof QUALITIES[number];
 export enum ProtectionState { NORMAL='NORMAL', PROTECTED='PROTECTED' }
@@ -32,7 +32,7 @@ export function initialSect(): SectSave {
   return { version:3,tokens:RECRUIT_RULES.startingTokens,nextId:5,disciples:[
     {id:'d1',name:'云衡',root:'金',path:'剑修',quality:'上品',talent:82,alchemy:46,luck:72,trait:'sword_heart',locked:true,order:1,artifactId:null,appearanceId:'disciplePortrait1'},
     {id:'d2',name:'沈知微',root:'木',path:'儒修',quality:'良品',talent:66,alchemy:78,luck:58,trait:'alchemy_genius',locked:false,order:2,artifactId:null,appearanceId:'disciplePortrait2'},
-    {id:'d3',name:'陆听澜',root:'水',path:'御兽',quality:'良品',talent:62,alchemy:55,luck:81,trait:'fortune_child',locked:false,order:3,artifactId:null,appearanceId:'disciplePortrait3'},
+    {id:'d3',name:'陆听澜',root:'水',path:'儒修',quality:'良品',talent:62,alchemy:55,luck:81,trait:'fortune_child',locked:false,order:3,artifactId:null,appearanceId:'disciplePortrait3'},
     {id:'d4',name:'岳凌川',root:'土',path:'剑修',quality:'良品',talent:71,alchemy:35,luck:63,trait:'plain',locked:false,order:4,artifactId:null,appearanceId:'disciplePortrait4'},
   ]};
 }

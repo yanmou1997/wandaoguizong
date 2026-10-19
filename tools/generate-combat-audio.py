@@ -40,11 +40,6 @@ render("combat-scholar", .44, lambda t, d, n, low:
        .38 * low * exp(-13 * t) +
        (.27 * sin(2 * pi * 220 * t) + .13 * sin(2 * pi * 443 * t)) * exp(-7 * t))
 
-# Low animal breath with a sharp claw transient.
-render("combat-beast", .36, lambda t, d, n, low:
-       (.28 * sin(2 * pi * (112 * t - 35 * t * t)) + .22 * low) * sin(pi * t / d) +
-       .18 * n * exp(-40 * max(0, t - .16)) * (t > .16))
-
 # Brief red-gold prelude; the live music is ducked while it plays.
 render("combat-warning", .83, lambda t, d, n, low:
        (.29 * sin(2 * pi * (92 * t - 18 * t * t)) +

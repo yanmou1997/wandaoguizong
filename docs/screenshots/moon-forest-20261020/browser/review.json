@@ -1,0 +1,150 @@
+{
+  "errors": [],
+  "missing": [],
+  "reviews": [
+    {
+      "name": "reference",
+      "label": "double-moon",
+      "cast": "boomerang",
+      "phase": 1,
+      "blades": 2,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "reference",
+      "label": "tail-warning",
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "reference",
+      "label": "moon-wheel",
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "reference",
+      "label": "bloodmoon",
+      "cast": "orbit",
+      "phase": 2,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0.5,
+      "arena": "moonForest",
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    },
+    {
+      "name": "long-phone",
+      "label": "double-moon",
+      "cast": "boomerang",
+      "phase": 1,
+      "blades": 2,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "long-phone",
+      "label": "tail-warning",
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "long-phone",
+      "label": "moon-wheel",
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "long-phone",
+      "label": "bloodmoon",
+      "cast": "orbit",
+      "phase": 2,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0.5,
+      "arena": "moonForest",
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    },
+    {
+      "name": "short-phone",
+      "label": "double-moon",
+      "cast": "boomerang",
+      "phase": 1,
+      "blades": 2,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short-phone",
+      "label": "tail-warning",
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short-phone",
+      "label": "moon-wheel",
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0,
+      "arena": "moonForest",
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short-phone",
+      "label": "bloodmoon",
+      "cast": "orbit",
+      "phase": 2,
+      "blades": 4,
+      "atlas": "moonFoxAtlas",
+      "crop": 0.5,
+      "arena": "moonForest",
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    }
+  ]
+}

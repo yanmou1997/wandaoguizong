@@ -1,0 +1,81 @@
+{
+  "creator": "3.8.8",
+  "creatorPath": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+  "exitCode": 36,
+  "output": "build/web-moon-forest-review",
+  "config": "temp/moon-forest-web-build.json",
+  "completedUtc": "2026-10-19T17:34:52.49Z",
+  "test": "node tools/test-moonforest-cocos.mjs",
+  "testExitCode": 0,
+  "viewports": [
+    "390x694",
+    "375x600"
+  ],
+  "runtimeErrors": 0,
+  "missingResources": 0,
+  "glyphWarnings": 0,
+  "sources": [
+    {
+      "file": "assets/scripts/rogue/DungeonConfig.ts",
+      "bytes": 7402,
+      "sha256": "36c7d5a55448380a6fb01f77b7fcbbe353866881cd33b80c5f81140e20925056"
+    },
+    {
+      "file": "assets/scripts/rogue/PathRun.ts",
+      "bytes": 49891,
+      "sha256": "4e83bb0653eeec782fe9c1cd6cb29b9757ec4f9c2445179be25185e4bffefd78"
+    },
+    {
+      "file": "assets/scripts/rogue/MoonFoxCombat.ts",
+      "bytes": 1634,
+      "sha256": "a4a3349cd01f888b35de876c2a3c553b4530286c3a7b86799bd62833e77ad608"
+    },
+    {
+      "file": "assets/scripts/rogue/MoonFoxVfx.ts",
+      "bytes": 7707,
+      "sha256": "18f88b59e6475130ea377eac94035f072cc65a571f3cd14952b6dd01e67de0f3"
+    },
+    {
+      "file": "assets/scripts/rogue/PathCombatView.ts",
+      "bytes": 38727,
+      "sha256": "20528ca5b22099a77c98d18a998ad8e600f3b54732c125106f002da43606f82b"
+    },
+    {
+      "file": "assets/scripts/rogue/RoguePreparation.ts",
+      "bytes": 10031,
+      "sha256": "0f27a2c046fda6467c96a70d779956d9cde1f77b8130615819ed594fa9fdb401"
+    },
+    {
+      "file": "assets/scripts/rogue/RogueRenderer.ts",
+      "bytes": 5832,
+      "sha256": "313d90087a07dcd5870473142b5376de8913e74ed5b93b041428445bf0eb302f"
+    },
+    {
+      "file": "assets/scripts/app/GameApp.ts",
+      "bytes": 54157,
+      "sha256": "ccbd3373289ae11f7bbd3b4dcaae99bda94f1c6caed38be892b749146642012f"
+    },
+    {
+      "file": "assets/gameplay-art/world/moon-forest.jpg",
+      "bytes": 336663,
+      "sha256": "0aa144191df9177bd1b8d69bb16ddcab184aa4537fa3e69cf65edba6d61feac8"
+    },
+    {
+      "file": "assets/gameplay-art/sprites/moon-fox-atlas.png",
+      "bytes": 185070,
+      "sha256": "94b69d470ea8774a474482655394a488d619f4d6aace5176cdb543f4e4cdb56e"
+    }
+  ],
+  "note": "Creator worker teardown logs a debug SIGTERM; the overall build exits with successful code 36 and the real Cocos Web runtime passes all checks.",
+  "finalBuild": {
+    "file": "build/web-moon-forest-review/assets/main/index.js",
+    "sha256": "fd7f97cbaff28801d9d4522c47ef1d4f8c601f4e7c04e09bbbdddd816d8bf8e0",
+    "mtime": "2026-10-19T17:34:52.49Z"
+  },
+  "finalChecks": [
+    "Both phase atlas crops",
+    "Real Cocos Graphics match collision coordinates",
+    "All four rotated orbit blade bounds clear HUD and viewport",
+    "No script, texture or glyph errors"
+  ]
+}

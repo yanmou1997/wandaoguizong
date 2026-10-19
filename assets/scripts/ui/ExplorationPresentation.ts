@@ -28,21 +28,27 @@ export function explorationShell(top:number,height:number,stones:number,herbs:nu
  p.text('module-back-label','‹',28,inset.headerY+23,64,70,66,'#F8E5B9');
  p.text('module-title','山河游历',104,inset.headerY+28,279,63,48,'#FFF1CD','brush','left');
  const y=inset.resourceY;
- p.image('module-stone-icon','alchemyItems',50,y,43,43,alchemyIconCrop('spirit_stone'));
- p.text('module-stone',String(stones),100,y+2,188,39,28,INK,'roster','left');
- p.push({id:'module-herb-icon',kind:'icon',icon:'herb',x:306,y:y+3,w:38,h:38,color:'#426A42'});
- p.text('module-herb',String(herbs),354,y+2,155,39,28,INK,'roster','left');
- p.image('module-crystal-icon',alchemyIconImage('spirit_crystal'),544,y,43,43,alchemyIconCrop('spirit_crystal'));
- p.text('module-crystal',String(crystals),595,y+2,125,39,28,INK,'roster','left');
+ p.panel('module-resources',25,y-3,700,51,'#153E3FEE','#D6BD7E',undefined,7);
+ p.panel('module-resource-rule-0',260,y+9,1,26,'#D6BD7E99');
+ p.panel('module-resource-rule-1',488,y+9,1,26,'#D6BD7E99');
+ p.image('module-stone-icon','alchemyItems',39,y+3,35,35,alchemyIconCrop('spirit_stone'));
+ p.text('module-stone-label','灵石',81,y+6,51,32,23,'#E9DFC4','roster','left');
+ p.text('module-stone',String(stones),139,y+4,112,36,27,'#FFF3D6','roster','left');
+ p.push({id:'module-herb-icon',kind:'icon',icon:'herb',x:273,y:y+6,w:31,h:31,color:'#D0E1A2'});
+ p.text('module-herb-label','灵草',312,y+6,51,32,23,'#E9DFC4','roster','left');
+ p.text('module-herb',String(herbs),371,y+4,107,36,27,'#FFF3D6','roster','left');
+ p.image('module-crystal-icon',alchemyIconImage('spirit_crystal'),502,y+3,35,35,alchemyIconCrop('spirit_crystal'));
+ p.text('module-crystal-label','淬灵晶',544,y+6,72,32,22,'#E9DFC4','roster','left');
+ p.text('module-crystal',String(crystals),622,y+4,91,36,27,'#FFF3D6','roster','left');
  return p.e;
 }
 
 function prepareGeometry(top:number,bottom:number){
  const inset=exploreInsets(top,bottom),available=bottom-inset.bodyTop;
- const compact=available<1030,cardH=Math.max(176,Math.min(294,available*.205));
- const footerY=bottom-(compact?134:151),companionH=compact?102:116,summaryH=compact?116:138;
- const companionY=footerY-companionH-9,summaryY=companionY-summaryH-12,routeY=summaryY-cardH-12;
- const tabsH=compact?108:128,mapTop=inset.bodyTop+tabsH+6,mapBottom=routeY+13;
+ const compact=available<1080,cardH=compact?Math.max(186,available*.205):Math.min(282,available*.215);
+ const footerY=bottom-(compact?134:151),companionH=compact?126:202,summaryH=64;
+ const companionY=footerY-companionH-22,summaryY=companionY-summaryH-7,routeY=summaryY-cardH-7;
+ const tabsH=compact?100:118,mapTop=inset.bodyTop+tabsH+7,mapBottom=routeY+13;
  const crop=EXPLORE_SCENE_CROP,rect={x:0,y:mapTop-15,w:750,h:Math.max(90,mapBottom-mapTop+30)};
  return {inset,compact,cardH,footerY,companionH,summaryH,companionY,summaryY,routeY,tabsH,mapTop,mapBottom,crop,rect};
 }
@@ -53,13 +59,16 @@ function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number
  const p=new ExplorationCanvas(),routeIndex=store.exploreRoute,route=EXPLORATION_ROUTES[routeIndex],traveler=store.disciples.find(store.state.squad[0]);
  const scene=exploreMapScene(store,map,routeIndex,now,0,1,{mapTop,mapBottom,titleY:0,tabsY:inset.bodyTop,showTabs:false,showTitle:false,backgroundRect:rect,backgroundCrop:crop,backgroundFit:'stretch'});
  scene.elements.forEach(item=>p.push(item));
+ p.ornament('explore-title-cloud','cloud',-60,mapTop-30,compact?451:525,compact?149:195,.72);
+ p.text('explore-landscape-title',MAPS[map].name,32,mapTop-2,compact?370:430,compact?70:101,compact?58:82,INK,'brush','left');
+ p.text('explore-landscape-subtitle',MAPS[map].subtitle,42,mapTop+(compact?70:102),compact?357:455,31,compact?23:27,INK,'roster','left');
  MAPS.forEach((m,i)=>{
   const x=7+i*184,chosen=i===map,locked=traveler?!!store.explorationRequirement(i,traveler.id):!store.disciples.state.disciples.some(d=>!store.explorationRequirement(i,d.id));
-  p.ornament('map-art-'+i,chosen||locked?'jadeCard':'ivoryCard',x,inset.bodyTop,182,tabsH);
+  p.ornament('map-art-'+i,chosen?'jadeCard':'ivoryCard',x,inset.bodyTop,182,tabsH);
   p.panel('map-'+i,x+10,inset.bodyTop+10,162,tabsH-20,'#FFFFFF00',undefined,'map:'+i);
-  const color=locked?'#C5BD91':chosen?'#FFF0C8':INK;
+  const color=chosen?'#FFF0C8':locked?'#65766A':INK;
   p.text('map-name-'+i,m.name,x+24,inset.bodyTop+tabsH*.29,134,30,26,color,'brush');
-  p.text('map-realm-'+i,m.realm,x+22,inset.bodyTop+tabsH*.58,138,27,20,locked?'#BDAE81':chosen?'#F0DAB0':MUTED);
+  p.text('map-realm-'+i,m.realm,x+22,inset.bodyTop+tabsH*.58,138,27,20,chosen?'#F0DAB0':MUTED);
   if(locked){
    p.panel('map-lock-loop-'+i,x+84,inset.bodyTop+4,14,15,'#FFFFFF00','#E5CA83',undefined,7).strokeWidth=2;
    p.panel('map-lock-'+i,x+80,inset.bodyTop+13,22,17,'#DEC47E',undefined,undefined,4);
@@ -67,17 +76,15 @@ function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number
   }
  });
  EXPLORATION_ROUTES.forEach((r,i)=>{
-  const x=2+i*249,chosen=i===routeIndex,y=routeY-(chosen?5:0);
-  p.ornament('route-art-'+i,chosen?'jadeCard':'ivoryCard',x,y,247,cardH);
-  if(chosen){
-   const face=p.panel('route-selected-paper',x+48,y+cardH*.19,151,cardH*.64,'#FBF0D7','#E5CB89',undefined,6);
-   face.points=[0,.08,.2,.08,.5,0,.8,.08,1,.08,1,.94,.90,1,.1,1,0,.94];
-  }
-  const nameY=y+cardH*.20,imageY=y+cardH*.40,imageH=cardH*.43;
-  p.text('route-name-'+i,r.name.replace('路线',''),x+46,nameY,156,compact?36:47,compact?32:40,INK,'brush');
-  p.image('route-scene-'+i,REGION_ART[map],x+49,imageY,150,imageH,{x:.06+i*.20,y:.30+i*.08,w:.48,h:.28},'cover');
-  p.panel('route-scene-frame-'+i,x+49,imageY,150,imageH,'#FFFFFF00',chosen?'#EACD7A':'#C5A972');
-  p.panel('route-'+i,x+23,routeY+cardH*.16,201,cardH*.72,'#FFFFFF00',undefined,chosen?'explore:route-detail':'route:'+i);
+  const chosen=i===routeIndex,baseX=2+i*249,x=baseX-(chosen?8:0),y=routeY+(chosen?-12:7),w=chosen?263:247,h=cardH+(chosen?12:-10);
+  // Keep the whole selected face jade. A paper overlay here previously hid its state.
+  p.ornament('route-art-'+i,chosen?'jadeCard':'ivoryCard',x,y,w,h);
+  const innerX=x+w*.19,innerW=w*.62,nameY=y+h*.18,imageY=y+h*.36,imageH=h*.27;
+  p.text('route-name-'+i,r.name.replace('路线',''),innerX,nameY,innerW,h*.17,compact?34:42,chosen?'#FFF0BD':INK,'brush');
+  p.image('route-scene-'+i,REGION_ART[map],innerX,imageY,innerW,imageH,{x:.06+i*.20,y:.30+i*.08,w:.48,h:.28},'cover');
+  p.panel('route-scene-frame-'+i,innerX,imageY,innerW,imageH,'#FFFFFF00',chosen?'#F0D58C':'#C5A972').strokeWidth=chosen?2:1;
+  p.text('route-time-'+i,r.minutes+'分 · '+r.nodes+'处',innerX-3,y+h*.65,innerW+6,h*.12,compact?23:27,chosen?'#FFF0BD':'#6B5034','roster');
+  p.panel('route-'+i,baseX+23,y+h*.16,201,h*.73,'#FFFFFF00',undefined,chosen?'explore:route-detail':'route:'+i);
  });
  const paper=(id:string,y:number,h:number)=>{
   p.panel(id,35,y,680,h,'#F8F0DEFA','#BC9D63',undefined,7);
@@ -87,26 +94,23 @@ function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number
   }
  };
  paper('explore-selected-paper',summaryY,summaryH);
- p.image('explore-selected-scene',REGION_ART[map],52,summaryY+14,100,summaryH-28,{x:.06+routeIndex*.20,y:.30+routeIndex*.08,w:.48,h:.28},'cover');
- p.text('explore-selected-name',route.name.replace('路线',''),172,summaryY+13,121,40,34,INK,'brush','left');
- p.text('explore-selected-time',route.minutes+'分 · '+route.nodes+'处',302,summaryY+16,230,35,28,INK,'roster','left');
- p.text('explore-selected-more','详情 ›',591,summaryY+17,95,32,23,MUTED);
- p.panel('explore-selected-rule',172,summaryY+summaryH*.49,514,1,'#D9C7A26B');
- const statsY=summaryY+summaryH*.57;
- p.text('explore-selected-risk','风险 '+Math.round(route.risk*100)+'%',172,statsY,160,32,26,'#B6382B','roster','left');
- p.text('explore-selected-reward','收获 ×'+route.rewardMultiplier.toFixed(2),343,statsY,166,32,25,INK,'roster','left');
- p.text('explore-selected-rare','稀有 ×'+route.rareMultiplier.toFixed(2),523,statsY,166,32,25,INK,'roster','left');
+ const statsY=summaryY+17;
+ p.text('explore-selected-name',route.name,52,statsY,113,31,25,INK,'roster','left');
+ p.text('explore-selected-reward','收获 ×'+route.rewardMultiplier.toFixed(2),170,statsY,141,31,24,INK,'roster','left');
+ p.text('explore-selected-rare','稀有 ×'+route.rareMultiplier.toFixed(2),320,statsY,141,31,24,INK,'roster','left');
+ p.text('explore-selected-risk','风险 '+Math.round(route.risk*100)+'%',470,statsY,119,31,24,'#A4362B','roster','left');
+ p.text('explore-selected-more','路线详解 ›',591,statsY,108,31,23,INK);
  p.panel('explore-route-details-hit',35,summaryY,680,summaryH,'#FFFFFF00',undefined,'explore:route-detail');
- paper('explore-companion-paper',companionY,companionH);
- const faceSize=companionH-14;
- p.panel('explore-traveler-frame',47,companionY+5,faceSize+4,faceSize+4,'#E4D5AC','#B79956',undefined,(faceSize+4)/2).strokeWidth=2;
+ p.ornament('explore-companion-cloud','cloud',-35,companionY-9,820,companionH+84,.85);
+ const portraitW=compact?204:300,portraitH=compact?174:278,infoX=compact?206:294;
  if(traveler){
-  const face=p.image('explore-traveler-portrait',discipleArt(traveler),49,companionY+7,faceSize,faceSize,{x:.1,y:.01,w:.55,h:.37},'cover');face.clipShape='ellipse';
- }else p.text('explore-empty-companion-caption','待选',49,companionY+26,faceSize,40,26,MUTED,'brush');
- p.text('explore-traveler-heading','出行弟子',165,companionY+18,124,34,25,MUTED,'roster','left');
- p.text('explore-traveler-name',traveler?.name??'尚未选择',293,companionY+13,225,41,33,INK,'brush','left');
- p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck:'择一位弟子，共赴山河',165,companionY+58,365,31,24,INK,'roster','left');
- p.button('explore-traveler-choose',traveler?'更换':'选择',535,companionY+(companionH-87)/2,174,87,'squad:0',false,29);
+  p.image('explore-traveler-portrait',exploreCutout(discipleArt(traveler)),compact?3:-4,companionY-(compact?12:26),portraitW,portraitH);
+ }else p.text('explore-empty-companion-caption','待选',39,companionY+26,130,70,38,MUTED,'brush');
+ p.panel('explore-traveler-rule',infoX-15,companionY+17,2,companionH-27,'#BBA06A88');
+ p.text('explore-traveler-heading','同行弟子',infoX,companionY+12,150,30,23,MUTED,'roster','left');
+ p.text('explore-traveler-name',traveler?.name??'尚未选择',infoX,companionY+(compact?39:49),242,compact?45:61,compact?37:49,INK,'brush','left');
+ p.text('explore-traveler-stats',traveler?realmName(store.cultivation(traveler.id))+' · 气运 '+traveler.luck:'择一位弟子，共赴山河',infoX,companionY+(compact?88:120),compact?314:392,34,compact?24:27,INK,'roster','left');
+ p.button('explore-traveler-choose',traveler?'更换':'选择',544,companionY+(compact?22:37),174,87,'squad:0',false,29);
  const busy=traveler&&store.busy(traveler.id),requirement=traveler?store.explorationRequirement(map,traveler.id):'';
  p.ornament('explore-footer-cloud','cloud',-28,footerY+13,806,142,.7);
  p.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':'启程游历',42,footerY,666,compact?131:145,!traveler||busy?'squad:0':requirement?'explore:requirement':'explore:start',false,compact?43:49);

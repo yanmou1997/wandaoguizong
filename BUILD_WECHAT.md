@@ -1,5 +1,7 @@
 # 微信小游戏构建（Creator 3.8.8）
 
+当前职业为剑修、儒修。2026-10-20 已移除御兽职业及专用战斗资源，旧存档自动迁移；后文各版本记录保留当时状态。最新本地验收与体积记录见 [御兽移除记录](docs/remove-beast-20261020.md)。
+
 本机使用 Cocos Creator 3.8.8 已构建微信小游戏。Creator 输出的自定义 Asset Bundle 和内置 `main` / `internal` 包需要登记到微信小游戏的 `game.json` 分包列表；未整理直接上传会把约 25 MB 全部算进 4 MB 主包，导致微信开发者工具拒绝。项目提供了构建后的分包整理脚本。
 
 1. 用 Creator 3.8.8 导入本项目，等待资源数据库与脚本编译完成。
@@ -7,7 +9,7 @@
 3. 打开“项目 → 构建发布”，新建构建任务，平台选择“微信小游戏”。
 4. 名称 `qingyun-sect`；参与构建场景仅勾选 `Home.scene`，设为启动场景。选择**竖屏 portrait**。设计分辨率 750×1334，Fit Width 开、Fit Height 关（代码也设置 FIXED_WIDTH）。
 5. 保留已配置的小游戏 AppID，输出目录选 `build/wechatgame`，执行构建。命令行正式构建可使用 `CocosCreator.exe --project E:\qingyun --build "configPath=E:\qingyun\tools\wechat-build-release.json"`；配置将未使用的 3D 物理后端切为内置实现，给微信 4 MB 主包留出余量。
-6. Creator 构建完成后，先执行 `node tools/optimize-wechat-textures.cjs`，再执行 `npm run prepare:wechat`。纹理优化需要可用的 `sharp` 包；本机可先设置 `$env:QINGYUN_SHARP = 'C:\Users\MYPC\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\sharp'`。优化仅将生成包中的五张战斗图集、两张探索图集重编码为 256 色 PNG，保留尺寸、透明通道与 UUID，不改源美术；可在分包整理前后重复执行，始终从源图编码。分包整理脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
+6. Creator 构建完成后，先执行 `node tools/optimize-wechat-textures.cjs`，再执行 `npm run prepare:wechat`。纹理优化需要可用的 `sharp` 包；本机可先设置 `$env:QINGYUN_SHARP = 'C:\Users\MYPC\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\sharp'`。优化仅将生成包中的三张战斗图集、两张探索图集重编码为 256 色 PNG，保留尺寸、透明通道与 UUID，不改源美术；可在分包整理前后重复执行，始终从源图编码。分包整理脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
 7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录可选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录；也可直接导入项目根目录，其 `miniprogramRoot` 已指向 `build/wechatgame/`。构建目录自身的 `miniprogramRoot` 保持 `./`。如果提示找不到 `game.json`，先确认已完成第 5、6 步，再重新打开项目并编译。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
 8. 2026-10-05 的 0.7.26 构建主包 2,811,903 字节、全部文件 29,546,012 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
 
@@ -25,7 +27,7 @@
 - 炼丹中与待领取的弟子不能遣散；丹炉占用、资质不足、材料不足、保存失败均不产生额外消耗。
 - 至少一次 iOS 与 Android 真机检查，确认字体回退、触摸和回弹正常。
 - 探索派遣、关闭重进、一次领奖；招募令与材料同步更新，任务弟子不能重复派遣或遣散。
-- 青云山外三道途分别单弟子入场，检查剑修飞剑、儒修法印、御兽灵兽；摇杆移动、灵气三选一、丹药、精英与 Boss 的胜负结算；刷新中断后可归还未用丹药，奖励不能重复结算。
+- 青云山外两道途分别单弟子入场，检查剑修飞剑、儒修法印；摇杆移动、灵气三选一、丹药、精英与 Boss 的胜负结算；刷新中断后可归还未用丹药，奖励不能重复结算。
 - 培养突破、丹药消耗；离线八小时封顶、重复领取不发奖励。
 - 旧弟子/炼丹存档迁移至统一根键后内容不丢失；保存失败不扣资源、不清任务。不同运行环境不共享存档。
 - 探索场景裁切 Mask、五行印记、受击闪光、短屏文字与触摸区域；实际性能需在 iOS/Android 测量。
@@ -155,3 +157,27 @@
 - 完整 `npm test` 退出码 0；修复旧 UI 断言、Cocos mock 与短寿命特效的墙钟采样竞态，回归截图使用独立临时目录，保留历史截图。日志为 `temp/logs/equipment-regression-0.7.41.log`。
 - 实际 Cocos 长短屏完成 12 张截图和坐标触控，验证 10%→11% 升级、19%→29% 突破、六品阶、法宝主动与遣散保护；页面、控制台、资源、字形错误均为 0。报告为 `docs/screenshots/equipment-20261019/cocos/review.json`。正式微信包的装备图集、两套 TTF 及书法位图与最新源文件 SHA256 一致。
 - 功能代码提交 `39fe158` 已推送至 Gitee `origin/master`。微信开发者工具重启连接恢复后，CLI 上传开发版 `0.7.41` 成功，退出码 0 并返回 `√ upload`；目标 AppID `wxb140176ffc55da43`，主包 3,091,083 字节，总包 31,147,490 字节（29.70 MiB），六个分包齐全。原始回执 `temp/logs/wechat-upload-0.7.41.json`，可追踪摘要 `docs/screenshots/equipment-20261019/wechat-upload-0.7.41.json`。本次为开发版上传。
+
+## 0.7.42 探索准备页与路线详情（2026-10-19）
+
+- 探索准备页首屏显示地区、路线、所选路线摘要、弟子和启程按钮；路线详情独立弹窗展示说明、时间、风险、倍率与资源概览，地图分段拉伸与路线节点共用投影。
+- TypeScript、全量回归、精确地图投影专项、Canvas 与实际 Cocos 长短屏触控、微信分包及首屏 WebGL 校验通过。构建基于业务提交 `5e3322c`；构建摘要及截图见 `docs/screenshots/exploration-validation-20261019/`。
+- 恢复微信登录并确认旧 IDE 进程结束后，CLI 于北京时间 18:13 成功上传开发版 `0.7.42` 至 AppID `wxb140176ffc55da43`，退出码 0 且返回 `√ upload`。主包 3,085,313 字节，总包 31,152,252 字节，六个分包齐全。
+- 上传摘要为 `docs/screenshots/exploration-validation-20261019/wechat-upload-0.7.42.json`，原始回执同目录 `wechat-upload-0.7.42.raw.json`；本机完整日志为 `temp/logs/wechat-upload-0.7.42-fresh-session.log`。本次完成开发版上传，未设置体验版、提交审核或正式发布，iOS/Android 真机验收仍待进行。
+
+## 游历滚动与原型样式修复（2026-10-19 19:50，本地构建）
+
+- 收获/见闻裁剪页复用节点，消除滚动时整页重建；收获标题固定在正文上方。资源栏、选中路线青玉底与金色文字、地区标题和透明弟子立绘按新原型调整。
+- 类型检查、完整回归、Canvas 与实际 Cocos 全流程及滚动节点复用专项通过。Creator 3.8.8 重新生成 Web 和微信包，纹理优化、分包整理和校验通过。本地目录主包 3,101,435 字节，总包 31,178,462 字节，六分包齐全。
+- 19:50 完成构建时尚未上传，随后按用户指令上传为 0.7.43。源码/构建哈希与截图见 [修复记录](docs/exploration-scroll-fix-20261019.md) 和 [构建摘要](docs/screenshots/exploration-scroll-fix-20261019/build-summary.json)。
+
+## 0.7.43 游历滚动与样式修复上传（2026-10-19 20:05）
+
+- 已将本轮最新构建上传至 AppID `wxb140176ffc55da43` 的微信开发版，CLI 退出码 0 且返回 `√ upload`。上传前独立核对五个源码及微信主脚本 SHA256，与已通过全量回归和实际 Cocos 验证的构建一致；版本及锁文件同步为 0.7.43，六分包校验通过。
+- 微信回执主包 3,085,313 字节、总包 31,154,916 字节，六分包齐全。摘要为 [wechat-upload-0.7.43.json](docs/screenshots/exploration-scroll-fix-20261019/wechat-upload-0.7.43.json)，[原始回执](docs/screenshots/exploration-scroll-fix-20261019/wechat-upload-0.7.43.raw.json) 已归档；本机完整日志为 `temp/logs/wechat-upload-0.7.43.log`。
+
+## 0.7.44 装备突破动画上传（2026-10-19 20:36）
+
+- 装备突破新增约 2.4 秒聚灵、光环爆发和成功展示，显示新旧品阶与真实属性提升；动画期间防止重复点击，保存成功后播放，完成后自动恢复装备养成操作。
+- 当前源码重新完成 Creator 3.8.8 微信构建、七张纹理优化、六分包及首屏 WebGL 校验。类型检查、35 个原测试模块和长短屏实际 Cocos 动画验证通过。微信主业务脚本 SHA256 为 `c8b6564419cb1ba2a223ce6cb7845ed919032b08fac5cbccb228b1114e8f690a`。
+- 已上传开发版 `0.7.44` 至 AppID `wxb140176ffc55da43`，CLI 退出码 0 且返回 `√ upload`；回执主包 3,085,313 字节、总包 31,165,734 字节，六分包齐全。[上传摘要](docs/screenshots/equipment-breakthrough-20261019/wechat-upload-0.7.44.json)、[原始回执](docs/screenshots/equipment-breakthrough-20261019/wechat-upload-0.7.44.raw.json) 和 [构建摘要](docs/screenshots/equipment-breakthrough-20261019/build-summary-0.7.44.json) 已归档。

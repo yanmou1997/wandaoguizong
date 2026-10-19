@@ -12,7 +12,7 @@ const ARMOR:Record<Exclude<EquipmentSlot,'weapon'>,{name:string;label:string;ico
 };
 export function equipmentDefinition(slot:EquipmentSlot,path:DaoPath):EquipmentDefinition {
  if(slot!=='weapon')return {slot,...ARMOR[slot]};
- const weapon=path==='剑修'?{name:'青锋剑',icon:'剑'}:path==='儒修'?{name:'问道灵笔',icon:'笔'}:{name:'御灵笛',icon:'笛'};
+ const weapon=path==='剑修'?{name:'青锋剑',icon:'剑'}:{name:'问道灵笔',icon:'笔'};
  return {slot,label:'武器',path,...weapon};
 }
 export function validEquipmentItem(item:unknown):item is EquipmentItem {
