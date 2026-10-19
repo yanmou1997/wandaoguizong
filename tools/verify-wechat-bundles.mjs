@@ -96,6 +96,10 @@ assert.ok(!/this\.showFPS\s*=\s*true|new\s+VConsole/.test(readFileSync(join(outp
 assert.ok(Object.values(spriteConfig.paths).some((entry) => entry[0] === 'battle-calligraphy/spriteFrame'),
   '战斗书法图缺少 SpriteFrame，儒修法印无法显示');
 const homeConfig = JSON.parse(readFileSync(join(output, 'subpackages/art-home/config.json'), 'utf8'));
+const ceremonyPath='backgrounds/breakthrough-ceremony/texture';
+assert.ok(Object.values(homeConfig.paths).some(entry=>entry[0]===ceremonyPath), '通用突破场景未登记到微信分包');
+const ceremonyUuid=JSON.parse(readFileSync(resolve('assets/gameplay-art/home/backgrounds/breakthrough-ceremony.jpg.meta'),'utf8')).uuid;
+assert.ok(existsSync(join(output,'subpackages/art-home/native',ceremonyUuid.slice(0,2),ceremonyUuid+'.jpg')), '通用突破场景原生图片缺失');
 assert.ok(!Object.values(homeConfig.paths).some(entry=>entry[0]==='audio/combat-beast'),'已移除职业音效仍在资源清单中');
 assert.ok(!existsSync(join(output,'subpackages/art-home/native/33/3332cada-f23a-4f64-83dd-c3cd9081be2f.wav')),'已移除职业音效仍占用包体');
 console.log('PASS retired assets: 两张专用图集及职业音效均已排除');
@@ -126,7 +130,7 @@ for (const cue of ['sword', 'scholar', 'warning']) {
     `战斗音效 combat-${cue} 未进入微信资源包`);
 }
 console.log('PASS battle art: 书法 SpriteFrame 与三类战斗音效均在分包中');
-console.log('PASS cultivation art: 36 张独立弟子立绘与炼丹图鉴纹理均在分包中');
+console.log('PASS cultivation art: 36 张独立弟子立绘、通用突破场景与炼丹图鉴纹理均在分包中');
 console.log('PASS disciple art: 四件法宝使用的共享模型图与书法字体均在分包中');
 
 const worldRoot = join(output, 'subpackages/art-world');
