@@ -6,6 +6,16 @@ import {CultivationPage} from './CultivationPage';
 export interface TrainingDisplay {busyLabel?:string;immortal?:boolean;overflow?:number}
 export interface BreakthroughDisplay {baseChance:number;insight:number;pillStocks:number[];guaranteed:boolean;forced:boolean;reason?:string}
 const percent=(value:number)=>Math.round(value*100)+'%';
+const BREAKTHROUGH_LAYERS:NonNullable<Element['layer']>[]=['SceneBackground','Portrait','PortraitAmbientFX','ContentBackground','ContentText','FunctionalUI','Decoration','TransitionFX','SystemSafeArea'];
+function breakthroughLayer(e:Element):NonNullable<Element['layer']>{
+ if(e.id==='disciple-scene-bg')return 'SceneBackground';
+ if(e.id==='break-hero-art')return 'Portrait';
+ if(e.id.startsWith('break-portrait-mist-'))return 'PortraitAmbientFX';
+ if(/-frame-|-(?:corner|inner)(?:-|$)/.test(e.id))return 'Decoration';
+ if(e.id==='BreakthroughChanceRing'||e.id.startsWith('disciple-header-')||e.id.startsWith('break-chance')||e.id.startsWith('break-basis')||e.id.startsWith('break-talent')||e.id.startsWith('break-source-')||e.id.startsWith('break-pill-')||e.id.startsWith('break-return')||e.id.startsWith('break-begin')||e.id.startsWith('break-name-plaque'))return 'FunctionalUI';
+ if(e.kind==='text')return 'ContentText';
+ return 'ContentBackground';
+}
 
 export function approvedTraining(d:Disciple,height:number,realm:string,xp:number,required:number,stones:number,pills:number,gainStone:number,gainPill:number,ready:boolean,busy:boolean,contentBottom=height-32,display:TrainingDisplay={},topInset=0):Element[]{
  const p=new CultivationPage();p.hero(d,650,'training-name','detail-art');p.header('修行阁','training:back');
@@ -40,7 +50,10 @@ export function approvedTraining(d:Disciple,height:number,realm:string,xp:number
 
 export function approvedBreakthrough(d:Disciple,height:number,from:string,to:string,xp:number,required:number,chance:number,pillBonus:number,stones:number,stoneCost:number,herbs:number,herbCost:number,pillIndex:number,canBegin:boolean,contentBottom=height-32,display:BreakthroughDisplay={baseChance:chance-pillBonus,insight:0,pillStocks:[0,0,0,0],guaranteed:chance-pillBonus>=1,forced:false},topInset=0):Element[]{
  const p=new CultivationPage();
- p.image('break-hero-art',disciplePortrait(d),0,76,750,545,{crop:{x:0,y:.12,w:1,h:.49},fit:'cover'});
+ // Keep the live portrait independent of the landscape. Its last 140px fade
+ // into the scene before the parchment begins, so the card has no hard crop.
+ p.image('break-hero-art',disciplePortrait(d),0,76,750,580,{crop:{x:0,y:.12,w:1,h:.53},fit:'cover',fadeBottom:140});
+ for(let i=0;i<15;i++)p.panel('break-portrait-mist-'+i,0,516+i*7,750,8,`#F8F5E9${Math.round(3+i*.85).toString(16).padStart(2,'0')}`);
  p.header('破境问道','breakthrough:back');
  p.tag('break-name-plaque',d.name.split('').join('\n'),47,146,70,243,'jade',34);p.items[p.items.length-1].lineHeight=43;
  p.text('break-vertical-title','破\n境\n问\n道',630,168,83,315,63,ink);p.items[p.items.length-1].lineHeight=76;
@@ -51,13 +64,16 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
  p.text('break-requirement','修为条件 '+xp+' / '+required+' · '+(xp>=required?'已达瓶颈':'尚未达成'),87,695,576,31,22,ink);
  p.bar('break-progress',126,736,498,13,xp/Math.max(1,required));
  p.image('break-chance-panel','rosterJade',28,770,694,170,{fit:'stretch',crop:{x:0,y:.1,w:1,h:.8}});
- p.seal('break-chance',376,855,214);
- p.text('break-chance-caption','破境机缘',317,814,118,28,21,'#EEE4C3');
- p.text('break-chance',percent(chance),305,850,142,53,48,'#FFE9AB');
- p.text('break-basis','天赋基础\n'+percent(display.baseChance),88,813,162,69,27,'#F4E8BC');p.items[p.items.length-1].lineHeight=37;
- p.text('break-talent','天赋 '+d.talent,93,882,152,28,19,'#D8DDC3');
- ['感悟','破境丹'].forEach((label,i)=>p.text('break-source-'+i,label+'  +'+percent([display.insight,pillBonus][i]),490,810+i*33,174,30,20,'#F3E9C9','left'));
- p.text('break-source-2',display.forced?'特质 · 突破必成':'特质 · 无额外加成',490,878,174,30,20,'#F3E9C9','left');
+ // Reserve a fixed central column for the chance ring. Source labels stay in
+ // the two outer columns, clear of the ring artwork and its glow.
+ p.seal('break-chance',376,855,184);
+ p.items.find(e=>e.id==='break-chance-art')!.id='BreakthroughChanceRing';
+ p.text('break-chance-caption','破境机缘',316,814,120,28,20,'#EEE4C3');
+ p.text('break-chance',percent(chance),310,850,132,53,44,'#FFE9AB');
+ p.text('break-basis','天赋基础\n'+percent(display.baseChance),123,805,145,60,23,'#F4E8BC');p.items[p.items.length-1].lineHeight=31;
+ p.text('break-talent','天赋 '+d.talent,126,864,137,27,18,'#D8DDC3');
+ ['感悟','破境丹'].forEach((label,i)=>p.text('break-source-'+i,label+' +'+percent([display.insight,pillBonus][i]),490,803+i*31,137,28,19,'#F3E9C9','left'));
+ p.text('break-source-2',display.forced?'特质 · 突破必成':'特质 · 无额外加成',490,865,137,27,16,'#F3E9C9','left');
  p.paper('break-cost-paper',28,947,694,165);
  p.image('break-cost-stone-art','alchemyItems',57,957,39,39,{crop:{x:0,y:0,w:.25,h:.2},fit:'contain'});
  p.text('break-cost-stones','灵石 '+stoneCost+' / 当前 '+stones,104,958,289,34,21,stones>=stoneCost?ink:'#A15443','left');
@@ -74,7 +90,9 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
  p.button('break-return','返回修行',35,1120,303,74,'breakthrough:back','jade',33);
  p.button('break-begin',canBegin?'开始突破':'条件未满足',359,1120,356,74,canBegin?'breakthrough:begin':'blocked','gold',34);
  p.items.find(e=>e.id==='break-begin')!.disabled=!canBegin;
- return p.finishContent(height,contentBottom,topInset);
+ const items=p.finishContent(height,contentBottom,topInset);
+ for(const item of items)item.layer=breakthroughLayer(item);
+ return items.sort((a,b)=>BREAKTHROUGH_LAYERS.indexOf(a.layer!)-BREAKTHROUGH_LAYERS.indexOf(b.layer!));
 }
 
 export function approvedSuccess(height:number,from:string,to:string,hpBefore:number,hpAfter:number,attackBefore:number,attackAfter:number,name:string,portrait?:Element['image']):Element[]{

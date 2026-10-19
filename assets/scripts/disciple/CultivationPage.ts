@@ -54,6 +54,7 @@ export class CultivationPage extends Page {
       e.x=375+(e.x-375)*scale;e.y=offset+e.y*scale+(e.y>=600?extra:0);
       e.w*=scale;e.h*=scale;
       if(e.id==='detail-art'||e.id==='break-hero-art')e.h+=extra;
+      if(e.fadeBottom)e.fadeBottom*=scale;
       if(e.size)e.size*=scale;if(e.lineHeight)e.lineHeight*=scale;
       if(e.radius)e.radius*=scale;if(e.strokeWidth)e.strokeWidth*=scale;
       if(e.kind==='text'&&!e.font)e.font='roster';

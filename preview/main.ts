@@ -97,7 +97,11 @@ function paint(item:Element,time:number,button?:Element) {
     if(item.image==='arenaGround'&&arenaCache){const sx=Math.max(0,-x),sy=Math.max(0,-y),dx=Math.max(0,x),dy=Math.max(0,y),sw=Math.min(w-sx,canvas.width-dx),sh=Math.min(h-sy,canvas.height-dy);if(sw>0&&sh>0)ctx.drawImage(arenaCache,sx,sy,sw,sh,dx,dy,sw,sh);ctx.restore();return;}
     if(item.camera){const c=selectionMotion(item.camera,Date.now());ctx.translate(x+w/2+c.dx,y+h/2+c.dy);ctx.scale(c.scale,c.scale);ctx.translate(-x-w/2,-y-h/2);}
     const im=images[item.image!];
-    if(im){const crop=item.crop??{x:0,y:0,w:1,h:1},sw=im.width*crop.w,sh=im.height*crop.h;const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');const scale=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);const dw=item.fit==='stretch'?w:sw*scale,dh=item.fit==='stretch'?h:sh*scale;ctx.drawImage(im,im.width*crop.x,im.height*crop.y,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
+    if(im){const crop=item.crop??{x:0,y:0,w:1,h:1},sw=im.width*crop.w,sh=im.height*crop.h;const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');const scale=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);const dw=item.fit==='stretch'?w:sw*scale,dh=item.fit==='stretch'?h:sh*scale;
+      const draw=()=>ctx.drawImage(im,im.width*crop.x,im.height*crop.y,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+      if(item.fadeBottom&&item.fadeBottom>0){const fade=Math.min(h,item.fadeBottom),opaque=h-fade,bands=24,alpha=ctx.globalAlpha;
+        for(let i=-1;i<bands;i++){const top=i<0?0:opaque+fade*i/bands,bandH=i<0?opaque:fade/bands;if(bandH<=0)continue;ctx.save();ctx.beginPath();ctx.rect(x,y+top,w,bandH+.5);ctx.clip();const t=(i+.5)/bands;ctx.globalAlpha=alpha*(i<0?1:(1+Math.cos(Math.PI*t))/2);draw();ctx.restore();}
+      }else draw();}
     else{ctx.fillStyle='#8BA9A4';ctx.fillRect(x,y,w,h);}
   }
   if(item.kind==='text'){

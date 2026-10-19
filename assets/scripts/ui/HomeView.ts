@@ -4,6 +4,10 @@ export type IconName = 'home' | 'disciple' | 'alchemy' | 'exploration' | 'dungeo
 export interface Element {
   id: string; kind: 'panel' | 'text' | 'image' | 'icon' | 'cloud';
   x: number; y: number; w: number; h: number;
+  /** Breakthrough page draw order; named Cocos parents mirror the visual layers. */
+  layer?:'SceneBackground'|'Portrait'|'PortraitAmbientFX'|'ContentBackground'|'ContentText'|'FunctionalUI'|'Decoration'|'TransitionFX'|'SystemSafeArea';
+  /** Fade the bottom of a portrait into the scene over this many design pixels. */
+  fadeBottom?:number;
   fill?: string; stroke?: string; radius?: number; text?: string;
   skin?:'paper'|'jade'|'gold';
   disabled?:boolean;hit?:{x:number;y:number;w:number;h:number};

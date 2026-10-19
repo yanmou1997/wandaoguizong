@@ -302,7 +302,7 @@ export class GameApp extends Component {
     // content children and cannot safely reuse their mask or hit-test geometry.
     if(items.some(item=>item.clipArea)||cached.items.some(item=>item.clipArea))return false;
     if(cached.items.length!==items.length)return false;
-    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
+    for(let i=0;i<items.length;i++){const old=cached.items[i],item=items[i];if(old.id!==item.id||old.kind!==item.kind||old.action!==item.action||old.disabled!==item.disabled||old.image!==item.image||old.skin!==item.skin||old.layer!==item.layer||old.fadeBottom!==item.fadeBottom||JSON.stringify(old.crop)!==JSON.stringify(item.crop)||JSON.stringify(old.transition)!==JSON.stringify(item.transition)||JSON.stringify(old.camera)!==JSON.stringify(item.camera)||old.motion!==item.motion||old.clip!==item.clip||old.clipShape!==item.clipShape||old.fit!==item.fit||old.rotation!==item.rotation||old.font!==item.font)return false;if((old.fadeBottom||item.fadeBottom)&&(old.w!==item.w||old.h!==item.h))return false;if(old.action&&(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h))return false;}
     for(let i=0;i<items.length;i++){
       const old=cached.items[i],item=items[i],node=cached.nodes.get(item.id)!;
       if(old.x!==item.x||old.y!==item.y||old.w!==item.w||old.h!==item.h){node.setPosition(node.position.x+item.x-old.x+(item.w-old.w)/2,node.position.y-(item.y-old.y)-(item.h-old.h)/2);node.getComponent(UITransform)!.setContentSize(item.w,item.h);}
@@ -334,11 +334,16 @@ export class GameApp extends Component {
     this.swapPage(oldContent,oldKey,this.content,key);
     this.animated = [];
     const groups: {item:Element;node:Node}[] = [];
+    const layerParents=new Map<NonNullable<Element['layer']>,Node>();
+    if(items.some(item=>item.layer))for(const name of ['SceneBackground','Portrait','PortraitAmbientFX','ContentBackground','ContentText','FunctionalUI','Decoration','TransitionFX','SystemSafeArea'] as NonNullable<Element['layer']>[]){
+      const layer=new Node(name);layer.layer=Layers.Enum.UI_2D;layer.addComponent(UITransform);this.content.addChild(layer);layerParents.set(name,layer);
+    }
     const clipParents=new Map<string,Node>();
     const parentFor=(item:Element)=>{
-      if(!item.clipArea)return this.content;
-      const c=item.clipArea,key=JSON.stringify(c),existing=clipParents.get(key);if(existing)return existing;
-      const maskNode=new Node('ExploreClipArea-'+clipParents.size);maskNode.layer=Layers.Enum.UI_2D;this.content.addChild(maskNode);
+      const parent=item.layer?layerParents.get(item.layer)!:this.content;
+      if(!item.clipArea)return parent;
+      const c=item.clipArea,key=item.layer+JSON.stringify(c),existing=clipParents.get(key);if(existing)return existing;
+      const maskNode=new Node('ExploreClipArea-'+clipParents.size);maskNode.layer=Layers.Enum.UI_2D;parent.addChild(maskNode);
       const cx=c.x+c.w/2,cy=c.y+c.h/2;maskNode.setPosition(cx,-cy);maskNode.addComponent(UITransform).setContentSize(c.w,c.h);maskNode.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
       const absolute=new Node('AbsoluteCanvas');absolute.layer=Layers.Enum.UI_2D;maskNode.addChild(absolute);absolute.setPosition(-cx,cy);absolute.addComponent(UITransform);
       clipParents.set(key,absolute);return absolute;
@@ -352,7 +357,7 @@ export class GameApp extends Component {
       const node = new Node(item.id); node.layer = Layers.Enum.UI_2D;
       nodeById.set(item.id,node);
       let group: {item:Element;node:Node}|undefined;
-      if(!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition && JSON.stringify(p.clipArea)===JSON.stringify(item.clipArea));
+      if(!item.layer&&!item.action && !item.transition && !item.motion && item.kind!=='cloud') group = [...groups].reverse().find(({item:p})=>item.x>=p.x && item.y>=p.y && item.x+item.w<=p.x+p.w && item.y+item.h<=p.y+p.h && p.action!=='blocked' && !p.transition && JSON.stringify(p.clipArea)===JSON.stringify(item.clipArea));
       (group?.node ?? parentFor(item)).addChild(node);
       const ox=group?group.item.x+group.item.w/2:0, oy=group?group.item.y+group.item.h/2:0;
       node.setPosition(item.x+item.w/2-ox,-(item.y+item.h/2-oy));
@@ -378,25 +383,44 @@ export class GameApp extends Component {
         sprite.spriteFrame=frame;sprite.type=Sprite.Type.SLICED;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
         node.getComponent(UITransform)!.setContentSize(item.w,item.h);
       } else if(item.kind==='image' && this.sprites.has(item.image!)) {
-        let imageNode=node;
-        if(item.clip){node.addComponent(Mask).type=item.clipShape==='ellipse'?Mask.Type.GRAPHICS_ELLIPSE:Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
-        const sprite = imageNode.addComponent(Sprite); sprite.spriteFrame=this.sprites.get(item.image!)!;
+        let frame=this.sprites.get(item.image!)!;
         if(item.crop){
           const key=item.image+JSON.stringify(item.crop);
           if(!this.croppedFrames.has(key)){
-            const source=sprite.spriteFrame, size=source.originalSize,c=item.crop;
-            const frame=source.clone();frame.rect=new Rect(c.x*size.width,c.y*size.height,c.w*size.width,c.h*size.height);
-            frame.originalSize=new Size(c.w*size.width,c.h*size.height);frame.offset=new Vec2(0,0);
-            this.croppedFrames.set(key,frame);
+            const source=frame,size=source.originalSize,c=item.crop;
+            const cropped=source.clone();cropped.rect=new Rect(c.x*size.width,c.y*size.height,c.w*size.width,c.h*size.height);
+            cropped.originalSize=new Size(c.w*size.width,c.h*size.height);cropped.offset=new Vec2(0,0);
+            this.croppedFrames.set(key,cropped);
           }
-          sprite.spriteFrame=this.croppedFrames.get(key)!;
+          frame=this.croppedFrames.get(key)!;
         }
-        sprite.sizeMode=Sprite.SizeMode.CUSTOM;
-        const original=sprite.spriteFrame.originalSize;
+        const original=frame.originalSize;
         // Fit character; fill scene without stretching. Overscan is intentional behind fixed UI.
         const cover=item.fit==='cover'||(!item.fit&&item.image==='sect');
         const scale=cover?Math.max(item.w/original.width,item.h/original.height):Math.min(item.w/original.width,item.h/original.height);
-        imageNode.getComponent(UITransform)!.setContentSize(item.fit==='stretch'?item.w:original.width*scale,item.fit==='stretch'?item.h:original.height*scale);
+        const drawW=item.fit==='stretch'?item.w:original.width*scale,drawH=item.fit==='stretch'?item.h:original.height*scale;
+        if(item.fadeBottom&&item.fadeBottom>0){
+          // Cocos' rectangle Mask has a hard edge. Split the same independent
+          // portrait Sprite into fine masked bands with a smooth alpha ramp.
+          const fade=Math.min(item.h,item.fadeBottom),opaque=item.h-fade,bands=24;
+          for(let i=-1;i<bands;i++){
+            const top=i<0?0:opaque+fade*i/bands,bandH=i<0?opaque:fade/bands;
+            if(bandH<=0)continue;
+            const band=new Node('PortraitFadeBand-'+(i+1));band.layer=Layers.Enum.UI_2D;node.addChild(band);
+            const bandY=item.h/2-top-bandH/2;band.setPosition(0,bandY);
+            band.addComponent(UITransform).setContentSize(item.w,bandH+.5);
+            band.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+            const art=new Node('PortraitArt');art.layer=Layers.Enum.UI_2D;band.addChild(art);art.setPosition(0,-bandY);
+            art.addComponent(UITransform).setContentSize(drawW,drawH);
+            const sprite=art.addComponent(Sprite);sprite.spriteFrame=frame;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+            if(i>=0){const t=(i+.5)/bands;band.addComponent(UIOpacity).opacity=Math.round(255*(1+Math.cos(Math.PI*t))/2);}
+          }
+        }else{
+          let imageNode=node;
+          if(item.clip){node.addComponent(Mask).type=item.clipShape==='ellipse'?Mask.Type.GRAPHICS_ELLIPSE:Mask.Type.GRAPHICS_RECT;imageNode=new Node('ClippedArt');imageNode.layer=Layers.Enum.UI_2D;node.addChild(imageNode);imageNode.addComponent(UITransform);}
+          const sprite=imageNode.addComponent(Sprite);sprite.spriteFrame=frame;sprite.sizeMode=Sprite.SizeMode.CUSTOM;
+          imageNode.getComponent(UITransform)!.setContentSize(drawW,drawH);
+        }
       } else if(item.kind==='icon'&&item.icon==='stone'&&this.sprites.has('alchemyItems')){
         const crop=alchemyIconCrop('spirit_stone'),key='alchemyItems'+JSON.stringify(crop);
         if(!this.croppedFrames.has(key)){
