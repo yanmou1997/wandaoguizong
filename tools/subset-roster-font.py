@@ -11,6 +11,8 @@ sources = list((root / 'assets/scripts/disciple').glob('*.ts')) + [
     root / 'assets/scripts/progression/EquipmentData.ts',
     root / 'assets/scripts/progression/FormalTraining.ts',
     root / 'assets/scripts/home/HomeController.ts',
+    root / 'assets/scripts/rogue/RoguePreparation.ts',
+    root / 'assets/scripts/rogue/DungeonConfig.ts',
 ]
 characters = set('0123456789 ‹›▾◇·/：，。')
 # Preserve existing release glyphs while adding the equipment view's copy.

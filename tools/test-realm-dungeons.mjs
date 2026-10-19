@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 const out=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController';export * from './assets/scripts/rogue/PathRun';export * from './assets/scripts/rogue/PathCombatView';export * from './assets/scripts/rogue/DungeonConfig';export * from './assets/scripts/progression/RealmData';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
 const {HomeController,PathRun,combatWorld,progress,DUNGEONS,cultivationFromLevel}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const memory=new Map(),world={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},home=new HomeController(1334,56,32,world);
-const disciples=home.disciples.state.disciples.slice(0,3);
-assert.deepEqual(disciples.map(d=>d.path),['剑修','儒修','御兽']);
+const disciples=home.disciples.state.disciples.slice(0,2);
+assert.deepEqual(disciples.map(d=>d.path),['剑修','儒修']);
 
 for(const [id,duration,hpScale,tideTotal,bossAt] of [['qi_refining',180,1,0,150],['foundation',240,1.6,32,195],['golden_core',300,2.5,40,240]]){
  const cfg=DUNGEONS[id];assert.equal(cfg.duration,duration);assert.equal(cfg.bossAt,bossAt);assert.equal(cfg.realmHpMultiplier,hpScale);assert.equal(cfg.realmAtkMultiplier,hpScale);assert.equal(cfg.beastTide?.totalSpawnCount??0,tideTotal);
@@ -15,7 +15,7 @@ for(const [id,duration,hpScale,tideTotal,bossAt] of [['qi_refining',180,1,0,150]
 for(const dungeonId of ['foundation','golden_core'])for(const d of disciples){
  const cfg=DUNGEONS[dungeonId],base=home.rogue.store.snapshot(d.id),snapshot={...base,majorRealm:cfg.realm,maxHp:base.maxHp*cfg.realmHpMultiplier,attack:base.attack*cfg.realmAtkMultiplier};
  const run=new PathRun(snapshot,[],77,()=>.51,dungeonId);run.invulnerable=Infinity;run.attackClock=Infinity;
- const pools=['enemies','bullets','summons','effects','orbs','floats','pickups'].map(k=>[k,run[k].items.slice()]);
+ const pools=['enemies','bullets','effects','orbs','floats','pickups'].map(k=>[k,run[k].items.slice()]);
  let firstBoss=-1,firstEliteWave=-1,peakNormal=0,peakAll=0,peakTide=0,rendered=0;
  for(let frame=0;frame<6800&&run.status==='playing'&&run.time<cfg.bossAt+2;frame++){
   if(run.choices.length)run.choose(0);
@@ -68,4 +68,4 @@ assert.equal(store.start(disciples[0].id,[],'golden_core').result.ok,false,'gold
 home.adventure.state.training[disciples[0].id]=cultivationFromLevel(7);
 assert.ok(store.start(disciples[0].id,[],'golden_core').result.ok);assert.ok(store.settle(true,10,[],store.state.pending.id).ok);
 assert.equal(new HomeController(1334,56,32,world).rogue.store.state.clearedDungeons.golden_core,1);
-console.log('PASS realm dungeons: 3 careers × 2 full timelines, beast/elite counts, caps, pooled identity, trap cooldown/slow, clone stats/reward/dissolve, realm unlock and persistence.');
+console.log('PASS realm dungeons: 2 careers × 2 full timelines, beast/elite counts, caps, pooled identity, trap cooldown/slow, clone stats/reward/dissolve, realm unlock and persistence.');

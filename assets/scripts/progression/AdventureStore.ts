@@ -7,7 +7,7 @@ import { AdventureSave, Battle, DUNGEONS, Fighter, income, initialAdventure, MAP
 import { WorldStorage } from './WorldStorage';
 import {combatStats} from '../disciple/DisciplePresentation';
 import {BREAKTHROUGH_PILL_BONUS,CultivationState,initialCultivation,MAJOR_REALMS,REALM_NAMES,REALM_STAGES,realmIndex,realmLevel,realmName,stageRequirement,gainCultivation,migrateLegacyLevel,readyToBreakthrough,breakthroughChance,resolveBreakthrough,nextRealm,talentCultivationMultiplier,realmStats} from './RealmData';
-import {SAVE_SCHEMA_VERSION} from './SaveSchema';
+import {migrateRetiredArtifactId,SAVE_SCHEMA_VERSION} from './SaveSchema';
 import {ARTIFACTS,ARTIFACT_QUALITIES,ARTIFACT_QUALITY_NAMES,artifactDefinition,rollArtifact} from './ArtifactData';
 import {EXPLORATION_AREAS,EXPLORATION_ROUTES,Expedition,ExplorationEvent,eventTitle,luckArtifactMultiplier,luckOpportunityMultiplier,rollMaterial} from './ExplorationData';
 import {emptyMaterials,MATERIALS,materialName,MaterialId} from '../alchemy/MaterialData';
@@ -23,6 +23,18 @@ function shortenExistingExpedition(save:any){
  if(job.endsAt-job.startedAt!==previousDuration)return save;
  const duration=EXPLORATION_ROUTES[route].minutes*60000;
  return {...save,expedition:{...job,endsAt:job.startedAt+duration,events:job.events.map((event:any)=>({...event,at:job.startedAt+Math.round((event.at-job.startedAt)*duration/previousDuration)}))}};
+}
+function migrateRetiredArtifacts(save:any){
+ if(save?.version!==SAVE_SCHEMA_VERSION)return save;
+ if(Array.isArray(save.artifacts))save.artifacts=save.artifacts.map((item:any)=>item&&typeof item==='object'?{...item,id:migrateRetiredArtifactId(item.id)}:item);
+ if(Array.isArray(save.expedition?.events))save.expedition.events=save.expedition.events.map((event:any)=>{
+  if(!event||typeof event!=='object')return event;
+  if(event.type==='path'&&event.title==='灵兽巢穴')return {...event,title:'上古石碑'};
+  if(!event.artifact)return event;
+  const id=migrateRetiredArtifactId(event.artifact.id);
+  return id===event.artifact.id?event:{...event,artifact:{...event.artifact,id},title:artifactDefinition(id)!.name+' · 法宝奇遇'};
+ });
+ return save;
 }
 /** Attach the guaranteed minute reward to journal nodes once, including resumed old trips. */
 function addEquipmentCrystals(job:Expedition){
@@ -53,7 +65,7 @@ export class AdventureStore {
   this.state=initialAdventure(now);
   try{const raw=world.getItem(ADVENTURE_KEY);if(raw){const original=JSON.parse(raw);let s=original?.version===1?{...original,version:2,training:Object.fromEntries(Object.entries(original.training??{}).map(([id,t]:[string,any])=>[id,migrateLegacyLevel(t.level,t.xp)]))}:original;
    if(s?.version===2){const old=s.expedition;s={...s,version:SAVE_SCHEMA_VERSION,artifacts:[],nextArtifactSerial:1,training:Object.fromEntries(Object.entries(s.training??{}).map(([id,t]:[string,any])=>[id,{...t,cultivationOverflow:0}])),squad:(s.squad??[]).slice(0,1),expedition:old?this.migrateExpedition(old):null};}
-   s=shortenExistingExpedition(s);
+   s=migrateRetiredArtifacts(shortenExistingExpedition(s));
    if(s?.expedition?.reward?.materials&&Array.isArray(s.expedition.events)&&s.expedition.events.every((e:any)=>e&&e.materials))addEquipmentCrystals(s.expedition);
    if(!valid(s))throw Error();this.state=s;}
    const occupied=[...(this.state.expedition?.ids??[]),...(this.state.battle?.friends.map(f=>f.id)??[]),...(alchemy.state.job&&alchemy.busy(alchemy.state.job.discipleId)?[alchemy.state.job.discipleId]:[])];

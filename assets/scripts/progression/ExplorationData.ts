@@ -18,8 +18,8 @@ export interface ExplorationEvent {node:number;at:number;type:ExplorationEventTy
 export interface Expedition {map:number;route:number;ids:[string];startedAt:number;endsAt:number;events:ExplorationEvent[];reward:{stones:number;herbs:number;xp:number;materials:MaterialStock};event:string}
 export function rollMaterial(area:number,random:()=>number):{id:MaterialId;count:number}{const drops=EXPLORATION_AREAS[Math.max(0,Math.min(3,area))].drops;let roll=Math.max(0,Math.min(.999999999,random()))*drops.reduce((n,v)=>n+v[1],0),entry=drops[drops.length-1];for(const d of drops){roll-=d[1];if(roll<0){entry=d;break;}}return {id:entry[0] as MaterialId,count:entry[2]+Math.floor(Math.max(0,Math.min(.999999999,random()))*(entry[3]-entry[2]+1))};}
 const EVENT_TITLES:Record<Exclude<ExplorationEventType,'artifact'|'breakthrough'>,string[]>={
- gather:['发现灵草','寻得灵矿','采得灵果','清泉洗尘'],cultivation:['灵泉悟道','古碑参悟','山巅观云','洞府静修'],rare:['古修遗赠','仙鹤引路','紫霞映天'],path:['残破剑冢','上古石碑','灵兽巢穴'],danger:['迷雾险途','妖影拦路','山崖风暴'],
+ gather:['发现灵草','寻得灵矿','采得灵果','清泉洗尘'],cultivation:['灵泉悟道','古碑参悟','山巅观云','洞府静修'],rare:['古修遗赠','仙鹤引路','紫霞映天'],path:['残破剑冢','上古石碑'],danger:['迷雾险途','妖影拦路','山崖风暴'],
 };
-export function eventTitle(type:Exclude<ExplorationEventType,'artifact'|'breakthrough'>,path:DaoPath,random:()=>number){if(type==='path')return EVENT_TITLES.path[['剑修','儒修','御兽'].indexOf(path)];const list=EVENT_TITLES[type];return list[Math.floor(Math.max(0,Math.min(.999999999,random()))*list.length)];}
+export function eventTitle(type:Exclude<ExplorationEventType,'artifact'|'breakthrough'>,path:DaoPath,random:()=>number){if(type==='path')return EVENT_TITLES.path[path==='剑修'?0:1];const list=EVENT_TITLES[type];return list[Math.floor(Math.max(0,Math.min(.999999999,random()))*list.length)];}
 export const luckOpportunityMultiplier=(luck:number)=>.7+(Math.max(1,Math.min(100,luck))-1)/99;
 export const luckArtifactMultiplier=(luck:number)=>.8+(Math.max(1,Math.min(100,luck))-1)/99*.8;

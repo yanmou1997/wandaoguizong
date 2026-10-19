@@ -1,0 +1,1027 @@
+{
+  "url": "http://127.0.0.1:4173/build/web-moon-forest-review/index.html",
+  "build": {
+    "file": "build/web-moon-forest-review/assets/main/index.js",
+    "sha256": "fd7f97cbaff28801d9d4522c47ef1d4f8c601f4e7c04e09bbbdddd816d8bf8e0",
+    "mtime": "2026-10-19T17:34:52.490Z"
+  },
+  "errors": [],
+  "missing": [],
+  "glyphWarnings": [],
+  "reviews": [
+    {
+      "name": "standard",
+      "label": "locked-selection",
+      "issues": [],
+      "cards": [
+        {
+          "id": "dungeon-card-qi_refining",
+          "action": "rogue:dungeon:qi_refining"
+        },
+        {
+          "id": "dungeon-card-foundation",
+          "action": null
+        },
+        {
+          "id": "dungeon-card-golden_core",
+          "action": null
+        },
+        {
+          "id": "dungeon-card-nascent_soul",
+          "action": null
+        }
+      ],
+      "fonts": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "size": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "size": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "size": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "size": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "size": 30
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-nascent_soul",
+          "text": "幽月古林",
+          "size": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "size": 38
+        }
+      ],
+      "assets": [
+        {
+          "id": "moonForest",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "id": "moonFoxAtlas",
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "selected": "qi_refining",
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "练气初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "774",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "57",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "dungeon-name-nascent_soul": "幽月古林",
+        "dungeon-duration-nascent_soul": "需元婴境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "name": "standard",
+      "label": "moon-selection",
+      "issues": [],
+      "cards": [
+        {
+          "id": "dungeon-card-qi_refining",
+          "action": "rogue:dungeon:qi_refining"
+        },
+        {
+          "id": "dungeon-card-foundation",
+          "action": "rogue:dungeon:foundation"
+        },
+        {
+          "id": "dungeon-card-golden_core",
+          "action": "rogue:dungeon:golden_core"
+        },
+        {
+          "id": "dungeon-card-nascent_soul",
+          "action": "rogue:dungeon:nascent_soul"
+        }
+      ],
+      "fonts": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "size": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "幽月古林",
+          "size": 85.6846153846154
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "size": 33
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "size": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-nascent_soul",
+          "text": "幽月古林",
+          "size": 30
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入幽月古林",
+          "size": 38
+        }
+      ],
+      "assets": [
+        {
+          "id": "moonForest",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "id": "moonFoxAtlas",
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "selected": "nascent_soul",
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "幽月古林",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "4分30秒挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "元婴初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "2942",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "216",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 可挑战",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 可挑战",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "5分钟 · 可挑战",
+        "dungeon-name-nascent_soul": "幽月古林",
+        "dungeon-duration-nascent_soul": "4分30秒 · 已选中",
+        "rogue-enter-label": "进入幽月古林",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "name": "standard",
+      "label": "double-moon",
+      "issues": [],
+      "cast": "boomerang",
+      "phase": 1,
+      "blades": 2,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-blade-0-crescent",
+        "moon-blade-1-crescent"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "tail-warning",
+      "issues": [],
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-tail-warning"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "tail-sweep",
+      "issues": [],
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-tail-sweep-edge"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "wheel-warning",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-2-crescent",
+        "moon-blade-3-crescent",
+        "moon-blade-4-crescent",
+        "moon-blade-5-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 2,
+          "left": 396.6304465059689,
+          "right": 487.6211622127243,
+          "top": 755.4318869672841,
+          "bottom": 846.4226026740396
+        },
+        {
+          "id": 3,
+          "left": 162.65432040288357,
+          "right": 253.64503610963897,
+          "top": 855.7073695828919,
+          "bottom": 946.6980852896475
+        },
+        {
+          "id": 4,
+          "left": 62.37883778727558,
+          "right": 153.36955349403098,
+          "top": 621.7312434798066,
+          "bottom": 712.7219591865621
+        },
+        {
+          "id": 5,
+          "left": 296.35496389036103,
+          "right": 387.34567959711643,
+          "top": 521.4557608641987,
+          "bottom": 612.4464765709542
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "moon-wheel",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-6-crescent",
+        "moon-blade-7-crescent",
+        "moon-blade-8-crescent",
+        "moon-blade-9-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 6,
+          "left": 295.12309147473405,
+          "right": 385.78543900603364,
+          "top": 856.4232348656599,
+          "bottom": 947.0855823969594
+        },
+        {
+          "id": 7,
+          "left": 61.991340679963805,
+          "right": 152.6536882112634,
+          "top": 754.2000145516572,
+          "bottom": 844.8623620829567
+        },
+        {
+          "id": 8,
+          "left": 164.21456099396636,
+          "right": 254.87690852526595,
+          "top": 521.0682637568868,
+          "bottom": 611.7306112881863
+        },
+        {
+          "id": 9,
+          "left": 397.3463117887367,
+          "right": 488.0086593200363,
+          "top": 623.2914840708895,
+          "bottom": 713.953831602189
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "bloodmoon",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 2,
+      "blades": 4,
+      "crop": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 512,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-10-crescent",
+        "moon-blade-11-crescent",
+        "moon-blade-12-crescent",
+        "moon-blade-13-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 10,
+          "left": 276.87936707071555,
+          "right": 361.9936418909992,
+          "top": 865.9485592952246,
+          "bottom": 951.0628341155084
+        },
+        {
+          "id": 11,
+          "left": 58.01408896141474,
+          "right": 143.1283637816984,
+          "top": 735.9562901476386,
+          "bottom": 821.0705649679223
+        },
+        {
+          "id": 12,
+          "left": 188.0063581090006,
+          "right": 273.1206329292842,
+          "top": 517.0910120383378,
+          "bottom": 602.2052868586215
+        },
+        {
+          "id": 13,
+          "left": 406.8716362183016,
+          "right": 491.98591103858524,
+          "top": 647.0832811859237,
+          "bottom": 732.1975560062073
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    },
+    {
+      "name": "standard",
+      "label": "triple-moon",
+      "issues": [],
+      "cast": "boomerang",
+      "phase": 2,
+      "blades": 3,
+      "crop": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 512,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-blade-14-crescent",
+        "moon-blade-15-crescent",
+        "moon-blade-16-crescent"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1334.6153846153848,
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "locked-selection",
+      "issues": [],
+      "cards": [
+        {
+          "id": "dungeon-card-qi_refining",
+          "action": "rogue:dungeon:qi_refining"
+        },
+        {
+          "id": "dungeon-card-foundation",
+          "action": null
+        },
+        {
+          "id": "dungeon-card-golden_core",
+          "action": null
+        },
+        {
+          "id": "dungeon-card-nascent_soul",
+          "action": null
+        }
+      ],
+      "fonts": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "size": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "青云山外",
+          "size": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "size": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "size": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "size": 27
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "size": 24
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "size": 24
+        },
+        {
+          "id": "dungeon-name-nascent_soul",
+          "text": "幽月古林",
+          "size": 24
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入青云山外",
+          "size": 38
+        }
+      ],
+      "assets": [
+        {
+          "id": "moonForest",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "id": "moonFoxAtlas",
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "selected": "qi_refining",
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "青云山外",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "3分钟挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "练气初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "774",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "57",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 已选中",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "需筑基境界",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "需金丹境界",
+        "dungeon-name-nascent_soul": "幽月古林",
+        "dungeon-duration-nascent_soul": "需元婴境界",
+        "rogue-enter-label": "进入青云山外",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "name": "short",
+      "label": "moon-selection",
+      "issues": [],
+      "cards": [
+        {
+          "id": "dungeon-card-qi_refining",
+          "action": "rogue:dungeon:qi_refining"
+        },
+        {
+          "id": "dungeon-card-foundation",
+          "action": "rogue:dungeon:foundation"
+        },
+        {
+          "id": "dungeon-card-golden_core",
+          "action": "rogue:dungeon:golden_core"
+        },
+        {
+          "id": "dungeon-card-nascent_soul",
+          "action": "rogue:dungeon:nascent_soul"
+        }
+      ],
+      "fonts": [
+        {
+          "id": "module-title",
+          "text": "秘境试炼",
+          "size": 39
+        },
+        {
+          "id": "rogue-title",
+          "text": "幽月古林",
+          "size": 75.05
+        },
+        {
+          "id": "rogue-name",
+          "text": "云衡",
+          "size": 29
+        },
+        {
+          "id": "rogue-select-label",
+          "text": "更换弟子",
+          "size": 25
+        },
+        {
+          "id": "dungeon-name-qi_refining",
+          "text": "青云山外",
+          "size": 24
+        },
+        {
+          "id": "dungeon-name-foundation",
+          "text": "黑风山谷",
+          "size": 24
+        },
+        {
+          "id": "dungeon-name-golden_core",
+          "text": "古修遗迹",
+          "size": 24
+        },
+        {
+          "id": "dungeon-name-nascent_soul",
+          "text": "幽月古林",
+          "size": 27
+        },
+        {
+          "id": "rogue-enter-label",
+          "text": "进入幽月古林",
+          "size": 38
+        }
+      ],
+      "assets": [
+        {
+          "id": "moonForest",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "id": "moonFoxAtlas",
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "selected": "nascent_soul",
+      "texts": {
+        "module-title": "秘境试炼",
+        "rogue-title": "幽月古林",
+        "trial-title-seal-label": "秘\n境",
+        "rogue-subtitle": "4分30秒挑战 · 单弟子出战",
+        "rogue-name": "云衡",
+        "rogue-realm-label": "元婴初期 · 剑修",
+        "rogue-stat-label-health": "生命",
+        "rogue-stat-value-health": "2942",
+        "rogue-stat-label-attack": "攻击",
+        "rogue-stat-value-attack": "216",
+        "rogue-select-label": "更换弟子",
+        "rogue-select-chevron": "›",
+        "artifact-slot-name": "佩备法宝",
+        "dungeon-name-qi_refining": "青云山外",
+        "dungeon-duration-qi_refining": "3分钟 · 可挑战",
+        "dungeon-name-foundation": "黑风山谷",
+        "dungeon-duration-foundation": "4分钟 · 可挑战",
+        "dungeon-name-golden_core": "古修遗迹",
+        "dungeon-duration-golden_core": "5分钟 · 可挑战",
+        "dungeon-name-nascent_soul": "幽月古林",
+        "dungeon-duration-nascent_soul": "4分30秒 · 已选中",
+        "rogue-enter-label": "进入幽月古林",
+        "rogue-enter-chevron": "›"
+      }
+    },
+    {
+      "name": "short",
+      "label": "double-moon",
+      "issues": [],
+      "cast": "boomerang",
+      "phase": 1,
+      "blades": 2,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-blade-0-crescent",
+        "moon-blade-1-crescent"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "tail-warning",
+      "issues": [],
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-tail-warning"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "tail-sweep",
+      "issues": [],
+      "cast": "sweep",
+      "phase": 1,
+      "blades": 0,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-tail-sweep-edge"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "wheel-warning",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-2-crescent",
+        "moon-blade-3-crescent",
+        "moon-blade-4-crescent",
+        "moon-blade-5-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 2,
+          "left": 396.6304465059689,
+          "right": 487.6211622127243,
+          "top": 677.354963890361,
+          "bottom": 768.3456795971165
+        },
+        {
+          "id": 3,
+          "left": 162.65432040288357,
+          "right": 253.64503610963897,
+          "top": 777.6304465059688,
+          "bottom": 868.6211622127244
+        },
+        {
+          "id": 4,
+          "left": 62.37883778727558,
+          "right": 153.36955349403098,
+          "top": 543.6543204028835,
+          "bottom": 634.645036109639
+        },
+        {
+          "id": 5,
+          "left": 296.35496389036103,
+          "right": 387.34567959711643,
+          "top": 443.3788377872757,
+          "bottom": 534.3695534940312
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "moon-wheel",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 1,
+      "blades": 4,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 0,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-6-crescent",
+        "moon-blade-7-crescent",
+        "moon-blade-8-crescent",
+        "moon-blade-9-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 6,
+          "left": 295.12309147473405,
+          "right": 385.78543900603364,
+          "top": 778.3463117887368,
+          "bottom": 869.0086593200363
+        },
+        {
+          "id": 7,
+          "left": 61.991340679963805,
+          "right": 152.6536882112634,
+          "top": 676.1230914747341,
+          "bottom": 766.7854390060336
+        },
+        {
+          "id": 8,
+          "left": 164.21456099396636,
+          "right": 254.87690852526595,
+          "top": 442.9913406799637,
+          "bottom": 533.6536882112632
+        },
+        {
+          "id": 9,
+          "left": 397.3463117887367,
+          "right": 488.0086593200363,
+          "top": 545.2145609939664,
+          "bottom": 635.8769085252659
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "bloodmoon",
+      "issues": [],
+      "cast": "orbit",
+      "phase": 2,
+      "blades": 4,
+      "crop": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 512,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-wheel-guide",
+        "moon-blade-10-crescent",
+        "moon-blade-11-crescent",
+        "moon-blade-12-crescent",
+        "moon-blade-13-crescent"
+      ],
+      "bladeBounds": [
+        {
+          "id": 10,
+          "left": 276.87936707071555,
+          "right": 361.9936418909992,
+          "top": 787.8716362183015,
+          "bottom": 872.9859110385853
+        },
+        {
+          "id": 11,
+          "left": 58.01408896141474,
+          "right": 143.1283637816984,
+          "top": 657.8793670707155,
+          "bottom": 742.9936418909992
+        },
+        {
+          "id": 12,
+          "left": 188.0063581090006,
+          "right": 273.1206329292842,
+          "top": 439.01408896141476,
+          "bottom": 524.1283637816985
+        },
+        {
+          "id": 13,
+          "left": 406.8716362183016,
+          "right": 491.98591103858524,
+          "top": 569.0063581090006,
+          "bottom": 654.1206329292842
+        }
+      ],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    },
+    {
+      "name": "short",
+      "label": "triple-moon",
+      "issues": [],
+      "cast": "boomerang",
+      "phase": 2,
+      "blades": 3,
+      "crop": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.5,
+        "h": 1
+      },
+      "actualCrop": {
+        "x": 512,
+        "width": 512,
+        "height": 512
+      },
+      "hazards": [
+        "moon-blade-14-crescent",
+        "moon-blade-15-crescent",
+        "moon-blade-16-crescent"
+      ],
+      "bladeBounds": [],
+      "hudBottom": 433,
+      "viewportHeight": 1200,
+      "bossName": "幽月狐君 · 血月",
+      "finite": true
+    }
+  ]
+}

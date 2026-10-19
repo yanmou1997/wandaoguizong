@@ -1,7 +1,7 @@
 import { Disciple, generateDisciple, initialSect, PATHS, QUALITIES, RECRUIT_RULES, ROOTS, SectSave, TRAITS } from './DiscipleData';
 import {migrateTrait} from './TraitData';
 import {assignPortrait,bindPortraits,disciplePortrait} from './DiscipleAppearance';
-import {SAVE_SCHEMA_VERSION} from '../progression/SaveSchema';
+import {isRetiredDaoPath,SAVE_SCHEMA_VERSION} from '../progression/SaveSchema';
 export interface SaveStorage { getItem(key:string): string|null; setItem(key:string,value:string): void; transaction?<T>(work:()=>T):T; reserveAction?(actionId:string):boolean }
 export const SAVE_KEY='qingyun.sect.v1';
 export type Result<T>={ok:true;value:T}|{ok:false;message:string};
@@ -16,7 +16,7 @@ function validSave(value: unknown): value is SectSave {
     if(typeof d.name!=='string'||d.name.length<1||d.name.length>8||!ROOTS.includes(d.root)||!PATHS.includes(d.path)||!QUALITIES.includes(d.quality)||typeof d.locked!=='boolean')return false;
     if(d.artifactId!==null&&(typeof d.artifactId!=='string'||!/^a[1-9]\d*$/.test(d.artifactId)))return false;
     if(![d.talent,d.alchemy,d.luck].every(n=>Number.isInteger(n)&&n>=1&&n<=100)||!Object.prototype.hasOwnProperty.call(TRAITS,d.trait))return false;
-    if((d.trait==='sword_heart'&&d.path!=='剑修')||(d.trait==='scholar_heart'&&d.path!=='儒修')||(d.trait==='beast_affinity'&&d.path!=='御兽'))return false;
+    if((d.trait==='sword_heart'&&d.path!=='剑修')||(d.trait==='scholar_heart'&&d.path!=='儒修'))return false;
     ids.add(d.id);
   }
   return true;
@@ -36,11 +36,13 @@ export class DiscipleStore {
     } catch { this.unreadable(); }
   }
   private migrate(input:any):SectSave{
-    if(!input||!Array.isArray(input.disciples)||input.version===SAVE_SCHEMA_VERSION)return input;
-    if(input.version!==1&&input.version!==2)return input;
+    if(!input||!Array.isArray(input.disciples)||![1,2,SAVE_SCHEMA_VERSION].includes(input.version))return input;
+    const legacy=input.version!==SAVE_SCHEMA_VERSION;
     return {...input,version:SAVE_SCHEMA_VERSION,disciples:input.disciples.map((d:any)=>{
-      const path=d.path==='体修'||d.path==='body'?'剑修':d.path==='驯兽'||d.path==='beast'?'御兽':PATHS.includes(d.path)?d.path:'剑修';
-      return {...d,path,trait:migrateTrait(d.trait,path),artifactId:null};
+      if(!d||typeof d!=='object')return d;
+      const retired=isRetiredDaoPath(d.path),path=retired?'儒修':legacy?(d.path==='体修'||d.path==='body'?'剑修':PATHS.includes(d.path)?d.path:'剑修'):d.path;
+      const trait=legacy||retired||d.trait==='beast_affinity'||d.trait==='万兽亲和'?migrateTrait(d.trait,path):d.trait;
+      return {...d,path,trait,artifactId:legacy?null:d.artifactId};
     })};
   }
   private unreadable(){this.readOnly=true;this.notice='本地记录无法读取，已保留原记录；暂不可修改弟子。';}

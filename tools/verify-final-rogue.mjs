@@ -86,7 +86,7 @@ assert.ok(combatWorld(skill, 1334).some(e => e.id.startsWith('summon-warning-'))
 skillBoss.x = skill.x + 600; skillBoss.y = skill.y; skillBoss.bossSkill = 0; skillBoss.bossCooldown = 0;for(let i=0;i<30&&!skill.effects.items.some(e=>e.active&&e.kind==='charge-warning');i++)skill.update(.05);
 assert.ok(combatWorld(skill, 1334).some(e => e.id.startsWith('charge-lane-')), '妖王在画面外时仍应显示冲锋预警');
 
-const paths = Object.fromEntries(home.disciples.state.disciples.slice(0, 3).map(d => [d.path, home.rogue.store.snapshot(d.id)]));
+const paths = Object.fromEntries(home.disciples.state.disciples.slice(0, 2).map(d => [d.path, home.rogue.store.snapshot(d.id)]));
 const sword = new PathRun(paths['剑修'], [], 101, () => .51);
 for (const id of ['sword-count', 'sword-pierce', 'sword-direction', 'sword-split', 'sword-orbit']) sword.routeLevels[id] = 6;
 const swordTarget = sword.spawn('boss', 0); swordTarget.x = sword.x + 250; swordTarget.y = sword.y;
@@ -118,15 +118,7 @@ scholar.update(.05);
 assert.ok(scholar.effects.items.filter(e => e.active && e.kind === 'scholar-seal').length >= 2, '儒修多重法印缺失');
 assert.ok(combatWorld(scholar, 1334).some(e => e.id.startsWith('seal-ink-character-') && e.image === 'battleCalligraphy'), '书法字形资源未接入');
 
-const beast = new PathRun(paths['御兽'], [], 103, () => .51);
-for (const id of ['beast-count', 'beast-blood', 'beast-codex', 'beast-fury', 'beast-guard', 'beast-breed']) beast.routeLevels[id] = 6;
-beast.update(.05);
-const permanent = beast.summons.items.filter(s => s.active && !s.temp);
-assert.ok(permanent.length <= 10 && ['eagle', 'fox', 'turtle', 'deer'].every(k => permanent.some(s => s.kind === k)), '御兽永久召唤种类与上限错误');
-beast.time = 15; beast.update(.05);
-assert.equal(beast.effects.items.filter(e => e.active && e.kind === 'beast-stampede-lane').length, 6, '红色兽潮没有使用轻量轨迹');
-
 console.log(JSON.stringify({ elapsed: run.time.toFixed(2), status: run.status, normalSpawned: run.normalSpawned,
   eliteRewards, level: run.level, peakNormals, peakOrbs, peakEffects, peakElements, earlyBossWin: win.time.toFixed(2),
   swordVolley: sword.bullets.items.filter(b => b.active).length, scholarSeals: scholar.effects.items.filter(e => e.active && e.kind === 'scholar-seal').length,
-  permanentBeasts: permanent.length, stressedBullets, stressedElements, stressCpuMs: stressMs.toFixed(0) }, null, 2));
+  stressedBullets, stressedElements, stressCpuMs: stressMs.toFixed(0) }, null, 2));

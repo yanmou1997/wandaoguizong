@@ -19,7 +19,7 @@ const initial=m.createEquipmentLoadout(),other=m.createEquipmentLoadout();initia
 assert.deepEqual(m.equipmentStats(other,{maxHp:1000,attack:100}),{bonusHp:500,bonusAttack:10,hpPercent:50,attackPercent:10});
 for(const slot of m.EQUIPMENT_SLOTS){const gear=m.createEquipmentLoadout();gear[slot]={quality:'红',level:10};const stats=m.equipmentStats(gear,{maxHp:1000,attack:100});assert.equal(stats.bonusAttack,slot==='weapon'?114:10);assert.equal(stats.bonusHp,slot==='weapon'?500:1540);}
 const maximum=m.createEquipmentLoadout();for(const slot of m.EQUIPMENT_SLOTS)maximum[slot]={quality:'红',level:10};assert.deepEqual(m.equipmentStats(maximum,{maxHp:1000,attack:100}),{bonusHp:5700,bonusAttack:114,hpPercent:570,attackPercent:114});
-assert.deepEqual(['剑修','儒修','御兽'].map(path=>m.equipmentDefinition('weapon',path).name),['青锋剑','问道灵笔','御灵笛']);
+assert.deepEqual(['剑修','儒修'].map(path=>m.equipmentDefinition('weapon',path).name),['青锋剑','问道灵笔']);
 for(const slot of m.EQUIPMENT_SLOTS.slice(1))assert.equal(m.equipmentDefinition(slot,'剑修').name,m.equipmentDefinition(slot,'儒修').name);
 for(let q=0;q<6;q++)for(let l=1;l<=10;l++){const item={quality:m.ARTIFACT_QUALITIES[q],level:l};assert.equal(m.equipmentUpgradeCost(item,'robe'),l===10?0:Math.round([20,50,100,200,400,800][q]*(1+.25*(l-1))));assert.equal(m.equipmentUpgradeCost(item,'weapon'),l===10?0:Math.round([20,50,100,200,400,800][q]*(1+.25*(l-1))*3));assert.equal(m.equipmentBreakthroughCost(item),l===10?[5,12,25,50,100,0][q]:0);}
 

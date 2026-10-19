@@ -1,0 +1,139 @@
+{
+  "validatedAt": "2026-10-19T16:23:50.242Z",
+  "creator": "3.8.8",
+  "output": "build/wechatgame-no-beast",
+  "webOutput": "build/web-no-beast",
+  "creatorWechatExitCode": 36,
+  "creatorWebExitCode": 36,
+  "comparisonBasis": "Local generated directories after texture optimization and WeChat preparation, before IDE upload packing",
+  "before": {
+    "version": "0.7.45",
+    "mainBytes": 3101435,
+    "totalBytes": 31434846,
+    "builtMainSha256": "7b77303c3c8c4d65b6f5bc9c2699962ac3b3db1f74f35ceeb4520103d4d990ee"
+  },
+  "after": {
+    "mainBytes": 3101435,
+    "totalBytes": 30218624,
+    "remainingBytes": 1238656,
+    "builtMainSha256": "dfba57bbe21fdbf7d398c0a20e1f7fe6d57113dcbb94aceb59aea12cfa887980",
+    "subpackages": [
+      {
+        "name": "art-furnace",
+        "bytes": 824022
+      },
+      {
+        "name": "art-home",
+        "bytes": 10604932
+      },
+      {
+        "name": "art-sprites",
+        "bytes": 1671860
+      },
+      {
+        "name": "art-world",
+        "bytes": 12330910
+      },
+      {
+        "name": "internal",
+        "bytes": 731477
+      },
+      {
+        "name": "main",
+        "bytes": 953988
+      }
+    ]
+  },
+  "savedBytes": 1216222,
+  "sourceAssetBytesRemoved": 4727179,
+  "retiredAssets": [
+    {
+      "file": "assets/gameplay-art/sprites/summon-atlas.png",
+      "sourceBytes": 2769920,
+      "previousPackagedBytes": 678460
+    },
+    {
+      "file": "assets/gameplay-art/sprites/beast-motion-atlas.png",
+      "sourceBytes": 1950735,
+      "previousPackagedBytes": 483310
+    },
+    {
+      "file": "assets/gameplay-art/home/audio/combat-beast.wav",
+      "sourceBytes": 6524,
+      "previousPackagedBytes": 6524
+    }
+  ],
+  "sources": [
+    {
+      "file": "assets/scripts/disciple/DiscipleData.ts",
+      "sha256": "974e54bdb58689e5f6a71c90ebe1d122c5cad5bd4dc74b7d815dd8eeaf18e8e5"
+    },
+    {
+      "file": "assets/scripts/disciple/DiscipleStore.ts",
+      "sha256": "9d150a15c920b245f88f8b13d55d7816d338dd8c46adfe685c2cb09c9a1213e6"
+    },
+    {
+      "file": "assets/scripts/disciple/TraitData.ts",
+      "sha256": "2d5bae5e971aff2ebcf47925f996dfbe3ca6b65a379f9e55876b38f182f6b746"
+    },
+    {
+      "file": "assets/scripts/progression/AdventureStore.ts",
+      "sha256": "c7f63c5fe713a5a1b8097ac4340e277a681e8e437d85b3899e81fbb2ecd2837f"
+    },
+    {
+      "file": "assets/scripts/progression/ArtifactData.ts",
+      "sha256": "5999a318ba33a168cb89f7b2163d74b161e6c5e26139c9b7a2a677583c137023"
+    },
+    {
+      "file": "assets/scripts/progression/SaveSchema.ts",
+      "sha256": "1a83490b1f74d1f860d2b4d2b074ac68e0def9d94e159e3d7b1b6ecc3382479a"
+    },
+    {
+      "file": "assets/scripts/rogue/RogueStore.ts",
+      "sha256": "d0aac52208ebc2513006a854a80bb415bb1f8214bf4363cae4840013a2f51a77"
+    },
+    {
+      "file": "assets/scripts/rogue/PathRun.ts",
+      "sha256": "43306a2b3c844188c5c6245389972214bff4dab902d4847a0fb8cd779f00fc1b"
+    },
+    {
+      "file": "assets/scripts/rogue/PathCombatView.ts",
+      "sha256": "b73c590e52f950acc6056b1b0d51ee660dcc8fd862d0d4c429889ad09dbaafc6"
+    },
+    {
+      "file": "assets/scripts/rogue/ScholarVfx.ts",
+      "sha256": "f41fd3440a150ac1ab96ad2aa82175eccd3ab3fa9556d458354bc36096fd2839"
+    },
+    {
+      "file": "assets/scripts/rogue/CombatPresentation.ts",
+      "sha256": "5675663b155fe2948272f61100f711f066b681e9b718d5efde59da7b6ece8547"
+    },
+    {
+      "file": "assets/scripts/rogue/UpgradeRoutes.ts",
+      "sha256": "90427e43229329ff3fdc5ba07c72cddbaec7802489d8d2568ab4aa5a50b860f0"
+    },
+    {
+      "file": "assets/scripts/app/GameApp.ts",
+      "sha256": "f94fc65b1403c780c202f2683bb7b68d4781187ff557cd6506a9f4170332bf75"
+    },
+    {
+      "file": "preview/main.ts",
+      "sha256": "2123305ebe345aaa8a560b0a76994f0cdaa84c3ba02c9f699bf3d13e7d1684be"
+    }
+  ],
+  "checks": {
+    "typecheck": "passed",
+    "fullRegression": "passed; temp/logs/remove-beast-regression-20261020.log",
+    "saveMigration": "passed; tools/test-remove-beast.mjs",
+    "sixWechatBundles": "passed including excluded asset UUIDs",
+    "retainedCombatComparison": "18 deterministic old/new runs; two careers x three dungeons x three artifact variants",
+    "retainedRoutes": "17 route definitions byte-identical to old source after removing the six retired route rows; 200 upgrade rolls matched",
+    "physicalPhoneTested": false,
+    "uploaded": false,
+    "actualCocos": "passed: two phone sizes, both careers via rendered touch controls, live Graphics/Sprite nodes; no page/resource/glyph errors",
+    "actualCocosReport": "docs/screenshots/remove-beast-20261020/cocos/review.json"
+  },
+  "sharedAtlasNote": "Shared artifact and equipment atlases retain their original cells and pixels; retired cells have no runtime references.",
+  "defaultOutput": "build/wechatgame",
+  "previousUploadedBuildBackup": "build/wechatgame-0.7.45-uploaded"
+}

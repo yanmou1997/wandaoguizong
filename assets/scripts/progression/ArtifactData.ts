@@ -11,11 +11,9 @@ export const ARTIFACTS:ArtifactDefinition[]=[
  {id:'sword_zhaxian_token',name:'斩仙剑令',path:'剑修',active:'斩仙',passive:'破军',icon:'令',cooldown:[45,45,45,45,45,45],power:[6,7.5,9,11,14,18],passiveValues:[.04,.06,.09,.12,.16,.22]},
  {id:'scholar_shanhe_scroll',name:'山河社稷图',path:'儒修',active:'山河镇世',passive:'文气长存',icon:'卷',cooldown:[50,50,49,48,47,46],power:[1.3,1.5,1.65,1.85,2.1,2.4],passiveValues:[.05,.08,.12,.16,.20,.25]},
  {id:'scholar_heavenly_book',name:'天书玉册',path:'儒修',active:'天书敕令',passive:'经义通玄',icon:'书',cooldown:[45,45,45,45,45,45],power:[2.2,2.3,2.45,2.6,2.8,3.1],passiveValues:[.03,.05,.07,.09,.12,.15]},
- {id:'beast_wanshou_bell',name:'万兽御灵铃',path:'御兽',active:'万兽奔腾',passive:'万灵亲和',icon:'铃',cooldown:[50,50,49,48,47,46],power:[1.8,1.95,2.1,2.25,2.5,2.8],passiveValues:[.05,.08,.12,.16,.22,.30]},
- {id:'beast_shanhai_codex',name:'山海异兽录',path:'御兽',active:'异兽降临',passive:'血脉共鸣',icon:'兽',cooldown:[55,54,53,52,51,50],power:[2.5,2.85,3.2,3.6,4.1,4.7],passiveValues:[.08,.12,.16,.20,.25,.30]},
 ];
 export const artifactDefinition=(id:string)=>ARTIFACTS.find(a=>a.id===id);
-/** The six generated artifact models occupy a stable 3 × 2 atlas in ARTIFACTS order. */
+/** Generated artifact art retains its original cells in the shared 3 × 2 atlas. */
 export function artifactArtCrop(id:string){
  const index=ARTIFACTS.findIndex(a=>a.id===id);
  if(index<0)return undefined;
@@ -37,11 +35,8 @@ export function artifactDescriptions(a:ArtifactDefinition,q:ArtifactQuality){con
  const active=a.id==='sword_qingming_sword_box'?`${[8,10,12,16,20,26][i]} 柄飞剑，每柄 ${Math.round(a.power[i]*100)}% 攻击伤害`:
   a.id==='sword_zhaxian_token'?`锁定强敌，造成 ${Math.round(a.power[i]*100)}% 攻击伤害`:
   a.id==='scholar_shanhe_scroll'?`展开 ${[4,4,5,5,6,7][i]} 秒领域，每秒 ${Math.round(a.power[i]*100)}% 攻击伤害`:
-  a.id==='scholar_heavenly_book'?`落下 ${[3,4,5,6,7,8][i]} 道敕令，每道 ${Math.round(a.power[i]*100)}% 攻击伤害`:
-  a.id==='beast_wanshou_bell'?`召来 ${[4,5,6,8,10,12][i]} 头灵兽，每头 ${Math.round(a.power[i]*100)}% 攻击伤害`:
-  `异兽降临 ${[8,8,9,10,11,12][i]} 秒，每次命中 ${Math.round(a.power[i]*100)}% 攻击伤害`;
+  `落下 ${[3,4,5,6,7,8][i]} 道敕令，每道 ${Math.round(a.power[i]*100)}% 攻击伤害`;
  const passive=a.path==='剑修'?a.id==='sword_qingming_sword_box'?`剑气伤害 +${v}%${i===5?'，飞剑数量 +1':''}`:`对精英及首领伤害 +${v}%`:
-  a.path==='儒修'?a.id==='scholar_shanhe_scroll'?`儒修范围 +${v}%${i>=4?`，技能冷却 -${i===5?8:5}%`:''}`:`儒修技能冷却 -${v}%`:
-  a.id==='beast_wanshou_bell'?`召唤物伤害 +${v}%${i===5?'，上限 +1':''}`:`召唤物生命 +${v}%${i>=4?`，攻速 +${i===5?12:6}%`:''}`;
+  a.id==='scholar_shanhe_scroll'?`儒修范围 +${v}%${i>=4?`，技能冷却 -${i===5?8:5}%`:''}`:`儒修技能冷却 -${v}%`;
  return {active,passive};
 }

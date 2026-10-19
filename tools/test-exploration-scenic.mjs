@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const out=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController';export * from './assets/scripts/progression/RealmData';export * from './assets/scripts/ui/ExplorationResult';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const {HomeController,cultivationFromLevel,exploreResultView}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+const out=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController';export * from './assets/scripts/progression/RealmData';export * from './assets/scripts/progression/AdventureData';export * from './assets/scripts/ui/ExplorationResult';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
+const {HomeController,cultivationFromLevel,MAPS,exploreResultView}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
 const fresh=(height=1624,top=185,bottom=65)=>{const data=new Map();return new HomeController(height,top,bottom,{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});};
 const act=(h,action)=>{now+=1300;h.tick(now);h.activate(action);now+=1300;h.tick(now);};
@@ -12,6 +12,8 @@ try{
   const imageKeys=new Set();
   for(let map=0;map<4;map++)for(let route=0;route<3;route++){
    act(h,'map:'+map);act(h,'route:'+route);const items=bounds(h);imageKeys.add(items.find(e=>e.id==='world-map-art').image);
+   assert.equal(items.find(e=>e.id==='explore-landscape-title')?.text,MAPS[map].name,'preparation title follows the chosen region');
+   assert.equal(items.find(e=>e.id==='explore-landscape-subtitle')?.text,MAPS[map].subtitle,'preparation subtitle follows the chosen region');
    assert.equal(items.filter(e=>e.action?.startsWith('map:')).length,4);assert.equal(items.filter(e=>/^route-[0-2]$/.test(e.id)).length,3);assert.equal(h.scrollExploration(9999),false,'preparation remains on one screen');
    assert.equal(items.filter(e=>/^explore-node-\d+$/.test(e.id)).length,[3,5,7][route]);assert.ok(!items.some(e=>e.id.startsWith('explore-node-number')));
   }

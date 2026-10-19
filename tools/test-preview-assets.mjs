@@ -9,7 +9,7 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
  page.on('console',message=>{if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());});
- const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/beast-motion-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
+ const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
  paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control'].map(name=>`home/ui/roster/${name}.png`));
  paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png');
  for(const view of ['','?view=disciple','?disciple=d1','?view=training']){
@@ -49,6 +49,6 @@ try{
  }
  assert.ok(await page.evaluate(()=>document.fonts.check('36px MaShanZheng')),'disciple brush font should load');
  assert.deepEqual(errors,[]);
- console.log('PASS preview assets: disciple font, six artifact models, home building entry, footer-free disciple pages, visible return-home flow, and core route artwork.');
+ console.log('PASS preview assets: disciple font, four artifact models, home building entry, footer-free disciple pages, visible return-home flow, and core route artwork.');
 }finally{await browser.close();}
 
