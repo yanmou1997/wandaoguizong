@@ -29,7 +29,7 @@ import {materialName,MaterialId} from '../alchemy/MaterialData';
 import { alchemyPage } from '../alchemy/AlchemyView';
 import { WorldStorage, WORLD_KEY } from '../progression/WorldStorage';
 import { AdventureStore } from '../progression/AdventureStore';
-import { adventurePage, breakthroughPage, breakthroughOutcomeView, BreakthroughOutcome, incomeLabel } from '../progression/AdventureView';
+import { adventurePage, breakthroughPage, breakthroughOutcomeView, BreakthroughOutcome, BREAKTHROUGH_RITUAL_MS, incomeLabel } from '../progression/AdventureView';
 import {alchemyResultView,exploreResultView} from '../ui/FormalOutgame';
 import {readyToBreakthrough,realmName,breakthroughChance} from '../progression/RealmData';
 import {EQUIPMENT_SLOTS,EquipmentSlot} from '../progression/EquipmentData';
@@ -110,7 +110,7 @@ export class HomeController {
   private advanceTutorial(stage:number,id=this.tutorialDiscipleId){if(this.tutorialStage<0||stage!==this.tutorialStage+1)return;this.tutorialStage=stage;this.tutorialDiscipleId=id;try{this.world.setItem(TUTORIAL_KEY,JSON.stringify({stage,id}));}catch{/* Guidance state never blocks a completed reward. */}}
   readonly rogue:RogueController;recipePage=0;
   exploreMap=0;dungeonStage=0;battleTarget='';trainingId='';training=false;
-  breakthroughOpen=false;breakthroughPill:PillQuality|null=null;breakthroughResult:BreakthroughOutcome|null=null;breakthroughAt=0;private breakthroughRevealAt=0;
+  breakthroughOpen=false;breakthroughPill:PillQuality|null=null;breakthroughResult:BreakthroughOutcome|null=null;breakthroughAt=0;private breakthroughRevealAt=0;private breakthroughPaintAt=0;
   private lastWorldTime='';private lastEffectState='';
   impactIds:string[]=[];impactAt=0;damage:Record<string,number>={};
   recipeId:RecipeId='qi';alchemyQuantity=1;
@@ -251,7 +251,7 @@ export class HomeController {
     if(action==='breakthrough:open'){if(this.adventure.busy(this.trainingId)){this.showToast('弟子任务进行中，完成后才能突破。');return;}this.pushPage();this.breakthroughOpen=true;this.breakthroughPill=null;this.onChange();return;}
     if(action==='breakthrough:back'){this.pushPage(true);this.breakthroughOpen=false;this.breakthroughPill=null;this.onChange();return;}
     if(action.startsWith('breakthrough:pill:')){const index=Number(action.slice(18)),q=index>0?PILL_QUALITIES[index-1]:null,d=this.disciples.find(this.trainingId);if(d&&breakthroughChance(this.adventure.cultivation(d.id),d.talent,d.trait)>=1&&q){this.showToast('当前必成，无需使用破境丹。');return;}if(q&&this.alchemy.state.inventory.break[q]<1){this.showToast('所选破境丹库存不足。');return;}this.breakthroughPill=q??null;this.changed('breakthrough');return;}
-    if(action==='breakthrough:begin'){const id=this.trainingId,d=this.disciples.find(id),state=this.adventure.cultivation(id),pill=d&&breakthroughChance(state,d.talent,d.trait)>=1?undefined:this.breakthroughPill??undefined;this.breakthroughPill=pill??null;const before=this.rogue.store.snapshot(id),r=this.adventure.breakthrough(id,pill,this.actionId('breakthrough',id));if(!r.ok){this.showToast(r.message);return;}if(r.value.success&&id===this.tutorialDiscipleId)this.advanceTutorial(5);const after=this.rogue.store.snapshot(id);this.breakthroughResult={...r.value,before:{maxHp:before.maxHp,attack:before.attack},after:{maxHp:after.maxHp,attack:after.attack}};this.breakthroughAt=Date.now();this.breakthroughRevealAt=0;this.lockUntil=this.breakthroughAt+UI.motion.breakthrough;this.toast='';this.onChange();return;}
+    if(action==='breakthrough:begin'){const id=this.trainingId,d=this.disciples.find(id),state=this.adventure.cultivation(id),pill=d&&breakthroughChance(state,d.talent,d.trait)>=1?undefined:this.breakthroughPill??undefined;this.breakthroughPill=pill??null;const before=this.rogue.store.snapshot(id),r=this.adventure.breakthrough(id,pill,this.actionId('breakthrough',id));if(!r.ok){this.showToast(r.message);return;}if(r.value.success&&id===this.tutorialDiscipleId)this.advanceTutorial(5);const after=this.rogue.store.snapshot(id);this.breakthroughResult={...r.value,before:{maxHp:before.maxHp,attack:before.attack},after:{maxHp:after.maxHp,attack:after.attack}};this.breakthroughAt=Date.now();this.breakthroughRevealAt=0;this.lockUntil=this.breakthroughAt+BREAKTHROUGH_RITUAL_MS;this.toast='';this.onChange();return;}
     if(action==='recipes:prev'||action==='recipes:next'){this.recipePage=Math.max(0,Math.min(6,this.recipePage+(action.endsWith('next')?1:-1)));this.onChange();return;}
     if(action.startsWith('battle:')||action.startsWith('formation:')||action.startsWith('stage:')||action.startsWith('target:')){this.showToast('旧回合制已停用，请进入青云山外。');return;}
     if(action.startsWith('candidate:')){this.recruitChoice=Math.max(0,Math.min(2,Number(action.slice(10))||0));this.onChange();return;}
@@ -465,7 +465,8 @@ export class HomeController {
     if(this.modalGhost.length&&now>=this.modalGhostAt+UI.motion.modal){this.modalGhost=[];changed=true;}
     if(this.leaving.length&&now>=this.leaveAt+UI.motion.exit){this.leaving=[];changed=true;}
     if(this.trainingRise&&now>=this.trainingRise.at+1300){this.trainingRise=null;changed=true;}
-    if(this.breakthroughResult&&now>=this.breakthroughAt+1350&&this.breakthroughRevealAt!==this.breakthroughAt){this.breakthroughRevealAt=this.breakthroughAt;changed=true;}
+    if(this.breakthroughResult&&now<this.breakthroughAt+BREAKTHROUGH_RITUAL_MS&&now-this.breakthroughPaintAt>=50){this.breakthroughPaintAt=now;changed=true;}
+    if(this.breakthroughResult&&now>=this.breakthroughAt+BREAKTHROUGH_RITUAL_MS&&this.breakthroughRevealAt!==this.breakthroughAt){this.breakthroughRevealAt=this.breakthroughAt;changed=true;}
     const worldTime=`${this.screen===GameModule.HOME?Math.floor(now/60000):''}/${this.adventure.state.expedition&&[GameModule.HOME,GameModule.EXPLORATION].includes(this.screen)?Math.max(0,Math.ceil((this.adventure.state.expedition.endsAt-now)/1000)):''}`;
     if(worldTime!==this.lastWorldTime){this.lastWorldTime=worldTime;changed=true;}
     if(this.alchemy.state.job && !this.rogue.run && this.screen!==GameModule.DISCIPLE){
@@ -480,7 +481,7 @@ export class HomeController {
     if(this.rogue?.run){const items=this.rogue.layout(this.top,this.height-this.bottom,this.height);if(this.toast)items.push({id:'rogue-toast',kind:'panel',x:115,y:this.height*.72,w:520,h:68,fill:'#18383BEF',stroke:'#C7A45B',radius:12},{id:'rogue-toast-text',kind:'text',text:this.toast,x:128,y:this.height*.72,w:494,h:68,size:21,color:'#F7F3E8',align:'center'});return items;}
     // The ritual owns the frame: rendering the underlying training page here
     // doubled its draw calls and kept a full interactive navigation tree alive.
-    if(this.breakthroughResult){const d=this.disciples.find(this.trainingId);return breakthroughOutcomeView(this.breakthroughResult,this.height,this.breakthroughAt,d?discipleArt(d):undefined,d?.name??'');}
+    if(this.breakthroughResult){const d=this.disciples.find(this.trainingId);return breakthroughOutcomeView(this.breakthroughResult,this.height,this.breakthroughAt,undefined,d?.name??'',this.top,this.height-this.bottom,Date.now());}
     if(this.journalOpen&&this.adventure.state.expedition){
       const job=this.adventure.state.expedition,mult=this.disciples.find(job.ids[0])?.trait==='fortune_child'?2:1;
       const journal=journalView(job,this.clockNow,this.height,this.top,this.bottom,mult);

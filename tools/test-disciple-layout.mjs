@@ -181,11 +181,10 @@ const qualityTraining=m.trainingScene(home.adventure,d.id,0,1302,Date.now(),0,nu
 assert.match(get(qualityTraining,'train-pill-note').text,new RegExp(String(home.adventure.cultivationGain(d.id,600))));
 
 const success=m.approvedSuccess(1334,'元婴后期','化神初期',2420,2904,242,290,d.name,'disciplePortrait1');
-assert.equal(get(success,'break-hp').text,'2420');
-assert.equal(get(success,'break-hp-after').text,'2904');
+assert.equal(get(success,'success-hero-art').image,'breakthroughCeremony');
+assert.match(get(success,'break-hp').text,/2420\s+→\s+2904/);
 assert.match(get(success,'break-hp-delta').text,/\+484/);
-assert.equal(get(success,'success-attack').text,'242');
-assert.equal(get(success,'success-attack-after').text,'290');
+assert.match(get(success,'success-attack').text,/242\s+→\s+290/);
 assert.match(get(success,'success-attack-delta').text,/\+48/);
 
 console.log(`PASS disciple prototype: ${scenarios} responsive page layouts, safe areas, section containment, separate controls, live stats/resources and accurate breakthrough chance/stock.`);

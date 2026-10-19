@@ -12,6 +12,7 @@ import { Element, iconLines } from '../ui/HomeView';
 import { SafeAreaAdapter, WechatWindow } from '../ui/SafeAreaAdapter';
 import { installPressScale } from '../ui/PressScale';
 import {alchemyIconCrop} from '../alchemy/AlchemyIcons';
+import {BREAKTHROUGH_RITUAL_MS} from '../progression/AdventureView';
 const { ccclass, property } = _decorator;
 function color(value: string) { return new Color().fromHEX(value); }
 function startupPanel(item:Element){return item.kind==='panel'&&item.id.startsWith('startup-');}
@@ -57,7 +58,7 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','combatInkAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['arenaGround','spriteAtlas','enemyAtlas','summonAtlas','beastMotionAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
     else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
@@ -170,6 +171,7 @@ export class GameApp extends Component {
       'art-home':[
         {path:'backgrounds/sect-home-v2/spriteFrame',name:'sect'},
         {path:'backgrounds/disciple-landscape/texture',name:'discipleLandscape'},
+        {path:'backgrounds/breakthrough-ceremony/texture',name:'breakthroughCeremony'},
         {path:'character/guide/spriteFrame',name:'guide'},
         {path:'ui/paper/spriteFrame',name:'uiPaper'},
         {path:'ui/jade/spriteFrame',name:'uiJade'},
@@ -254,7 +256,7 @@ export class GameApp extends Component {
   }
   private cacheKey(){
     if(!this.startupReady())return 'startup';
-    if(this.model.breakthroughResult)return 'breakthrough/'+(Date.now()-this.model.breakthroughAt<1350?'ritual':'result');
+    if(this.model.breakthroughResult)return 'breakthrough/'+(Date.now()-this.model.breakthroughAt<BREAKTHROUGH_RITUAL_MS?'ritual':'result');
     if(this.model.rogue.run||this.model.pendingScreen||this.model.modal||this.model.modalGhost.length||this.model.picker||this.model.receipt||this.model.journalOpen||this.model.toast)return '';
     return [this.model.screen,this.model.training?'training':'',this.model.breakthroughOpen?'breakthrough':'',this.model.training?this.model.trainingId:this.model.selectedId,this.model.rogue.menu].join('/');
   }
@@ -551,8 +553,8 @@ export class GameApp extends Component {
       if(item.motion==='float')node.setPosition(item.x+item.w/2,-(item.y+item.h/2+Math.sin(this.elapsed*2.22)*9));
       if(item.motion==='flame'){const pulse=Math.sin(this.elapsed*6.1+item.x*.11);node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*3.8+index)*2,-(item.y+item.h/2+pulse*5));node.setScale(1+pulse*.075,1-pulse*.09,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??.72)*255*(.78+.22*Math.sin(this.elapsed*5.1+item.x*.17)**2);}
       if(item.motion==='cloud') node.setPosition(item.x+item.w/2+Math.sin(this.elapsed*(0.04+index*0.015)+index)*70,-(item.y+item.h/2));
-      if(item.motion==='breath') node.getComponent(UIOpacity)!.opacity=(item.opacity??.28)*(.72+.28*(Math.sin(this.elapsed*Math.PI)+1)/2)*255;
-      if(item.motion==='impact')node.getComponent(UIOpacity)!.opacity=128*Math.max(0,1-(Date.now()-(item.effectAt??0))/650);
+      if(item.motion==='breath'){const pulse=(Math.sin(this.elapsed*Math.PI)+1)/2;node.setScale(1+pulse*.06,1+pulse*.06,1);node.getComponent(UIOpacity)!.opacity=(item.opacity??.28)*(.72+.28*pulse)*255;}
+      if(item.motion==='impact'){const age=Date.now()-(item.effectAt??0),life=Math.max(0,Math.min(1,age/650));node.active=age>=0&&age<650;node.setScale(.88+life*.3,.88+life*.3,1);node.getComponent(UIOpacity)!.opacity=128*(1-life);}
       if(item.motion==='spark') { const t=(this.elapsed*0.23+index*0.23)%1;node.setPosition(item.x+item.w/2+Math.sin(t*6)*9,-item.y+t*65);node.getComponent(UIOpacity)!.opacity=Math.sin(t*Math.PI)*220; }
       if(item.motion==='journey'&&item.journey){const j=item.journey,progress=Math.min(1,Math.max(0,(Date.now()-j.startedAt)/Math.max(1,j.endsAt-j.startedAt))),segment=Math.min(j.points.length-2,Math.floor(progress*(j.points.length-1))),blend=progress*(j.points.length-1)-segment,a=j.points[segment],b=j.points[segment+1];node.setPosition(a.x+(b.x-a.x)*blend,-(a.y+(b.y-a.y)*blend));}
     }

@@ -39,9 +39,9 @@ try{
   await act('detail:'+id);await act('cultivate:'+id);await shot(id+'-training');
   await page.evaluate(id=>{const h=window.reviewApp.model;h.adventure.state.training[id]={majorRealm:'foundation',stage:'late',cultivationExp:5100,cultivationExpRequired:5100,cultivationOverflow:0,breakthroughInsightBonus:0};h.disciples.find(id).trait='tribulationless_body';h.onChange();},id);
   await page.waitForTimeout(250);await tap('breakthrough:open');await shot(id+'-breakthrough');
-  await tap('breakthrough:begin');await page.waitForTimeout(1800);await shot(id+'-success');
-  assert.ok(await page.evaluate(()=>window.reviewApp.model.layout().some(e=>e.id==='success-glyph'&&e.text==='成')));
-  const glyphSize=await page.evaluate(()=>{const app=window.reviewApp;const label=app.content.getComponentsInChildren(window.reviewCC.Label).find(l=>l.node.name==='success-glyph');return {requested:label.fontSize,rendered:label.actualFontSize};});
+  await tap('breakthrough:begin');await page.waitForTimeout(4400);await shot(id+'-success');
+  assert.ok(await page.evaluate(()=>window.reviewApp.model.layout().some(e=>e.id==='success-title'&&e.text==='破境功成')));
+  const glyphSize=await page.evaluate(()=>{const app=window.reviewApp;const label=app.content.getComponentsInChildren(window.reviewCC.Label).find(l=>l.node.name==='success-title');return {requested:label.fontSize,rendered:label.actualFontSize};});
   assert.ok(glyphSize.rendered>=glyphSize.requested*.85,`success calligraphy shrank: ${JSON.stringify(glyphSize)}`);
   await tap('breakthrough:close-result');await tap('training:back');await act('nav:disciple');
  }

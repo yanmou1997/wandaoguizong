@@ -25,7 +25,7 @@ try{
  await click('cultivate:d1');await click('breakthrough:open');await shot('breakthrough');
  assert.equal(await page.locator('[data-action="breakthrough:pill:1"]').count(),0);
  const chanceBefore=await page.evaluate(()=>parseInt(home.layout().find(e=>e.id==='break-chance').text));await click('breakthrough:pill:2');assert.equal(await page.evaluate(()=>parseInt(home.layout().find(e=>e.id==='break-chance').text)),chanceBefore+8);
- await page.evaluate(()=>{home.disciples.find('d1').trait='tribulationless_body';home.onChange();});await click('breakthrough:begin');await page.waitForTimeout(1600);await shot('success');
+ await page.evaluate(()=>{home.disciples.find('d1').trait='tribulationless_body';home.onChange();});await click('breakthrough:begin');await page.waitForTimeout(4400);await shot('success');
  assert.equal(await page.locator('[data-action="breakthrough:close-result"]').count(),1);await click('breakthrough:close-result');
  await click('training:back');
  for(const [width,height,name] of [[375,600,'short'],[390,844,'long']]){await page.setViewportSize({width,height});await shot('detail-'+name);await click('cultivate:d1');await shot('training-'+name);await click('training:back');await click('growth:d1');await shot('growth-'+name);await click('rogue:back');}

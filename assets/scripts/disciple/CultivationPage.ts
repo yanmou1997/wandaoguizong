@@ -5,6 +5,10 @@ import {Page,portrait,ink,jade,gold} from './DiscipleTheme';
 /** 750 × 1334 reference composition, rendered as individual live controls. */
 export class CultivationPage extends Page {
   constructor(){super(1334,1334);}
+  ceremonyScene(id='ceremony-scene'){
+    this.items.length=0;
+    this.image(id,'breakthroughCeremony',0,0,750,1334,{fit:'cover'});
+  }
   header(title:string,action:string){
     this.image('disciple-header-plaque','rosterHeader',0,0,424,118,{fit:'stretch'});
     this.panel('disciple-header-back',18,20,83,63,'#FFFFFF00',undefined,0,action);
@@ -82,11 +86,11 @@ export class CultivationPage extends Page {
     this.items[0].h=height;
     return this.items;
   }
-  finishCeremony(height:number):Element[]{
-    const scale=Math.min(1,(height-32)/1334),extra=Math.max(0,height-1366);
+  finishCeremony(height:number,topInset=0,contentBottom=height-32):Element[]{
+    const offset=Math.max(0,topInset-90),scale=Math.min(1,(contentBottom-offset)/1240),extra=Math.max(0,contentBottom-offset-1240);
     for(const e of this.items){
-      if(e.id==='disciple-scene-bg'){e.h=height;continue;}
-      e.x=375+(e.x-375)*scale;e.y=e.y*scale+(e.y>=690?extra:0);e.w*=scale;e.h*=scale;
+      if(e.id==='ceremony-scene'||e.id==='break-scene-art'||e.id==='success-hero-art'||e.id==='success-light-wash'||e.id==='break-failure-wash'){e.h=height;continue;}
+      e.x=375+(e.x-375)*scale;e.y=offset+e.y*scale+(e.y>=780?extra:0);e.w*=scale;e.h*=scale;
       if(e.size)e.size*=scale;if(e.lineHeight)e.lineHeight*=scale;
       if(e.radius)e.radius*=scale;if(e.strokeWidth)e.strokeWidth*=scale;
       if(e.kind==='text'){e.font??='roster';e.lineHeight??=(e.size??23)*1.15;}

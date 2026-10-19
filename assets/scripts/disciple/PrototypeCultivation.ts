@@ -95,29 +95,30 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
  return items.sort((a,b)=>BREAKTHROUGH_LAYERS.indexOf(a.layer!)-BREAKTHROUGH_LAYERS.indexOf(b.layer!));
 }
 
-export function approvedSuccess(height:number,from:string,to:string,hpBefore:number,hpAfter:number,attackBefore:number,attackAfter:number,name:string,portrait?:Element['image']):Element[]{
- const p=new CultivationPage();
- p.image('success-hero-art',portrait??'disciplePortrait1',0,145,750,1000,{fit:'contain'});
- p.text('success-sect','青云仙宗 · 问道录',167,35,416,39,24,ink);
- p.image('success-title-art','rosterJade',171,90,408,111,{fit:'stretch'});
- p.text('success-title','破境功成',232,112,286,60,50,'#FFF0C8');p.items[p.items.length-1].font='brush';
- const glyphX=422,glyphY=263;
- p.text('success-glyph-shadow','成',glyphX+3,glyphY+4,216,216,160,'#95672E');p.items[p.items.length-1].font='brush';
- p.text('success-glyph','成',glyphX,glyphY,216,216,160,'#DDB660');p.items[p.items.length-1].font='brush';
- p.text('success-blessing','金光照命 · 道境新开',388,566,294,42,24,ink);
- p.image('success-name-plaque','rosterJade',238,693,274,70,{fit:'stretch'});
- p.text('success-name',name,279,707,192,39,33,'#FFF0C8');p.items[p.items.length-1].font='brush';
- p.paper('success-scroll',45,775,660,349);
- p.panel('success-realm-paper',62,790,626,152,'#FFFFFF00');p.section('break-result-heading','境 界 突 破',95,783,560);
- [0,1].forEach(i=>{const x=101+i*320;p.image('success-realm-plaque-'+i,i?'rosterRecruit':'rosterJade',x,843,225,74,{fit:'stretch'});p.text(i?'success-to':'success-from',i?to:from,x+22,860,181,38,29,'#FFF0C8');p.items[p.items.length-1].font='brush';});
- p.text('success-arrow','➜',345,851,60,55,46,'#B6832F');
- p.panel('success-paper',62,951,626,173,'#FFFFFF00');p.section('success-stats-title','属 性 提 升',93,955,564);
- const row=(id:string,label:string,before:number,after:number,y:number,icon:'heart'|'sword')=>{
-   p.rule(id+'-rule',105,y+47,540);p.icon(id+'-icon',icon,125,y+9,29,29,jade);
-   p.text(id+'-caption',label,177,y+4,93,39,26,ink,'left');p.text(id,String(before),298,y+4,71,39,23,ink);p.text(id+'-arrow','→',381,y+4,34,39,26,muted);p.text(id+'-after',String(after),427,y+4,73,39,24,jade);p.text(id+'-delta','+'+(after-before)+' ↑',557,y+4,96,39,25,jade);
- };
- row('break-hp','生命',hpBefore,hpAfter,1003,'heart');row('success-attack','攻击',attackBefore,attackAfter,1056,'sword');
- p.button('success-continue','继续修行',183,1138,384,85,'breakthrough:close-result','jade',43);
- p.text('success-motto','◇  天地有序，一念可成  ◇',182,1253,386,38,23,ink);
- return p.finishCeremony(height);
+export function approvedSuccess(height:number,from:string,to:string,hpBefore:number,hpAfter:number,attackBefore:number,attackAfter:number,name:string,_portrait?:Element['image'],topInset=0,contentBottom=height-32):Element[]{
+ const p=new CultivationPage();p.ceremonyScene('success-hero-art');
+ p.panel('success-light-wash',0,0,750,1334,'#FFE2A316');
+ p.image('success-header-plaque','rosterHeader',0,39,472,82,{fit:'stretch'});
+ p.text('success-sect','青云仙宗 · 问道录',95,56,351,51,33,'#FFF1CE');p.items[p.items.length-1].font='brush';
+ p.text('success-title-shadow','破境功成',87,162,576,118,88,'#8A5D2B');p.items[p.items.length-1].font='brush';
+ p.text('success-title','破境功成',84,156,582,118,88,'#FFE5A0');p.items[p.items.length-1].font='brush';
+ p.tag('success-realm-paper',to,260,288,230,65,'gold',31);
+ for(let i=0;i<6;i++){const x=91+i*109,y=470+(i%3)*66;p.panel('success-glint-'+i,x,y,6,6,'#FFEAB799',undefined,3);p.items[p.items.length-1].motion='spark';p.items[p.items.length-1].opacity=.5;}
+ p.tag('success-name-plaque',name,260,754,230,52,'jade',30);
+ p.text('success-blessing','金光照命，道境新开',144,811,462,35,25,'#FFF0C7');
+ p.paper('success-paper',40,858,670,265);
+ p.tag('success-from',from,71,878,238,52,'jade',27);
+ p.text('success-arrow','»',333,879,84,48,43,'#B48B46');
+ p.tag('success-to',to,441,878,238,52,'gold',27);
+ p.text('success-stats-title','属 性 提 升',250,943,250,37,25,ink);
+ p.panel('success-stats-rule-left',90,963,145,2,'#C9B277');p.panel('success-stats-rule-right',515,963,145,2,'#C9B277');
+ p.icon('success-hp-icon','heart',86,994,35,35,jade);
+ p.text('break-hp',`生命  ${hpBefore}  →  ${hpAfter}`,130,988,410,45,27,ink,'left');
+ p.text('break-hp-delta','+'+(hpAfter-hpBefore)+' ↑',546,988,130,45,24,'#278B67');
+ p.panel('success-row-rule',86,1038,580,1,'#DFD2AE');
+ p.icon('success-attack-icon','sword',86,1055,35,35,jade);
+ p.text('success-attack',`攻击  ${attackBefore}  →  ${attackAfter}`,130,1049,410,45,27,ink,'left');
+ p.text('success-attack-delta','+'+(attackAfter-attackBefore)+' ↑',546,1049,130,45,24,'#278B67');
+ p.button('success-continue','继续修行',202,1150,346,82,'breakthrough:close-result','jade',40);
+ return p.finishCeremony(height,topInset,contentBottom);
 }
