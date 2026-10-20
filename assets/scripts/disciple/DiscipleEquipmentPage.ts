@@ -93,9 +93,9 @@ export function approvedDetail(d:Disciple,height:number,stats:DossierStats,conte
  p.text('detail-progress-realm',realm,274,1188,171,26,21,ink);
  p.text('detail-progress-value',stats.xp+' / '+stats.cultivation.cultivationExpRequired,469,1188,225,24,21,ink);
  p.bar('detail-progress',273,1220,422,12,stats.xp/Math.max(1,stats.cultivation.cultivationExpRequired));
- p.button('detail-cultivate','修行培养',23,1248,344,56,'cultivate:'+d.id,'jade',31);
- p.button('detail-growth','使用丹药',383,1248,344,56,'growth:'+d.id,'gold',31);
- return finishEquipmentLayout(p,height,contentBottom,topInset);
+ p.button('detail-cultivate','修行培养',23,1248,344,88,'cultivate:'+d.id,'jade',35);
+ p.button('detail-growth','使用丹药',383,1248,344,88,'growth:'+d.id,'gold',35);
+ return finishEquipmentLayout(p,height,contentBottom,topInset,1336);
 }
 
 /** Dedicated equipment screen keeps a clear back path to the same disciple. */

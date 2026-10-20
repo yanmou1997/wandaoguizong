@@ -25,9 +25,9 @@ try{
    if(items.some((e,i)=>i&&order.indexOf(e.layer)<order.indexOf(items[i-1].layer)))errors.push('layer order');
    for(const name of ['disciple-scene-bg','break-hero-art','BreakthroughChanceRing','break-chance-panel','break-cost-paper','break-begin'])if(!byId(name))errors.push(name+' missing');
    const hero=byId('break-hero-art'),paper=byId('break-paper'),ring=byId('BreakthroughChanceRing');
-   if(hero.image===byId('disciple-scene-bg').image||!hero.fadeBottom)errors.push('portrait not independent/faded');
-   const visibleFade=paper.y-(hero.y+hero.h-hero.fadeBottom);
-   if(visibleFade<55||visibleFade>145)errors.push('portrait-paper blend '+visibleFade);
+   if(hero.image!=='breakthroughCultivator'||hero.image===byId('disciple-scene-bg').image||hero.fadeBottom)errors.push('generic portrait must use transparent sprite without opaque mask bands');
+   const mist=byId('break-portrait-mist-0');
+   if(!mist||mist.y>=paper.y||paper.y-mist.y<55)errors.push('portrait-paper mist blend missing');
    for(const id of ['break-basis','break-talent','break-source-0','break-source-1','break-source-2'])if(overlap(byId(id),ring))errors.push(id+' overlaps chance ring');
    if(items.filter(e=>e.id==='break-chance-panel').length!==1)errors.push('multiple chance backplates');
    if(overlap(byId('break-chance-panel'),byId('break-cost-paper'))||overlap(byId('break-cost-paper'),byId('break-begin')))errors.push('modules overlap');
@@ -45,5 +45,5 @@ try{
   await page.close();
  }
  assert.deepEqual(failures,[]);
- console.log('PASS breakthrough layers: 512×1108, short and tall phones; portrait fade, chance columns, panel spacing, safe area and touches.');
+ console.log('PASS breakthrough layers: 512×1108, short and tall phones; transparent portrait, mist, chance columns, panel spacing, safe area and touches.');
 }finally{await browser.close();}

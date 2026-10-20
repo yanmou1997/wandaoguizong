@@ -64,6 +64,8 @@ function detailSections(items){
  }
  before(get(items,'detail-combat-plaque-0'),paper);before(paper,get(items,'detail-artifact-paper'));
  before(get(items,'detail-artifact-paper'),get(items,'detail-progress-paper'));before(get(items,'detail-progress-paper'),get(items,'detail-cultivate'));
+ for(const id of ['detail-cultivate','detail-growth'])assert.ok(get(items,id).h>=70,`${id} touch target too short`);
+ separate(get(items,'detail-cultivate'),get(items,'detail-growth'));
  if(items.some(e=>e.id==='detail-artifact-empty-rule'))separate(get(items,'detail-artifact-empty-rule'),get(items,'detail-artifact-change'));
  assert.equal(get(items,'detail-dismiss').action.startsWith('dismiss:'),true);
 }
@@ -72,10 +74,12 @@ function trainingSections(items){
  const action=items.find(item=>['train-stone','breakthrough-open','training-view-task','training-change'].includes(item.id));assert.ok(action);before(paper,action);
 }
 function breakthroughSections(items){
+ assert.equal(get(items,'break-hero-art').image,'breakthroughCultivator');
  before(get(items,'break-current'),get(items,'break-requirement'));before(get(items,'break-requirement'),get(items,'break-chance-panel'));before(get(items,'break-chance-panel'),get(items,'break-cost-stones'));
  for(const item of items.filter(item=>/^break-pill-\d+$/.test(item.id)))before(item,get(items,'break-begin'));
 }
 function successSections(items){
+ assert.ok(!items.some(item=>item.id==='success-sect'||item.id==='success-header-plaque'),'success page keeps obsolete left header');
  const paper=get(items,'success-paper');for(const id of ['success-stats-title','break-hp','success-attack'])contained(paper,get(items,id));before(get(items,'success-realm-paper'),paper);before(paper,get(items,'success-continue'));
 }
 

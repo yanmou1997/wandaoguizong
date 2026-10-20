@@ -8,6 +8,7 @@ const sharp = require(process.env.QINGYUN_SHARP || 'sharp');
 const project = path.resolve(__dirname, '..');
 const output = path.resolve(process.argv[2] || path.join(project, 'build/wechatgame'));
 const textures = {
+  home: ['character/breakthrough-cultivator', 'alchemy/alchemy-items-v3'],
   sprites: ['sprites-cutout', 'enemy-atlas', 'combat-ink-atlas'],
   world: ['exploration-artifacts', 'exploration-ornaments'],
 };

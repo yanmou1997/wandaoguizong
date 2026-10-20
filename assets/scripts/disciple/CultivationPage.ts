@@ -55,9 +55,12 @@ export class CultivationPage extends Page {
       if(e.kind==='text'&&/^(training-name|training-progress-title|training-resource-title|break-name-plaque-label|break-current-label|break-target-label)$/.test(e.id))e.font='brush';
       if(e.id==='detail-art'){e.h+=e.y;e.y=0;}
       // Expand the scenic interval on tall phones; never stretch faces or circles.
-      e.x=375+(e.x-375)*scale;e.y=offset+e.y*scale+(e.y>=600?extra:0);
+      const portraitBlend=e.id==='break-hero-art'||e.id.startsWith('break-portrait-mist-');
+      e.x=375+(e.x-375)*scale;e.y=offset+e.y*scale+(e.y>=600&&!portraitBlend?extra:0);
       e.w*=scale;e.h*=scale;
-      if(e.id==='detail-art'||e.id==='break-hero-art')e.h+=extra;
+      if(e.id==='detail-art')e.h+=extra;
+      if(e.id==='break-hero-art')e.y+=extra*.45;
+      else if(portraitBlend)e.y+=extra;
       if(e.fadeBottom)e.fadeBottom*=scale;
       if(e.size)e.size*=scale;if(e.lineHeight)e.lineHeight*=scale;
       if(e.radius)e.radius*=scale;if(e.strokeWidth)e.strokeWidth*=scale;

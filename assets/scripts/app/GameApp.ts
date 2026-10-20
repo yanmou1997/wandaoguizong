@@ -61,7 +61,7 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','breakthroughCultivator','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
     else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
@@ -175,6 +175,7 @@ export class GameApp extends Component {
         {path:'backgrounds/sect-home-v2/spriteFrame',name:'sect'},
         {path:'backgrounds/disciple-landscape/texture',name:'discipleLandscape'},
         {path:'backgrounds/breakthrough-ceremony/texture',name:'breakthroughCeremony'},
+        {path:'character/breakthrough-cultivator/texture',name:'breakthroughCultivator'},
         {path:'character/guide/spriteFrame',name:'guide'},
         {path:'ui/paper/spriteFrame',name:'uiPaper'},
         {path:'ui/jade/spriteFrame',name:'uiJade'},

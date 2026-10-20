@@ -1,4 +1,3 @@
-import {disciplePortrait} from './DiscipleAppearance';
 import {Element} from '../ui/HomeView';
 import {Disciple} from './DiscipleData';
 import {ink,jade,gold,lightGold,muted} from './DiscipleTheme';
@@ -50,9 +49,9 @@ export function approvedTraining(d:Disciple,height:number,realm:string,xp:number
 
 export function approvedBreakthrough(d:Disciple,height:number,from:string,to:string,xp:number,required:number,chance:number,pillBonus:number,stones:number,stoneCost:number,herbs:number,herbCost:number,pillIndex:number,canBegin:boolean,contentBottom=height-32,display:BreakthroughDisplay={baseChance:chance-pillBonus,insight:0,pillStocks:[0,0,0,0],guaranteed:chance-pillBonus>=1,forced:false},topInset=0):Element[]{
  const p=new CultivationPage();
- // Keep the live portrait independent of the landscape. Its last 140px fade
- // into the scene before the parchment begins, so the card has no hard crop.
- p.image('break-hero-art',disciplePortrait(d),0,76,750,580,{crop:{x:0,y:.12,w:1,h:.53},fit:'cover',fadeBottom:140});
+ // The generic cultivator has native alpha and sits above the landscape.
+ // Avoid a Cocos Mask here: its stencil bands render an opaque rectangle.
+ p.image('break-hero-art','breakthroughCultivator',145,136,460,608,{fit:'contain'});
  for(let i=0;i<15;i++)p.panel('break-portrait-mist-'+i,0,516+i*7,750,8,`#F8F5E9${Math.round(3+i*.85).toString(16).padStart(2,'0')}`);
  p.header('破境问道','breakthrough:back');
  p.tag('break-name-plaque',d.name.split('').join('\n'),47,146,70,243,'jade',34);p.items[p.items.length-1].lineHeight=43;
@@ -98,8 +97,6 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
 export function approvedSuccess(height:number,from:string,to:string,hpBefore:number,hpAfter:number,attackBefore:number,attackAfter:number,name:string,_portrait?:Element['image'],topInset=0,contentBottom=height-32):Element[]{
  const p=new CultivationPage();p.ceremonyScene('success-hero-art');
  p.panel('success-light-wash',0,0,750,1334,'#FFE2A316');
- p.image('success-header-plaque','rosterHeader',0,39,472,82,{fit:'stretch'});
- p.text('success-sect','青云仙宗 · 问道录',95,56,351,51,33,'#FFF1CE');p.items[p.items.length-1].font='brush';
  p.text('success-title-shadow','破境功成',87,162,576,118,88,'#8A5D2B');p.items[p.items.length-1].font='brush';
  p.text('success-title','破境功成',84,156,582,118,88,'#FFE5A0');p.items[p.items.length-1].font='brush';
  p.tag('success-realm-paper',to,260,288,230,65,'gold',31);

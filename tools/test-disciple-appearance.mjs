@@ -36,6 +36,6 @@ const h=new HomeController(1334,56,32);h.screen='disciple';h.tutorialStage=5;
 for(const d of h.disciples.state.disciples){
  h.selectedId=d.id;h.training=false;const detailPortrait=h.layout().find(e=>e.id==='detail-portrait');assert.equal(detailPortrait.image,d.appearanceId);assert.equal(detailPortrait.clipShape,'ellipse');assert.ok(detailPortrait.w<200,'detail uses a compact face portrait');
  h.training=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='detail-art').image,d.appearanceId);
- h.training=true;h.breakthroughOpen=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='break-hero-art').image,d.appearanceId);h.breakthroughOpen=false;h.training=false;
+ h.training=true;h.breakthroughOpen=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='break-hero-art').image,'breakthroughCultivator');h.breakthroughOpen=false;h.training=false;
 }
-console.log('PASS 30 unique portraits, 3 distinct offers, 100 dismissal/recruit cycles, stable saves/migration/failed writes, detail/training/breakthrough identity.');
+console.log('PASS 30 unique portraits, 3 distinct offers, 100 dismissal/recruit cycles, stable saves/migration/failed writes, detail/training identity and generic breakthrough image.');
