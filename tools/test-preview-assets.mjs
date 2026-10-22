@@ -11,7 +11,7 @@ try{
  page.on('console',message=>{if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());});
  const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
  paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control'].map(name=>`home/ui/roster/${name}.png`));
- paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png');
+ paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png','home/alchemy/alchemy-flame-v2.png');
  for(const view of ['','?view=disciple','?disciple=d1','?view=training']){
   await page.goto('http://127.0.0.1:4173/'+view,{waitUntil:'networkidle'});
   await page.waitForSelector('html[data-ready="true"]');
@@ -30,7 +30,11 @@ try{
  await page.locator('button[data-id="hotspot-disciple"]').click();
  await page.waitForTimeout(280);
  const roster=await page.evaluate(()=>home.layout());
- assert.equal(roster.filter(item=>/^roster-stat-icon-\d+-\d+$/.test(item.id)&&item.kind==='icon').length,12,'four cards must render all three legible attribute icons');
+ const attributeArt=['rosterTalent','rosterAlchemy','rosterFortune'];
+ for(let i=0;i<4;i++){
+  for(let j=0;j<3;j++)assert.equal(roster.find(item=>item.id===`roster-stat-icon-${i}-${j}`)?.image,attributeArt[j],'each roster attribute uses its illustrated emblem');
+  for(let j=0;j<3;j++)assert.equal(roster.find(item=>item.id===`roster-power-${i}-flame-${j}`)?.image,'alchemyFlame','flames must run across the combat power text');
+ }
  assert.ok(await page.evaluate(()=>document.fonts.check('24px QingyunRosterText')),'embedded roster font should load on mobile without system KaiTi');
  checkNavigation(roster);
  assert.equal(roster.find(item=>item.id==='disciple-header-back')?.action,'nav:home','roster keeps a visible way home');

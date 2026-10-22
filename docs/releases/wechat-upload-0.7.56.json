@@ -1,0 +1,39 @@
+{
+  "size": {
+    "total": 30071149,
+    "packages": [
+      {
+        "name": "TOTAL",
+        "size": 30071149
+      },
+      {
+        "name": "main",
+        "size": 3085313
+      },
+      {
+        "name": "/subpackages/art-furnace/",
+        "size": 823498
+      },
+      {
+        "name": "/subpackages/art-home/",
+        "size": 9659851
+      },
+      {
+        "name": "/subpackages/art-sprites/",
+        "size": 2545762
+      },
+      {
+        "name": "/subpackages/art-world/",
+        "size": 12213338
+      },
+      {
+        "name": "/subpackages/internal/",
+        "size": 730783
+      },
+      {
+        "name": "/subpackages/main/",
+        "size": 1012604
+      }
+    ]
+  }
+}

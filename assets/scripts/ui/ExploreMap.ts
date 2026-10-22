@@ -1,17 +1,21 @@
 import {Element} from './HomeView';
 import {AdventureStore} from '../progression/AdventureStore';
 import {MAPS} from '../progression/AdventureData';
-import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
+import {EXPLORATION_DISPLAY_ORDER,EXPLORATION_ROUTES,explorationMapPage} from '../progression/ExplorationData';
 import {discipleArt} from '../disciple/DiscipleDossier';
 
 /** Each destination has a complete painting, including its own paths and landmarks. */
-export const REGION_ART=['explorationQingyun','explorationForest','explorationRuins','explorationAbyss'] as const;
+export const REGION_ART=['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationMoonwood','explorationAncientArray','explorationThunderSea','explorationHeavenGate'] as const;
 export const EXPLORE_SCENE_CROP={x:0,y:.22,w:1,h:.48};
 const LANDMARKS=[
  ['山门','石阶','听风亭','云桥','问道台','仙山','云顶'],
  ['竹径','溪岸','竹海','灵泉','幽谷','花溪','隐庐'],
  ['古道','残垣','断碑','遗迹','石阵','古殿','秘藏'],
  ['隘口','赤崖','焚谷','深渊','悬桥','天门','禁地'],
+ ['月径','幽林','灵泉','古桥','月华台','狐影阁','望月宫'],
+ ['残阵','石阶','阵碑','悬桥','星盘','天枢台','九重阵眼'],
+ ['海岸','雷桥','浮岛','避劫台','云阙','天雷殿','劫海之眼'],
+ ['归途','云桥','莲台','仙阶','玉阙','问道门','归墟天门'],
 ];
 const ROUTE_NODES=[[0,3,6],[0,1,3,5,6],[0,1,2,3,4,5,6]];
 type Point={x:number;y:number};
@@ -33,6 +37,10 @@ const TERRAIN:readonly (readonly (readonly [number,number])[])[]=[
  [[.13,.640],[.18,.627],[.21,.610],[.285,.556],[.415,.511],[.49,.492],[.546,.492],[.66,.504],[.73,.456],[.685,.435],[.675,.403],[.747,.395],[.75,.362],[.666,.321],[.72,.280]],
  [[.23,.640],[.19,.640],[.16,.640],[.105,.636],[.18,.603],[.264,.604],[.34,.570],[.377,.537],[.5,.503],[.64,.493],[.71,.493],[.68,.465],[.60,.415],[.725,.392],[.81,.280]],
  [[.285,.640],[.25,.638],[.17,.635],[.184,.618],[.25,.565],[.344,.55],[.38,.520],[.434,.506],[.47,.477],[.574,.466],[.64,.467],[.671,.397],[.57,.359],[.728,.343],[.84,.280]],
+ [[.51,.675],[.48,.66],[.43,.635],[.40,.610],[.48,.58],[.56,.555],[.55,.525],[.63,.50],[.68,.465],[.70,.44],[.60,.415],[.63,.38],[.66,.35],[.70,.315],[.74,.28]],
+ [[.39,.675],[.37,.65],[.36,.625],[.35,.60],[.44,.57],[.52,.545],[.62,.52],[.70,.49],[.66,.465],[.57,.44],[.52,.415],[.47,.38],[.51,.345],[.53,.315],[.55,.28]],
+ [[.42,.675],[.43,.65],[.45,.625],[.50,.60],[.60,.57],[.67,.545],[.69,.515],[.66,.49],[.61,.465],[.56,.44],[.53,.415],[.49,.38],[.50,.35],[.51,.315],[.52,.28]],
+ [[.38,.675],[.37,.65],[.39,.625],[.44,.60],[.51,.575],[.56,.55],[.58,.52],[.62,.49],[.63,.465],[.59,.44],[.52,.415],[.47,.38],[.50,.35],[.51,.315],[.52,.28]],
 ];
 const TERRAIN_NODE_INDICES=[2,4,6,8,10,12,14];
 const LABEL_SIDES=[
@@ -40,6 +48,10 @@ const LABEL_SIDES=[
  [-1,-1,-1,1,-1,1,1],
  [-1,-1,-1,-1,1,-1,-1],
  [-1,-1,-1,1,1,-1,-1],
+ [-1,1,-1,1,-1,1,-1],
+ [1,-1,1,-1,1,-1,1],
+ [-1,1,-1,1,-1,1,-1],
+ [1,-1,1,-1,1,-1,1],
 ];
 
 export function exploreNodeName(map:number,route:number,index:number){
@@ -83,8 +95,8 @@ export function exploreMapScene(store:AdventureStore,selected:number,routeIndex:
  const tabsY=options?.tabsY??origin,titleY=options?.titleY??legacyY(job?24:88),traveler=store.disciples.find(job?.ids[0]??store.state.squad[0]);
  const panel=(id:string,rect:Rect,fill:string,stroke?:string,radius=0)=>{const item:Element={id,kind:'panel',...rect,fill,stroke,radius};e.push(item);return item;};
  const text=(id:string,value:string,rect:Rect,size=24,color='#173E3B')=>{const item:Element={id,kind:'text',text:value,...rect,size:Math.max(24,size),color,align:'center',font:'roster',lineHeight:Math.max(28,size*1.12)};e.push(item);return item;};
- if(!job&&options?.showTabs!==false)MAPS.forEach((m,i)=>{
-  const chosen=i===selected,x=28+i*175,locked=!!traveler&&!!store.explorationRequirement(i,traveler.id);
+ if(!job&&options?.showTabs!==false)EXPLORATION_DISPLAY_ORDER.slice(explorationMapPage(selected)*4,explorationMapPage(selected)*4+4).forEach((i,slot)=>{
+  const m=MAPS[i],chosen=i===selected,x=28+slot*175,locked=!!traveler&&!!store.explorationRequirement(i,traveler.id);
   const tab=panel('map-'+i,{x,y:tabsY,w:169,h:76},chosen?'#24544CF5':'#F8F3E5EB','#B8A16A',4);tab.action='map:'+i;tab.points=[.06,0,.94,0,1,.16,1,.84,.94,1,.06,1,0,.84,0,.16];tab.strokeWidth=2;
   text('map-name-'+i,m.name,{x:x+3,y:tabsY+6,w:163,h:30},25,chosen?'#F7E7B8':'#23483F');
   text('map-realm-'+i,locked?'需'+m.realm:m.realm,{x:x+3,y:tabsY+39,w:163,h:28},24,chosen?'#E8D49E':'#62776B');

@@ -2,7 +2,7 @@ import {Element, IconName} from '../ui/HomeView';
 
 interface HomePresentationState {
   height:number; top:number; bottom:number;
-  sectName:string; level:number; stones:number; herbs:number; tokens:number;
+  sectName:string; sectRealm:string; combatPower:number; stones:number; herbs:number; tokens:number;
   disciples:number; capacity:number; recruitCost:number;
   alchemyStatus:string; explorationStatus:string; income:string;
   breakthroughReady:boolean; alchemyReady:boolean; explorationReady:boolean;
@@ -23,7 +23,7 @@ export function homePresentation(s:HomePresentationState):Element[] {
   const diamond=(id:string,x:number,y:number,size:number,fill:string)=>{
     const item=panel(id,x,y,size,size,fill,gold,0);item.points=[.5,0,1,.5,.5,1,0,.5];return item;
   };
-  const recruitY=s.height-s.bottom-132;
+  const recruitY=s.height-s.bottom-202;
   const mapTop=Math.max(0,s.top-60), foregroundY=recruitY-81;
   const mapY=(ratio:number)=>mapTop+(foregroundY-mapTop)*ratio/.86;
   const skyEnd=mapY(.15);
@@ -35,34 +35,32 @@ export function homePresentation(s:HomePresentationState):Element[] {
   items.push({id:'landscape',kind:'image',image:'sect',x:0,y:skyEnd,w:750,h:foregroundY-skyEnd,fit:'stretch',crop:{x:0,y:.15,w:1,h:.71}});
   items.push({id:'home-foreground',kind:'image',image:'sect',x:0,y:foregroundY,w:750,h:s.height-foregroundY,fit:'stretch',crop:{x:0,y:.86,w:1,h:.14}});
 
-  // A single compact header leaves the entire lower frame to the sect scene.
-  const hy=s.top-8;
-  panel('home-header-shadow',25,hy+6,704,148,'#132F3940','#00000000',20);
-  panel('top-paper',22,hy,706,146,'#183B40F5',gold,18);
-  panel('home-header-inset',28,hy+6,694,134,'#FFFFFF00','#C4A26560',14);
-  panel('portrait-ring',39,hy+17,78,78,'#EDE4CD',gold,39);
-  items.push({id:'portrait',kind:'image',image:'disciplePortrait1',x:44,y:hy+22,w:68,h:68,fit:'cover',crop:{x:.12,y:.012,w:.36,h:.27},clip:true,clipShape:'ellipse'});
-  text('sect-name',s.sectName,135,hy+12,350,48,38,cream,'left');
-  text('sect-level',`宗门 Lv.${s.level}`,138,hy+64,280,28,21,'#D3BD8A','left');
-  panel('home-header-rule',137,hy+98,561,1,'#C4A26555','#00000000',0);
-  panel('settings',640,hy+16,66,66,'#2D5657',gold,33,'settings');
-  icon('settings-icon','settings',658,hy+34,30,'#DEC58C');
-  const resources:[IconName,string,number][]=[['stone','灵石',s.stones],['herb','灵草',s.herbs],['token','招募令',s.tokens]];
-  resources.forEach(([name,label,value],i)=>{
-    const x=39+i*228;
-    panel(`resource-${i}`,x,hy+106,216,30,'#102F34A0','#6B8C7B80',15,'resource');
-    icon(`resource-icon-${i}`,name,x+8,hy+110,22,i===0?'#9DDEE1':'#DAC183');
-    text(`resource-label-${i}`,label,x+36,hy+108,i===2?82:52,26,20,cream,'left');
-    text(`resource-value-${i}`,String(value),x+(i===2?116:88),hy+108,i===2?61:89,26,21,'#FFFFFF','left');
-    text(`plus-${i}`,'+',x+185,hy+108,25,26,22,'#DDC28C');
-  });
+  // Keep live copy above the painted ornaments so power and recruitment state
+  // remain accurate without baking changing numbers into the artwork.
+  const hy=Math.min(s.top-8,48);
+  items.push({id:'home-header-art',kind:'image',image:'homeHeader',x:8,y:hy,w:580,h:207,fit:'stretch'});
+  // The cream inset of homeHeader is centred at x=273, y=hy+82. Keep
+  // generous inner margins for the brush glyphs used on real devices.
+  const realmTitle=`${s.sectRealm}宗门`,realmSize=realmTitle.length>=6?18:realmTitle.length>=5?22:27;
+  text('sect-level',realmTitle,211,hy+63,124,38,realmSize,'#263C3D','center');
+  text('sect-power',`总战力 ${s.combatPower}`,179,hy+104,365,54,39,'#FFE5AA').font='brush';
+  const settingsY=Math.max(hy+22,s.top+8);
+  const settings=panel('settings',656,settingsY,67,70,'#0F4452E8','#E8C783',0,'settings');settings.points=[.5,0,.88,.16,1,.5,.88,.84,.5,1,.12,.84,0,.5,.12,.16];settings.strokeWidth=2.5;
+  panel('home-settings-inner',662,settingsY+6,55,58,'#1B5260','#78B8BB',0).points=[.5,0,.88,.16,1,.5,.88,.84,.5,1,.12,.84,0,.5,.12,.16];
+  diamond('home-settings-gem',686,settingsY-7,8,'#58C9D0');
+  icon('settings-icon','settings',673,settingsY+18,33,'#F5D99D');
+  panel('home-settings-tassel',688,settingsY+70,3,27,'#C5A46A','#00000000',0);
+  diamond('home-settings-drop',684,settingsY+93,11,'#6BAEA9');
 
-  const iy=hy+165;
-  panel('income-entry',402,iy,304,52,'#F5EDDCEB',gold,10,'income');
-  icon('income-icon','lotus',417,iy+13,26,'#7C653C');
-  text('income-label',s.income.replace('静修收益','离线收益'),450,iy+7,241,38,20,ink);
-  panel('income-tie',425,iy-18,2,18,'#B49458','#00000000',0);
-  panel('income-tie-end',681,iy-18,2,18,'#B49458','#00000000',0);
+  const iy=Math.max(hy+210,s.top+80);
+  panel('income-shadow',413,iy+5,310,54,'#12394477','#00000000',12);
+  const income=panel('income-entry',408,iy,316,53,'#F7EDDBF5','#B88C4D',9,'income');income.strokeWidth=2.7;
+  panel('income-inset',414,iy+5,304,43,'#FFFFFF00','#DDC699',6);
+  diamond('income-gem-left',400,iy+18,16,'#C9A56C');
+  diamond('income-gem-right',716,iy+18,16,'#C9A56C');
+  icon('income-icon','lotus',427,iy+13,27,'#9A7438');
+  text('income-label',s.income.replace('静修收益','离线收益'),463,iy+7,243,39,20,'#312E2A');
+  panel('income-notice',710,iy-5,15,15,'#C83730','#FFE5BA',8);
 
   const hallY=Math.max(iy+70,mapY(.36));
   panel('hall-plaque',279,hallY,192,50,'#F4EAD5F2',gold,12);
@@ -104,15 +102,13 @@ export function homePresentation(s:HomePresentationState):Element[] {
     text('home-next-label',s.next.label+'  ›',193,recruitY-65,395,37,21,ink);
   }
   const full=s.disciples>=s.capacity;
-  const shape=[.055,0,.945,0,1,.5,.945,1,.055,1,0,.5];
-  const shadow=panel('home-recruit-shadow',143,recruitY+8,464,110,'#153A4666','#00000000',0);shadow.points=shape;
-  const button=panel('recruit',137,recruitY,476,110,ink,'#D6B77B',0,full?'nav:disciple':'recruit');
-  button.points=shape;button.gradient=['#356566','#183C41'];button.strokeWidth=2.5;
-  const inset=panel('home-recruit-inset',145,recruitY+7,460,96,'#FFFFFF00','#B6BA8866',0);inset.points=shape;
-  diamond('home-recruit-seal',163,recruitY+23,64,'#CDB47D');
-  icon('recruit-icon',full?'disciple':'token',179,recruitY+39,32,'#25464A');
-  text('recruit-label',full?'管理弟子':'招募弟子',246,recruitY+13,270,47,37,'#FAE8BD');
-  text('home-recruit-detail',full?'宗门名额已满':`招募令 ${s.tokens}  ·  每次 ${s.recruitCost} 枚`,243,recruitY+65,285,27,20,'#CFD8BD');
-  text('home-recruit-arrow','›',543,recruitY+34,30,42,36,'#DFC58D');
+  items.push({id:'home-recruit-art',kind:'image',image:'recruitPlaque',x:108,y:recruitY-10,w:534,h:171,fit:'stretch'});
+  const button=panel('recruit',135,recruitY+15,480,121,'#FFFFFF00','#00000000',8,full?'nav:disciple':'recruit');
+  button.hit={x:135,y:recruitY+15,w:480,h:121};
+  icon('recruit-icon',full?'disciple':'token',187,recruitY+59,35,'#F7DB95');
+  text('recruit-label',full?'管理弟子':'招募弟子',282,recruitY+34,236,52,44,'#FFF1D5').font='brush';
+  panel('home-recruit-rule',298,recruitY+91,222,1,'#C6AD7E99','#00000000',0);
+  text('home-recruit-detail',full?'宗门名额已满':`招募令 ${s.tokens}  ·  每次 ${s.recruitCost} 枚`,283,recruitY+97,237,27,20,'#E0D9BB');
+  text('home-recruit-arrow','›',544,recruitY+47,33,47,41,'#F7DC98');
   return items;
 }

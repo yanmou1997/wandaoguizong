@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="无相天君三问技能示意：行问逆转方向，位问切换内外环，息问按行止行节奏移动">
+  <defs>
+    <linearGradient id="back" x2="0" y2="1"><stop stop-color="#19222b"/><stop offset="1" stop-color="#29333a"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#4b8b99" stroke-width="2.4"/></marker>
+  </defs>
+  <rect width="1200" height="620" fill="url(#back)"/>
+  <text x="600" y="51" text-anchor="middle" fill="#f4e7c6" font-family="Microsoft YaHei, sans-serif" font-size="31" font-weight="700">无相天君 · 行、位、息三问</text>
+  <text x="600" y="85" text-anchor="middle" fill="#c5d1d1" font-family="Microsoft YaHei, sans-serif" font-size="18">终章 Boss 分别考验绕行方向、内外距离和移动节奏</text>
+  <g fill="#e6decf" stroke="#ad9977" stroke-width="3"><rect x="29" y="124" width="361" height="432" rx="18"/><rect x="420" y="124" width="360" height="432" rx="18"/><rect x="810" y="124" width="361" height="432" rx="18"/></g>
+  <g font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="24" fill="#313b41"><text x="54" y="171">行问 · 问道逆轮</text><text x="445" y="171">位问 · 乾坤换环</text><text x="835" y="171">息问 · 行止三叩</text></g>
+  <g>
+    <circle cx="209" cy="342" r="129" fill="#d6cdbd" stroke="#a99a7d" stroke-width="5"/>
+    <circle cx="209" cy="342" r="51" fill="none" stroke="#b8a47a" stroke-width="3"/>
+    <circle cx="209" cy="342" r="24" fill="#34373b" stroke="#d0b476" stroke-width="4"/>
+    <path d="M225 457 Q206 390 200 390 L185 390 Q167 402 149 457 Z" fill="#b4504e" opacity=".85"/>
+    <circle cx="323" cy="342" r="18" fill="#4b8b99" stroke="#fff7e4" stroke-width="4"/>
+    <path d="M317 322 Q304 283 270 263" fill="none" stroke="#4b8b99" stroke-width="7" marker-end="url(#arrow)"/>
+    <circle cx="275" cy="264" r="17" fill="#f6e6aa" fill-opacity=".65" stroke="#c79a47" stroke-width="5"/>
+    <text x="209" y="496" text-anchor="middle" fill="#76512b" font-family="Microsoft YaHei, sans-serif" font-size="19">反向走入逆门 → 破相</text>
+  </g>
+  <g>
+    <circle cx="522" cy="329" r="74" fill="#e9e0ce" stroke="#b34f4e" stroke-width="24"/>
+    <circle cx="522" cy="329" r="31" fill="#d4c7ae" stroke="#a89474" stroke-width="3"/>
+    <circle cx="677" cy="329" r="74" fill="#e9e0ce" stroke="#b6a886" stroke-width="4"/>
+    <circle cx="677" cy="329" r="37" fill="#b34f4e" fill-opacity=".8" stroke="#d48b75" stroke-width="3"/>
+    <path d="M593 329 L606 329" stroke="#4b8b99" stroke-width="5" marker-end="url(#arrow)"/>
+    <text x="522" y="453" text-anchor="middle" fill="#6f4c31" font-family="Microsoft YaHei, sans-serif" font-size="19">第一拍：外环危险</text>
+    <text x="677" y="484" text-anchor="middle" fill="#6f4c31" font-family="Microsoft YaHei, sans-serif" font-size="19">第二拍：内环危险</text>
+    <text x="600" y="517" text-anchor="middle" fill="#315b66" font-family="Microsoft YaHei, sans-serif" font-size="18">先向内切，再向外撤</text>
+  </g>
+  <g>
+    <g fill="#f5e7bd" stroke="#bd9b5a" stroke-width="5"><circle cx="868" cy="318" r="51"/><circle cx="991" cy="318" r="51"/><circle cx="1113" cy="318" r="51"/></g>
+    <g fill="#364149" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="33" font-weight="700"><text x="868" y="330">行</text><text x="991" y="330">止</text><text x="1113" y="330">行</text></g>
+    <path d="M925 318 L931 318 M1048 318 L1053 318" stroke="#4b8b99" stroke-width="5" marker-end="url(#arrow)"/>
+    <g fill="#315b66" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18"><text x="868" y="402">移动</text><text x="991" y="402">松开摇杆</text><text x="1113" y="402">再移动</text></g>
+    <text x="991" y="475" text-anchor="middle" fill="#76512b" font-family="Microsoft YaHei, sans-serif" font-size="19">中间必须停对，才可破相</text>
+  </g>
+  <rect x="85" y="573" width="1030" height="31" rx="8" fill="#111a20"/>
+  <text x="600" y="596" text-anchor="middle" fill="#e8ddc2" font-family="Microsoft YaHei, sans-serif" font-size="17">三招依次结算，保留空档；成功反制提供输出窗口，失误不会锁死 Boss 血量</text>
+</svg>

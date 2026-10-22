@@ -19,7 +19,9 @@ for(const levels of [{},{'sword-count':6},{'sword-pierce':6},{'sword-direction':
 }
 const body=swordElements('sample',0,0,90),trail=swordTrail('sample',0,0,90);
 assert.ok(body.some(e=>e.id.endsWith('-blade')&&e.points));
-assert.ok(trail.some(e=>e.w>=SWORD_VFX.bodyLength*2));
+assert.ok(trail.length===1&&trail[0].w<SWORD_VFX.bodyLength,'拖尾应短于剑身且只保留一层');
+const impact=make({});impact.fx('sword-hit',impact.x+100,impact.y,26,.11,0,0,1);
+assert.equal(combatWorld(impact,1334).find(e=>e.id.startsWith('sword-hit-mark-')).rotation,90,'命中痕迹应沿飞剑方向');
 assert.notDeepEqual(routeIcon('a','sword-count',0,0,73,'#fff').map(e=>e.id),routeIcon('b','sword-direction',0,0,73,'#fff').map(e=>e.id));
 for(const route of ['power','health','regen','speed','pickup','cooldown'])assert.ok(routeIcon('common',route,0,0,73,'#fff').some(e=>e.kind==='text'));
 const cards=make({});cards.choices=[{routeId:'sword-count',path:'剑修',routeName:'万剑诀',level:1,color:'white',stageName:'一剑化二',description:'飞剑 +1',previous:'尚未获得'},{routeId:'power',path:'通用',routeName:'攻击',level:1,color:'white',stageName:'攻',description:'攻击',previous:'尚未获得'}];

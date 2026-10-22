@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const out=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController';export * from './assets/scripts/progression/AdventureData';export * from './assets/scripts/progression/ExplorationData';export * from './assets/scripts/progression/ArtifactData';export * from './assets/scripts/progression/RealmData';export * from './assets/scripts/rogue/PathRun';export * from './assets/scripts/rogue/PathCombatView';export * from './assets/scripts/progression/ExplorationView';export * from './assets/scripts/disciple/DiscipleData';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const mem=()=>{const data=new Map();return {data,getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}};
-assert.equal(m.EXPLORATION_AREAS.length,4);assert.deepEqual(m.EXPLORATION_ROUTES.map(r=>[r.minutes,r.nodes]),[[1,3],[2,5],[3,7]]);
+assert.equal(m.EXPLORATION_AREAS.length,8);assert.deepEqual(m.EXPLORATION_ROUTES.map(r=>[r.minutes,r.nodes]),[[1,3],[2,5],[3,7]]);
 assert.equal(m.ARTIFACTS.length,4);assert.deepEqual(m.ARTIFACTS.map(a=>a.path),['剑修','剑修','儒修','儒修']);assert.equal(m.ARTIFACT_QUALITIES.length,6);
 for(const artifact of m.ARTIFACTS){assert.equal(artifact.power.length,6);assert.equal(artifact.cooldown.length,6);assert.equal(artifact.passiveValues.length,6);for(let i=1;i<6;i++){assert.ok(artifact.power[i]>artifact.power[i-1],artifact.id+' active quality');assert.ok(artifact.passiveValues[i]>artifact.passiveValues[i-1],artifact.id+' passive quality');}}
 

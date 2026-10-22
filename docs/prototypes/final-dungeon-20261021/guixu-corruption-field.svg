@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-label="归墟蚀界技能示意：大部分战场成为持续伤害地形，只保留两处天门净地；半血后攻击翻倍、承伤减半并变色">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#16212a"/><stop offset="1" stop-color="#283139"/></linearGradient>
+    <radialGradient id="corrupt"><stop stop-color="#54272b"/><stop offset=".72" stop-color="#301d25"/><stop offset="1" stop-color="#8d343a"/></radialGradient>
+    <radialGradient id="sanctuary"><stop stop-color="#fff0c6"/><stop offset="1" stop-color="#d6bc80"/></radialGradient>
+    <marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#83bec5" stroke-width="2.5"/></marker>
+  </defs>
+  <rect width="1200" height="650" fill="url(#bg)"/>
+  <text x="600" y="53" text-anchor="middle" fill="#f5e5c6" font-family="Microsoft YaHei, sans-serif" font-size="32" font-weight="700">劫问 · 归墟蚀界</text>
+  <text x="600" y="88" text-anchor="middle" fill="#c9d3d1" font-family="Microsoft YaHei, sans-serif" font-size="19">墨潮持续侵蚀大部分地面，玩家必须暂时离开惯常的大圈路线</text>
+  <rect x="34" y="116" width="619" height="464" rx="22" fill="#e3dacb" stroke="#aa9875" stroke-width="4"/>
+  <circle cx="344" cy="350" r="215" fill="url(#corrupt)" stroke="#b85051" stroke-width="9"/>
+  <g fill="none" stroke="#a5454a" opacity=".5"><circle cx="344" cy="350" r="162" stroke-width="2"/><circle cx="344" cy="350" r="106" stroke-width="2"/><path d="M165 240 Q285 350 540 436 M178 454 Q336 270 495 241" stroke-width="6"/></g>
+  <circle cx="344" cy="350" r="24" fill="#1c2630" stroke="#d8b36c" stroke-width="4"/>
+  <text x="344" y="357" text-anchor="middle" fill="#f7db9d" font-family="Microsoft YaHei, sans-serif" font-size="17">Boss</text>
+  <circle cx="229" cy="288" r="59" fill="url(#sanctuary)" stroke="#fbe5a9" stroke-width="8"/>
+  <circle cx="458" cy="419" r="59" fill="url(#sanctuary)" stroke="#fbe5a9" stroke-width="8"/>
+  <text x="229" y="296" text-anchor="middle" fill="#684c26" font-family="Microsoft YaHei, sans-serif" font-size="25" font-weight="700">净</text>
+  <text x="458" y="427" text-anchor="middle" fill="#684c26" font-family="Microsoft YaHei, sans-serif" font-size="25" font-weight="700">净</text>
+  <circle cx="145" cy="316" r="17" fill="#4c8b9a" stroke="#eafff7" stroke-width="4"/>
+  <path d="M164 312 Q181 304 185 296" fill="none" stroke="#83bec5" stroke-width="6" marker-end="url(#arrow)"/>
+  <rect x="680" y="116" width="485" height="464" rx="22" fill="#e3dacb" stroke="#aa9875" stroke-width="4"/>
+  <text x="714" y="163" fill="#313c40" font-family="Microsoft YaHei, sans-serif" font-size="25" font-weight="700">持续伤害与半血狂暴</text>
+  <rect x="714" y="196" width="417" height="68" rx="12" fill="#423039"/>
+  <text x="736" y="240" fill="#f8e5c3" font-family="Microsoft YaHei, sans-serif" font-size="21">约 85% 地面危险 · 持续约 6 秒</text>
+  <rect x="714" y="280" width="417" height="91" rx="12" fill="#ede1c7" stroke="#b79d75" stroke-width="2"/>
+  <circle cx="749" cy="326" r="15" fill="#e9dfd2" stroke="#aa8e5d" stroke-width="3"/>
+  <text x="782" y="333" fill="#433b34" font-family="Microsoft YaHei, sans-serif" font-size="20">普通：每 0.5 秒约 3% 最大生命</text>
+  <rect x="714" y="388" width="417" height="117" rx="12" fill="#42242b" stroke="#bd5c59" stroke-width="2"/>
+  <circle cx="749" cy="432" r="15" fill="#b5252d" stroke="#ecaa70" stroke-width="3"/>
+  <text x="782" y="432" fill="#ffe2bb" font-family="Microsoft YaHei, sans-serif" font-size="20">低于 50%：每跳约 6%</text>
+  <text x="782" y="469" fill="#ffe2bb" font-family="Microsoft YaHei, sans-serif" font-size="19">攻击 ×2 · 承伤 ×0.5 · 赤黑金变色</text>
+  <text x="919" y="543" text-anchor="middle" fill="#6e4a39" font-family="Microsoft YaHei, sans-serif" font-size="18">预警约 2.8 秒；暂停其他大招与接触伤害</text>
+  <rect x="80" y="601" width="1040" height="33" rx="8" fill="#111a20"/>
+  <text x="600" y="625" text-anchor="middle" fill="#e8ddc2" font-family="Microsoft YaHei, sans-serif" font-size="17">地面示意为规则参考；正式伤害区和净地由同一组运行时坐标绘制与判定</text>
+</svg>

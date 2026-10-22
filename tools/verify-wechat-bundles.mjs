@@ -139,8 +139,29 @@ console.log('PASS disciple art: 四件法宝使用的共享模型图与书法字
 
 const worldRoot = join(output, 'subpackages/art-world');
 const worldConfig = JSON.parse(readFileSync(join(worldRoot, 'config.json'), 'utf8'));
+for(const [bundle,config,art,extension,stage] of [
+  ['art-world',worldConfig,'black-wind-fortress','.jpg','第二关'],['art-sprites',spriteConfig,'xuanfeng-tiger','.png','第二关'],
+  ['art-world',worldConfig,'chixiao-sky-arena','.jpg','第三关'],['art-sprites',spriteConfig,'chixiao-dragon','.png','第三关'],
+  ['art-world',worldConfig,'chixia-demon-cavern','.jpg','第五关'],['art-sprites',spriteConfig,'bone-emperor','.png','第五关'],
+  ['art-sprites',spriteConfig,'lava-hound','.png','第五关'],['art-sprites',spriteConfig,'infernal-guard','.png','第五关'],
+  ['art-world',worldConfig,'ninefold-ancient-array','.jpg','第六关'],['art-sprites',spriteConfig,'tianshu-golem','.png','第六关'],
+  ['art-sprites',spriteConfig,'astral-sentinel','.png','第六关'],['art-sprites',spriteConfig,'void-hound','.png','第六关'],
+  ['art-world',worldConfig,'thunder-abyss-arena','.jpg','第七关'],['art-sprites',spriteConfig,'heavenly-thunder-kun','.png','第七关'],
+  ['art-world',worldConfig,'guixu-gate-arena','.jpg','第八关'],['art-sprites',spriteConfig,'formless-lord','.png','第八关'],
+  ['art-sprites',spriteConfig,'formless-lord-rage','.png','第八关'],
+]){
+  assert.ok(Object.values(config.paths).some(entry=>entry[0]===`${art}/texture`),`${art}: ${stage}纹理路径未登记`);
+  const uuid=JSON.parse(readFileSync(resolve(`assets/gameplay-art/${bundle==='art-world'?'world':'sprites'}/${art}${extension}.meta`),'utf8')).uuid;
+  assert.ok(existsSync(join(output,'subpackages',bundle,'native',uuid.slice(0,2),uuid+extension)),`${art}: ${stage}原生图片缺失`);
+}
+for(const art of ['vfx-tiger-claw','vfx-tiger-roar','vfx-dragon-flame','vfx-dragon-orb','vfx-bone-spikes','vfx-bone-lantern','vfx-lava-fissure','vfx-ancient-lightning','vfx-ancient-curse','vfx-ancient-array','vfx-thunder-strike','vfx-thunder-vortex','vfx-thunder-wave','vfx-celestial-sword','vfx-celestial-wheel','vfx-void-corruption']){
+  assert.ok(Object.values(spriteConfig.paths).some(entry=>entry[0]===`${art}/texture`),`${art}: BOSS 技能纹理未登记到微信分包`);
+  const uuid=JSON.parse(readFileSync(resolve(`assets/gameplay-art/sprites/${art}.png.meta`),'utf8')).uuid;
+  assert.ok(existsSync(join(output,'subpackages/art-sprites/native',uuid.slice(0,2),uuid+'.png')),`${art}: BOSS 技能原生图片缺失`);
+}
+console.log('PASS BOSS skill art: 16 张实体彩绘技能图均在微信分包中');
 const explorationArt = [
-  ...['qingyun', 'forest', 'ruins', 'abyss'].map(region => `exploration-${region}`),
+  ...['qingyun', 'forest', 'ruins', 'abyss', 'moonwood', 'ancient-array', 'thunder-sea', 'heaven-gate'].map(region => `exploration-${region}`),
   'exploration-ornaments', 'exploration-artifacts', 'disciple-equipment-atlas',
   ...Array.from({ length: 36 }, (_, i) => `exploration-portraits/p${String(i + 1).padStart(2, '0')}`),
 ];
@@ -156,8 +177,8 @@ for (const art of explorationArt) {
     : encodedUuid.replaceAll('-', '');
   assert.match(hex, /^[0-9a-f]{32}$/i, `${art}: 图片 UUID 无效`);
   const uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  const extension = /^exploration-(qingyun|forest|ruins|abyss)$/.test(art) ? '.jpg' : '.png';
+  const extension = /^exploration-(qingyun|forest|ruins|abyss|moonwood|ancient-array|thunder-sea|heaven-gate)$/.test(art) ? '.jpg' : '.png';
   assert.ok(existsSync(join(worldRoot, worldConfig.nativeBase, hex.slice(0, 2), uuid + extension)),
     `${art}: 微信探索分包缺少对应原生图片`);
 }
-console.log('PASS world art: 四张地图、36 张独立透明立绘、探索图集及装备属性图集均已登记并包含对应原生图片');
+console.log('PASS world art: 八张地图、36 张独立透明立绘、探索图集及装备属性图集均已登记并包含对应原生图片');

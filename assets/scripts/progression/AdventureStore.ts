@@ -39,9 +39,11 @@ function migrateRetiredArtifacts(save:any){
 /** Attach the guaranteed minute reward to journal nodes once, including resumed old trips. */
 function addEquipmentCrystals(job:Expedition){
  if(Object.prototype.hasOwnProperty.call(job.reward.materials,'spirit_crystal'))return;
- const total=Math.floor((job.endsAt-job.startedAt)/60000)*(job.map+1);let allocated=0;
+ // Saved map indices stay stable; crystal yield follows the realm shown to players.
+ const rank=(EXPLORATION_AREAS[job.map]?.realmIndex??job.map)+1;
+ const total=Math.floor((job.endsAt-job.startedAt)/60000)*rank;let allocated=0;
  for(const [i,event] of job.events.entries()){
-  const earned=i===job.events.length-1?total:Math.floor((event.at-job.startedAt)/60000)*(job.map+1);
+  const earned=i===job.events.length-1?total:Math.floor((event.at-job.startedAt)/60000)*rank;
   event.materials.spirit_crystal=Math.max(0,earned-allocated);allocated=earned;
  }
  job.reward.materials.spirit_crystal=total;
@@ -50,7 +52,7 @@ function valid(s:AdventureSave):boolean{
  if(!s||s.version!==SAVE_SCHEMA_VERSION||!integer(s.explored)||!integer(s.cleared,3)||!integer(s.incomeAt,Number.MAX_SAFE_INTEGER)||!teamIds(s.formation,5)||!teamIds(s.squad,3)||typeof s.music!=='boolean'||typeof s.sound!=='boolean'||!s.training||typeof s.training!=='object'||Array.isArray(s.training)||!integer(s.nextArtifactSerial)||s.nextArtifactSerial<1||!Array.isArray(s.artifacts)||!s.artifacts.every(a=>/^a[1-9]\d*$/.test(a.uid)&&!!artifactDefinition(a.id)&&ARTIFACT_QUALITIES.includes(a.quality)&&integer(a.obtainedAt,Number.MAX_SAFE_INTEGER))||new Set(s.artifacts.map(a=>a.uid)).size!==s.artifacts.length||s.artifacts.some(a=>Number(a.uid.slice(1))>=s.nextArtifactSerial))return false;
  if(!Object.entries(s.training).every(([id,t])=>/^d[1-9]\d*$/.test(id)&&t&&MAJOR_REALMS.includes(t.majorRealm)&&((t.majorRealm==='immortal'&&t.stage===undefined)||(t.majorRealm!=='immortal'&&REALM_STAGES.includes(t.stage!)))&&integer(t.cultivationExp)&&integer(t.cultivationExpRequired)&&integer(t.cultivationOverflow)&&t.cultivationExpRequired===(t.stage?stageRequirement(t.majorRealm,t.stage):0)&&t.cultivationExp<=t.cultivationExpRequired&&typeof t.breakthroughInsightBonus==='number'&&t.breakthroughInsightBonus>=0&&t.breakthroughInsightBonus<=.25))return false;
  const j=s.expedition;
- if(j!==null&&(!j||!integer(j.map,3)||!integer(j.route,2)||!ids(j.ids,1)||j.ids.length!==1||!integer(j.startedAt,Number.MAX_SAFE_INTEGER)||!integer(j.endsAt,Number.MAX_SAFE_INTEGER)||j.endsAt-j.startedAt!==EXPLORATION_ROUTES[j.route].minutes*60000||!Array.isArray(j.events)||j.events.length>7||j.events.length<1||!j.events.every((e,i)=>e&&e.node===i+1&&integer(e.at,Number.MAX_SAFE_INTEGER)&&e.at>=j.startedAt&&e.at<=j.endsAt&&['gather','cultivation','rare','path','danger','artifact','breakthrough'].includes(e.type)&&typeof e.title==='string'&&typeof e.detail==='string'&&integer(e.stones,1000000)&&integer(e.herbs,1000000)&&integer(e.xp,1000000)&&e.materials&&MATERIALS.every(m=>integer(e.materials[m.id]??0,1000000))&&(!e.artifact||!!artifactDefinition(e.artifact.id)&&ARTIFACT_QUALITIES.includes(e.artifact.quality)))||!j.reward||!integer(j.reward.stones,1000000)||!integer(j.reward.herbs,1000000)||!integer(j.reward.xp,1000000)||!j.reward.materials||!MATERIALS.every(m=>integer(j.reward.materials[m.id],1000000))))return false;
+ if(j!==null&&(!j||!integer(j.map,EXPLORATION_AREAS.length-1)||!integer(j.route,2)||!ids(j.ids,1)||j.ids.length!==1||!integer(j.startedAt,Number.MAX_SAFE_INTEGER)||!integer(j.endsAt,Number.MAX_SAFE_INTEGER)||j.endsAt-j.startedAt!==EXPLORATION_ROUTES[j.route].minutes*60000||!Array.isArray(j.events)||j.events.length>7||j.events.length<1||!j.events.every((e,i)=>e&&e.node===i+1&&integer(e.at,Number.MAX_SAFE_INTEGER)&&e.at>=j.startedAt&&e.at<=j.endsAt&&['gather','cultivation','rare','path','danger','artifact','breakthrough'].includes(e.type)&&typeof e.title==='string'&&typeof e.detail==='string'&&integer(e.stones,1000000)&&integer(e.herbs,1000000)&&integer(e.xp,1000000)&&e.materials&&MATERIALS.every(m=>integer(e.materials[m.id]??0,1000000))&&(!e.artifact||!!artifactDefinition(e.artifact.id)&&ARTIFACT_QUALITIES.includes(e.artifact.quality)))||!j.reward||!integer(j.reward.stones,1000000)||!integer(j.reward.herbs,1000000)||!integer(j.reward.xp,1000000)||!j.reward.materials||!MATERIALS.every(m=>integer(j.reward.materials[m.id],1000000))))return false;
  const b=s.battle;
  if(b!==null){
   if(!b||!integer(b.stage,2)||!integer(b.round,50)||b.round<1||!['playing','win','lose'].includes(b.result)||!ids(b.acted,5)||!Array.isArray(b.log)||b.log.length>10||!b.log.every(x=>typeof x==='string'&&x.length<160))return false;
@@ -122,7 +124,7 @@ export class AdventureStore {
   return realmIndex(current.majorRealm)<area.realmIndex?`${area.name}需要${REALM_NAMES[MAJOR_REALMS[area.realmIndex]]}境界，当前${realmName(current)}。`:'';
  }
  startExplore(map:number,now=Date.now(),route=this.exploreRoute,actionId?:string){return this.run(()=>{
-  this.require(integer(map,3)&&integer(route,2),'游历路线无效');this.require(integer(now,Number.MAX_SAFE_INTEGER),'时间异常');
+  this.require(integer(map,EXPLORATION_AREAS.length-1)&&integer(route,2),'游历路线无效');this.require(integer(now,Number.MAX_SAFE_INTEGER),'时间异常');
   this.require(!this.state.expedition,'已有弟子在外，归来领取后再派遣。');const d=this.disciples.find(this.state.squad[0]);this.require(d&&!this.busy(d.id),'请先选择一名空闲弟子。');
   const area=EXPLORATION_AREAS[map],r=EXPLORATION_ROUTES[route],duration=r.minutes*60000,events:ExplorationEvent[]=[];
   const requirement=this.explorationRequirement(map,d.id);this.require(!requirement,requirement);

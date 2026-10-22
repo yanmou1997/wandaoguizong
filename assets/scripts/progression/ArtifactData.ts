@@ -1,4 +1,5 @@
 import type {DaoPath} from '../disciple/DiscipleData';
+import {EXPLORATION_AREAS} from './ExplorationData';
 
 export const ARTIFACT_QUALITIES=['白','绿','蓝','紫','金','红'] as const;
 export type ArtifactQuality=typeof ARTIFACT_QUALITIES[number];
@@ -20,10 +21,10 @@ export function artifactArtCrop(id:string){
  return {x:(index%3)/3,y:Math.floor(index/3)/2,w:1/3,h:1/2};
 }
 export const qualityIndex=(quality:ArtifactQuality)=>ARTIFACT_QUALITIES.indexOf(quality);
-export const ARTIFACT_WEIGHTS=[[65,25,9,1,0,0],[40,35,20,4.5,.5,0],[20,30,30,16,3.8,.2],[8,20,32,28,10.8,1.2]] as const;
+export const ARTIFACT_WEIGHTS=[[65,25,9,1,0,0],[40,35,20,4.5,.5,0],[20,30,30,16,3.8,.2],[12,24,31,23,8.5,1.5],[8,20,32,28,10.8,1.2],[5,14,26,32,19,4],[2,8,20,32,29,9],[1,4,13,27,39,16]] as const;
 /** Weight changes are continuous: luck and danger never directly promote a rolled item. */
 export function rollArtifactQuality(area:number,luck:number,route:number,random:()=>number):ArtifactQuality{
- const base=ARTIFACT_WEIGHTS[Math.max(0,Math.min(3,area))],weights=base.map((w,i)=>w*(i===0?1:1+(Math.max(0,luck-50)/100+route*.08)*i/3));
+ const realm=EXPLORATION_AREAS[Math.max(0,Math.min(EXPLORATION_AREAS.length-1,area))].realmIndex,base=ARTIFACT_WEIGHTS[realm],weights=base.map((w,i)=>w*(i===0?1:1+(Math.max(0,luck-50)/100+route*.08)*i/3));
  let roll=Math.max(0,Math.min(.999999999,random()))*weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<0)return ARTIFACT_QUALITIES[i];}return '白';
 }

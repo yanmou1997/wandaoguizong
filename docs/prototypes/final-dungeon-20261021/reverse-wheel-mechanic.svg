@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="730" viewBox="0 0 1200 730" role="img" aria-label="天轮逆行机制：继续绕圈会遇到迎面旋来的剑壁；反向绕行或切入内环可以避开，进入逆门可反制 Boss">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#17212a"/><stop offset="1" stop-color="#28323a"/></linearGradient>
+    <radialGradient id="jade"><stop stop-color="#f0e7d4"/><stop offset="1" stop-color="#cac3b4"/></radialGradient>
+    <marker id="redArrow" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#b64c48" stroke-width="2.6"/></marker>
+    <marker id="blueArrow" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#3d8190" stroke-width="2.6"/></marker>
+    <marker id="goldArrow" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#c99b47" stroke-width="2.6"/></marker>
+  </defs>
+  <rect width="1200" height="730" fill="url(#night)"/>
+  <text x="600" y="61" text-anchor="middle" fill="#f5e9c9" font-family="Microsoft YaHei, sans-serif" font-size="32" font-weight="700">天轮逆行 · 专门打断持续绕大圈</text>
+  <text x="600" y="98" text-anchor="middle" fill="#bed0d0" font-family="Microsoft YaHei, sans-serif" font-size="19">天轮判断玩家绕行方向，然后从前方反向扫来；改变绕行方向，就能改变局势</text>
+  <rect x="43" y="145" width="532" height="464" rx="25" fill="#e0d9ca" stroke="#ac9773" stroke-width="4"/>
+  <rect x="625" y="145" width="532" height="464" rx="25" fill="#e0d9ca" stroke="#ac9773" stroke-width="4"/>
+  <text x="79" y="187" fill="#343b40" font-family="Microsoft YaHei, sans-serif" font-size="25" font-weight="700">① 维持原方向：迎面相撞</text>
+  <text x="661" y="187" fill="#343b40" font-family="Microsoft YaHei, sans-serif" font-size="25" font-weight="700">② 逆行 / 内切 / 进入逆门</text>
+  <g fill="url(#jade)" stroke="#b19e7a" stroke-width="5"><circle cx="308" cy="395" r="188"/><circle cx="890" cy="395" r="188"/></g>
+  <g fill="none" stroke="#9e947f" stroke-width="2" opacity=".7"><circle cx="308" cy="395" r="145"/><circle cx="308" cy="395" r="74"/><circle cx="890" cy="395" r="145"/><circle cx="890" cy="395" r="74"/></g>
+  <circle cx="308" cy="395" r="35" fill="#33363b" stroke="#d4b979" stroke-width="5"/>
+  <circle cx="890" cy="395" r="35" fill="#33363b" stroke="#d4b979" stroke-width="5"/>
+  <text x="308" y="403" text-anchor="middle" fill="#f8dfad" font-family="Microsoft YaHei, sans-serif" font-size="18">Boss</text>
+  <text x="890" y="403" text-anchor="middle" fill="#f8dfad" font-family="Microsoft YaHei, sans-serif" font-size="18">Boss</text>
+  <g>
+    <path d="M380 576 Q360 494 325 483 L312 480 Q277 494 255 576 Z" fill="#a94345" opacity=".82" stroke="#e69279" stroke-width="4"/>
+    <path d="M342 558 Q495 575 488 401" fill="none" stroke="#b64c48" stroke-width="7" marker-end="url(#redArrow)"/>
+    <circle cx="482" cy="395" r="23" fill="#4b8797" stroke="#f8fbf0" stroke-width="5"/>
+    <path d="M503 416 Q508 456 479 490" fill="none" stroke="#3d8190" stroke-width="7" marker-end="url(#blueArrow)"/>
+    <text x="391" y="355" fill="#2a5c67" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="700">玩家继续顺时针</text>
+    <circle cx="450" cy="293" r="24" fill="#f5e2a5" fill-opacity=".55" stroke="#c99b47" stroke-width="7"/>
+    <text x="394" y="266" fill="#7e5524" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">逆门在后方</text>
+  </g>
+  <g>
+    <path d="M962 576 Q942 494 907 483 L894 480 Q859 494 837 576 Z" fill="#a94345" opacity=".43" stroke="#cc7c6e" stroke-width="4"/>
+    <circle cx="1064" cy="395" r="23" fill="#4b8797" stroke="#f8fbf0" stroke-width="5"/>
+    <path d="M1053 371 Q1048 326 1024 304" fill="none" stroke="#3d8190" stroke-width="8" marker-end="url(#blueArrow)"/>
+    <circle cx="1032" cy="293" r="26" fill="#f5e2a5" fill-opacity=".55" stroke="#c99b47" stroke-width="7"/>
+    <path d="M1011 286 Q956 263 905 340" fill="none" stroke="#c99b47" stroke-width="6" marker-end="url(#goldArrow)"/>
+    <text x="944" y="251" fill="#7e5524" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="700">进入逆门，反弹天轮</text>
+    <path d="M1035 405 Q969 404 946 401" fill="none" stroke="#3d8190" stroke-width="6" stroke-dasharray="10 7" marker-end="url(#blueArrow)"/>
+    <text x="942" y="442" fill="#2a5c67" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">也可切入内环</text>
+  </g>
+  <path d="M582 385 L619 385" stroke="#e2c77c" stroke-width="5" marker-end="url(#goldArrow)"/>
+  <rect x="80" y="637" width="1040" height="57" rx="13" fill="#111b22" stroke="#7d9699" stroke-opacity=".55"/>
+  <text x="600" y="672" text-anchor="middle" fill="#ede2c6" font-family="Microsoft YaHei, sans-serif" font-size="20">外环继续同向绕跑会遇敌 ｜ 反向或内切保命 ｜ 逆门提供额外破相收益</text>
+</svg>

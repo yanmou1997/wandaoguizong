@@ -46,7 +46,7 @@ try{
      }
     }
     const cards=items.filter(e=>e.id.startsWith('dungeon-card-')).map(e=>({id:e.id,action:e.action??null}));
-    const assets=['moonForest','moonFoxAtlas'].map(id=>{const f=a.sprites.get(id);if(!f?.texture)issues.push('missing '+id);return {id,width:f?.originalSize.width,height:f?.originalSize.height};});
+    const assets=['moonForest','moonFoxAtlas','moonSpirit'].map(id=>{const f=a.sprites.get(id);if(!f?.texture)issues.push('missing '+id);return {id,width:f?.originalSize.width,height:f?.originalSize.height};});
     return {issues,cards,fonts,assets,selected:h.rogue.selectedDungeon,texts:Object.fromEntries(items.filter(e=>e.kind==='text').map(e=>[e.id,e.text]))};
    });
    await page.screenshot({path:`${folder}/${name}-${label}.png`});reviews.push({name,label,...state});save();assert.deepEqual(state.issues,[]);assert.equal(state.cards.length,4);return state;
@@ -55,12 +55,12 @@ try{
   await tap('dungeon-card-nascent_soul');assert.notEqual(await page.evaluate(()=>reviewHome.rogue.selectedDungeon),'nascent_soul','locked realm selected through touch');
   await page.evaluate(()=>{const h=reviewHome;h.adventure.state.training.d1={...h.adventure.cultivation('d1'),majorRealm:'nascent_soul',stage:'early',cultivationExpRequired:8700};h.rogue.selected='d1';h.onChange();});
   await tap('rogue:dungeon:nascent_soul');const prep=await inspectPrep('moon-selection');
-  assert.equal(prep.selected,'nascent_soul');assert.equal(prep.texts['rogue-title'],'幽月古林');assert.equal(prep.texts['rogue-subtitle'],'4分30秒挑战 · 单弟子出战');assert.equal(prep.texts['rogue-enter-label'],'进入幽月古林');
+  assert.equal(prep.selected,'nascent_soul');assert.equal(prep.texts['rogue-title'],'幽月古林');assert.equal(prep.texts['rogue-subtitle'],'5分20秒挑战 · 单弟子出战');assert.equal(prep.texts['rogue-enter-label'],'进入幽月古林');
   await tap('rogue:start');assert.equal(await page.evaluate(()=>reviewHome.rogue.run?.dungeonId),'nascent_soul');assert.equal(await page.evaluate(()=>reviewHome.rogue.playing),true);
   await page.waitForFunction(()=>reviewApp.worldRenderer?.nodes?.get('arena')?.node.getComponent(reviewCC.Sprite)?.spriteFrame?.texture);
   await page.screenshot({path:`${folder}/${name}-forest.png`});
   await page.evaluate(()=>{
-   const r=reviewHome.rogue.run;r.invulnerable=Infinity;r.attackClock=Infinity;r.level=50;r.choices=[];r.time=209.96;r.update(.05);r.bossIntro=0;r.shake=0;
+   const r=reviewHome.rogue.run;r.invulnerable=Infinity;r.attackClock=Infinity;r.level=50;r.choices=[];r.time=r.dungeon.bossAt-.04;r.update(.05);r.bossIntro=0;r.shake=0;
    const b=r.boss;for(const e of r.enemies.items)if(e!==b)e.active=false;for(const f of r.effects.items)f.active=false;for(const b of r.bullets.items)b.active=false;for(const p of r.pickups.items)p.active=false;
    r.x=1200;r.y=1240;b.x=1100;b.y=1200;b.bornAt=0;r.reviewStep=r.update.bind(r);r.update=()=>{};reviewHome.onChange();
   });

@@ -1,7 +1,7 @@
 import {Element} from '../ui/HomeView';
 import {Disciple,ActivityState,PATHS,RECRUIT_RULES} from './DiscipleData';
 import {CultivationState,initialCultivation,readyToBreakthrough,realmName} from '../progression/RealmData';
-import {Page,ink,jade,muted,portrait,motto} from './DiscipleTheme';
+import {Page,flamePower,ink,jade,muted,portrait,motto} from './DiscipleTheme';
 
 function statusLabel(c:CultivationState,a:ActivityState){
   return a===ActivityState.ALCHEMY?'主炉中':a===ActivityState.EXPLORING?'游历中':a===ActivityState.DUNGEON?'副本中':readyToBreakthrough(c)?'可突破':'空闲';
@@ -20,7 +20,7 @@ function control(p:Page,id:string,text:string,x:number,y:number,w:number,h:numbe
   p.text(id+'-label',text,x+9,y+3,w-18,h-6,size,selected?'#FFF0C8':ink);
 }
 
-export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,contentBottom=height-32,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0):Element[]{
+export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,contentBottom=height-32,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0,powers:Record<string,number>={}):Element[]{
   const p=new Page(height,contentBottom),top=Math.max(0,topInset-90)+Math.max(-23,(height-1334)*.10);
   const cardTop=top+316,recruitY=p.contentBottom-100,gap=12,cardH=(recruitY-8-cardTop-gap*3)/4;
   p.header('弟子名册','nav:home');
@@ -57,13 +57,13 @@ export function approvedRoster(visible:Disciple[],height:number,pageCount:number
     }
     if(status==='可突破')p.panel('roster-ready-'+i,697,tagY-6,13,13,'#D93F2F','#FFDC8C',7);
     const mottoY=Math.max(nameY+nameH+2,y+cardH*.36),mottoH=compact?22:26;
-    p.text('roster-motto-'+i,motto(d),293,mottoY,381,mottoH,compact?18:20,'#4D5748','left');
+    p.text('roster-motto-'+i,motto(d),293,mottoY,240,mottoH,compact?16:18,'#4D5748','left');
+    flamePower(p,'roster-power-'+i,powers[d.id]??0,532,mottoY-11,171,compact?36:42,compact?29:34);
     const iconSize=dense?30:Math.min(57,cardH*.29),statY=dense?Math.max(mottoY+mottoH+3,y+cardH-39):Math.max(mottoY+mottoH+3,y+cardH*.53);
     (['rosterTalent','rosterAlchemy','rosterFortune'] as const).forEach((art,j)=>{
       const sx=288+j*136;
       if(j)p.panel('roster-stat-divider-'+i+'-'+j,sx-4,statY+(dense?5:13),1,dense?22:43,'#D5C59C85');
-      p.panel('roster-stat-seal-'+i+'-'+j,sx,statY,iconSize,iconSize,'#BCD0C375',undefined,iconSize/2);
-      p.icon('roster-stat-icon-'+i+'-'+j,(['sword','alchemy','scroll'] as const)[j],sx+(dense?5:10),statY+(dense?5:10),iconSize-(dense?10:20),iconSize-(dense?10:20),jade);
+      p.image('roster-stat-icon-'+i+'-'+j,art,sx-2,statY-2,iconSize+4,iconSize+4,{fit:'contain',clip:false});
       const tx=sx+iconSize+8;
       p.text('roster-stat-label-'+i+'-'+j,['天赋','炼丹','气运'][j],tx,statY, dense?35:51,23,dense?16:compact?18:19,'#33453F','left');
       p.text('roster-stat-value-'+i+'-'+j,String([d.talent,d.alchemy,d.luck][j]),tx+(dense?37:0),statY+(dense?0:24),dense?36:51,28,compact?23:27,'#173331','left');

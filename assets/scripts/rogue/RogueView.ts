@@ -17,8 +17,8 @@ export class RogueUI {
  sprite(id:string,cell:number,x:number,y:number,w:number,h:number,opacity=1){this.items.push({id,kind:'image',image:'spriteAtlas',x,y:this.y+y*this.s,w,h:h*this.s,crop:{x:cell%4/4,y:cell<4?0:.5,w:.25,h:.5},fit:'contain',clip:true,opacity});}
  artifact(id:string,artifactId:string,x:number,y:number,w:number,h:number){this.items.push({id,kind:'image',image:'artifactAtlas',x,y:this.y+y*this.s,w,h:h*this.s,crop:artifactArtCrop(artifactId),fit:'contain',clip:true});}
 }
-export function preparation(store:RogueStore,id:string,carry:Carry[],top:number,bottom:number,menu:string,page:number,artifactFilter='全部',dungeonId:DungeonId='qi_refining'){
- if(menu==='setup')return roguePreparation(store,id,top,bottom,dungeonId);
+export function preparation(store:RogueStore,id:string,carry:Carry[],top:number,bottom:number,menu:string,page:number,artifactFilter='全部',dungeonId:DungeonId='qi_refining',dungeonCarouselStart=0){
+ if(menu==='setup')return roguePreparation(store,id,top,bottom,dungeonId,dungeonCarouselStart);
  const a=store.adventure,d=a.disciples.find(id)??a.disciples.state.disciples[0],ui=new RogueUI(top+99,(bottom-top-111)/1000),dungeon=DUNGEONS[dungeonId];
  ui.panel('rogue-heading',25,0,700,75,'#18383BEF');ui.text('rogue-title',menu==='grow'?'弟子 · 使用培养丹':menu==='artifacts'?'宗 门 法 宝 库':menu==='pills'?'行囊 · 携带秘境丹':menu==='disciples'?'选择一位出战弟子':dungeon.name,40,8,670,40,34);ui.text('rogue-subtitle','道途、法宝与永久成长将在入场时锁定',40,49,670,24,20,'#C9D6BF');
 

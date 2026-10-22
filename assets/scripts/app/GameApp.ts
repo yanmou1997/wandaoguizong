@@ -33,6 +33,7 @@ export class GameApp extends Component {
   private sprites = new Map<string,SpriteFrame>();
   private brushFont:Font|null=null;
   private rosterFont:Font|null=null;
+  private fireFont:Font|null=null;
   private fontLoadingComplete=false;
   private croppedFrames = new Map<string,SpriteFrame>();
   private animated: {node: Node; item: Element; index: number}[] = [];
@@ -44,13 +45,18 @@ export class GameApp extends Component {
   private worldLayer:Node|null=null;private worldRenderer:RogueRenderer|null=null;private joystick:{id:number|null;x:number;y:number;dx:number;dy:number}|null=null;private recipeSwipe:{id:number|null;x:number;y:number}|null=null;private rosterSwipe:{id:number|null;x:number;y:number}|null=null;
   private explorationSwipe:{id:number|null;startY:number;lastY:number;dragging:boolean}|null=null;
   private explorationClickBlockedUntil=0;
+  private dungeonSwipe:{id:number|null;startX:number;startY:number}|null=null;
+  private dungeonClickBlockedUntil=0;
   private touchPoint=(event:EventTouch)=>{const p=event.getUILocation(),v=this.content.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x,p.y,0));return {x:v.x,y:-v.y};};
   private explorationTouchStart=(event:EventTouch)=>{if(!this.content||this.model.screen!==GameModule.EXPLORATION)return false;const p=this.touchPoint(event);if(!this.model.canScrollExploration(p.y))return false;if(!this.explorationSwipe)this.explorationSwipe={id:event.getID(),startY:p.y,lastY:p.y,dragging:false};return true;};
   private explorationTouchMove=(event:EventTouch)=>{const drag=this.explorationSwipe;if(!drag||drag.id!==event.getID())return false;const p=this.touchPoint(event);if(!drag.dragging&&Math.abs(p.y-drag.startY)>8)drag.dragging=true;if(drag.dragging){this.explorationClickBlockedUntil=Date.now()+250;this.model.scrollExploration(drag.lastY-p.y);drag.lastY=p.y;}return drag.dragging;};
   private explorationTouchEnd=(event:EventTouch)=>{if(this.explorationSwipe?.id!==event.getID())return;if(this.explorationSwipe.dragging)this.explorationClickBlockedUntil=Date.now()+250;this.explorationSwipe=null;};
-  private touchStart=(event:EventTouch)=>{if(this.explorationTouchStart(event))return;const p=this.touchPoint(event),id=event.getID(),run=this.model.rogue.run;if(run&&!this.joystick&&!run.paused&&!run.choices.length&&run.status==='playing'&&run.bossIntro<=0&&p.x<375&&p.y>this.model.height*.40)this.joystick={...p,id,dx:0,dy:0};else if(!this.recipeSwipe&&this.model.screen==='alchemy'&&this.model.layout().some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))this.recipeSwipe={...p,id};else if(!this.rosterSwipe&&this.model.screen==='disciple'&&!this.model.selectedId&&!this.model.training&&!this.model.modal&&!this.model.picker&&p.y>this.model.top+250&&p.y<this.model.height-this.model.bottom-130)this.rosterSwipe={...p,id};};
-  private touchMove=(event:EventTouch)=>{if(this.explorationTouchMove(event))return;const id=event.getID();if(this.joystick?.id===id){const p=this.touchPoint(event),dx=p.x-this.joystick.x,dy=p.y-this.joystick.y,m=Math.max(1,Math.hypot(dx,dy)/65);this.joystick.dx=dx/m;this.joystick.dy=dy/m;this.syncJoystick();}if(this.recipeSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.recipeSwipe.x)>45){this.model.activate(p.x<this.recipeSwipe.x?'recipes:next':'recipes:prev');this.model.lockUntil=Date.now()+180;this.recipeSwipe=null;}}if(this.rosterSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.rosterSwipe.x)>55&&Math.abs(p.x-this.rosterSwipe.x)>Math.abs(p.y-this.rosterSwipe.y)*1.3){this.model.activate(p.x<this.rosterSwipe.x?'page:next':'page:prev');this.rosterSwipe=null;}}};
-  private touchEnd=(event:EventTouch)=>{this.explorationTouchEnd(event);const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
+  private dungeonTouchStart=(event:EventTouch)=>{if(this.model.screen!==GameModule.DUNGEON||this.model.rogue.run||this.model.modal||this.model.picker||this.model.pendingScreen)return false;const p=this.touchPoint(event);if(!this.model.rogue.canSwipeDungeon(p.y,this.model.top,this.model.height-this.model.bottom))return false;if(!this.dungeonSwipe)this.dungeonSwipe={id:event.getID(),startX:p.x,startY:p.y};return true;};
+  private dungeonTouchMove=(event:EventTouch)=>{const swipe=this.dungeonSwipe;if(!swipe||swipe.id!==event.getID())return false;const p=this.touchPoint(event),dx=p.x-swipe.startX,dy=p.y-swipe.startY;if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.2)return false;this.dungeonSwipe=null;this.dungeonClickBlockedUntil=Date.now()+320;this.model.activate(`rogue:scroll:${dx<0?1:-1}`);return true;};
+  private dungeonTouchEnd=(event:EventTouch)=>{if(this.dungeonSwipe?.id===event.getID())this.dungeonSwipe=null;};
+  private touchStart=(event:EventTouch)=>{if(this.explorationTouchStart(event)||this.dungeonTouchStart(event))return;const p=this.touchPoint(event),id=event.getID(),run=this.model.rogue.run;if(run&&!this.joystick&&!run.paused&&!run.choices.length&&run.status==='playing'&&run.bossIntro<=0&&p.x<375&&p.y>this.model.height*.40)this.joystick={...p,id,dx:0,dy:0};else if(!this.recipeSwipe&&this.model.screen==='alchemy'&&this.model.layout().some(e=>e.id.startsWith('recipe-')&&p.y>=e.y&&p.y<=e.y+e.h))this.recipeSwipe={...p,id};else if(!this.rosterSwipe&&this.model.screen==='disciple'&&!this.model.selectedId&&!this.model.training&&!this.model.modal&&!this.model.picker&&p.y>this.model.top+250&&p.y<this.model.height-this.model.bottom-130)this.rosterSwipe={...p,id};};
+  private touchMove=(event:EventTouch)=>{if(this.explorationTouchMove(event)||this.dungeonTouchMove(event))return;const id=event.getID();if(this.joystick?.id===id){const p=this.touchPoint(event),dx=p.x-this.joystick.x,dy=p.y-this.joystick.y,m=Math.max(1,Math.hypot(dx,dy)/65);this.joystick.dx=dx/m;this.joystick.dy=dy/m;this.syncJoystick();}if(this.recipeSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.recipeSwipe.x)>45){this.model.activate(p.x<this.recipeSwipe.x?'recipes:next':'recipes:prev');this.model.lockUntil=Date.now()+180;this.recipeSwipe=null;}}if(this.rosterSwipe?.id===id){const p=this.touchPoint(event);if(Math.abs(p.x-this.rosterSwipe.x)>55&&Math.abs(p.x-this.rosterSwipe.x)>Math.abs(p.y-this.rosterSwipe.y)*1.3){this.model.activate(p.x<this.rosterSwipe.x?'page:next':'page:prev');this.rosterSwipe=null;}}};
+  private touchEnd=(event:EventTouch)=>{this.explorationTouchEnd(event);this.dungeonTouchEnd(event);const id=event.getID();if(this.joystick?.id===id){this.joystick=null;this.model.rogue.run?.setMove(0,0);}if(this.recipeSwipe?.id===id)this.recipeSwipe=null;if(this.rosterSwipe?.id===id)this.rosterSwipe=null;};
   private renderPending = false;
   private startupError='';
   private startup=new StartupProgress();
@@ -61,7 +67,7 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','breakthroughCultivator','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','homeHeader','recruitPlaque','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','breakthroughCultivator','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationMoonwood','explorationAncientArray','explorationThunderSea','explorationHeavenGate','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','moonSpirit','blackWindArena','windTiger','chixiaoArena','chixiaoDragon','chixiaCavern','boneEmperor','vfxTigerClaw','vfxTigerRoar','vfxDragonFlame','vfxDragonOrb','vfxBoneSpikes','vfxBoneLantern','vfxLavaFissure','vfxAncientLightning','vfxAncientCurse','vfxAncientArray','vfxThunderStrike','vfxThunderVortex','vfxThunderWave','vfxCelestialSword','vfxCelestialWheel','vfxVoidCorruption','ninefoldArena','tianshuGolem','thunderAbyssArena','heavenlyThunderKun','guixuGateArena','formlessLord','formlessLordRage','astralSentinel','voidHound','lavaHound','infernalGuard','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','healingLotus','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
     else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
@@ -180,6 +186,8 @@ export class GameApp extends Component {
         {path:'ui/paper/spriteFrame',name:'uiPaper'},
         {path:'ui/jade/spriteFrame',name:'uiJade'},
         {path:'ui/gold/spriteFrame',name:'uiGold'},
+        {path:'ui/home-header-v3/spriteFrame',name:'homeHeader'},
+        {path:'ui/recruit-plaque-v3/spriteFrame',name:'recruitPlaque'},
         ...DISCIPLE_PORTRAITS.map(p=>({path:p.path+'/texture',name:p.id})),
         ...Object.entries(ROSTER_ART).map(([name,path])=>({path:path+'/texture',name})),
         {path:'alchemy/spirit-herb-v2/spriteFrame',name:'spiritHerb'},
@@ -190,6 +198,12 @@ export class GameApp extends Component {
       'art-world':[
         {path:'trial-sanctuary/texture',name:'trialScene'},
         {path:'moon-forest/texture',name:'moonForest'},
+        {path:'black-wind-fortress/texture',name:'blackWindArena'},
+        {path:'chixiao-sky-arena/texture',name:'chixiaoArena'},
+        {path:'chixia-demon-cavern/texture',name:'chixiaCavern'},
+        {path:'ninefold-ancient-array/texture',name:'ninefoldArena'},
+        {path:'thunder-abyss-arena/texture',name:'thunderAbyssArena'},
+        {path:'guixu-gate-arena/texture',name:'guixuGateArena'},
         {path:'disciple-equipment-atlas/texture',name:'equipmentAtlas'},
         {path:'gameplay-atlas/spriteFrame',name:'gameplayAtlas'},
         {path:'arena-ground/spriteFrame',name:'arenaGround'},
@@ -197,6 +211,10 @@ export class GameApp extends Component {
         {path:'exploration-forest/texture',name:'explorationForest'},
         {path:'exploration-ruins/texture',name:'explorationRuins'},
         {path:'exploration-abyss/texture',name:'explorationAbyss'},
+        {path:'exploration-moonwood/texture',name:'explorationMoonwood'},
+        {path:'exploration-ancient-array/texture',name:'explorationAncientArray'},
+        {path:'exploration-thunder-sea/texture',name:'explorationThunderSea'},
+        {path:'exploration-heaven-gate/texture',name:'explorationHeavenGate'},
         {path:'exploration-ornaments/texture',name:'explorationOrnaments'},
         {path:'exploration-artifacts/texture',name:'explorationArtifacts'},
         ...Array.from({length:36},(_,i)=>({path:'exploration-portraits/p'+String(i+1).padStart(2,'0')+'/texture',name:'explorePortrait'+(i+1)})),
@@ -205,8 +223,37 @@ export class GameApp extends Component {
         {path:'sprites-cutout/spriteFrame',name:'spriteAtlas'},
         {path:'enemy-atlas/spriteFrame',name:'enemyAtlas'},
         {path:'moon-fox-atlas/texture',name:'moonFoxAtlas'},
+        {path:'chixiao-dragon/texture',name:'chixiaoDragon'},
+        {path:'bone-emperor/texture',name:'boneEmperor'},
+        {path:'vfx-tiger-claw/texture',name:'vfxTigerClaw'},
+        {path:'vfx-tiger-roar/texture',name:'vfxTigerRoar'},
+        {path:'vfx-dragon-flame/texture',name:'vfxDragonFlame'},
+        {path:'vfx-dragon-orb/texture',name:'vfxDragonOrb'},
+        {path:'vfx-bone-spikes/texture',name:'vfxBoneSpikes'},
+        {path:'vfx-bone-lantern/texture',name:'vfxBoneLantern'},
+        {path:'vfx-lava-fissure/texture',name:'vfxLavaFissure'},
+        {path:'vfx-ancient-lightning/texture',name:'vfxAncientLightning'},
+        {path:'vfx-ancient-curse/texture',name:'vfxAncientCurse'},
+        {path:'vfx-ancient-array/texture',name:'vfxAncientArray'},
+        {path:'vfx-thunder-strike/texture',name:'vfxThunderStrike'},
+        {path:'vfx-thunder-vortex/texture',name:'vfxThunderVortex'},
+        {path:'vfx-thunder-wave/texture',name:'vfxThunderWave'},
+        {path:'vfx-celestial-sword/texture',name:'vfxCelestialSword'},
+        {path:'vfx-celestial-wheel/texture',name:'vfxCelestialWheel'},
+        {path:'vfx-void-corruption/texture',name:'vfxVoidCorruption'},
+        {path:'tianshu-golem/texture',name:'tianshuGolem'},
+        {path:'heavenly-thunder-kun/texture',name:'heavenlyThunderKun'},
+        {path:'formless-lord/texture',name:'formlessLord'},
+        {path:'formless-lord-rage/texture',name:'formlessLordRage'},
+        {path:'astral-sentinel/texture',name:'astralSentinel'},
+        {path:'void-hound/texture',name:'voidHound'},
+        {path:'lava-hound/texture',name:'lavaHound'},
+        {path:'infernal-guard/texture',name:'infernalGuard'},
+        {path:'xuanfeng-tiger/texture',name:'windTiger'},
+        {path:'moon-spirit/spriteFrame',name:'moonSpirit'},
         {path:'combat-ink-atlas/spriteFrame',name:'combatInkAtlas'},
         {path:'battle-calligraphy/spriteFrame',name:'battleCalligraphy'},
+        {path:'healing-lotus/spriteFrame',name:'healingLotus'},
       ],
       'art-furnace':[
         {path:'furnace-wide/spriteFrame',name:'furnaceScene'},
@@ -221,8 +268,9 @@ export class GameApp extends Component {
         this.loadingBundles.delete(bundleName);
         if(error){for(const asset of assets)this.failedSprites.add(asset.name);console.error('资源分包加载失败：'+bundleName,error);if(bundleName==='art-home')this.startupError=/network|timeout|fetch|download/i.test(String(error))?'网络失败，请检查连接后重试':'资源加载失败，请重试';this.model.onChange();return;}
         if(bundleName==='art-home'){
-          bundle.load('fonts/qingyun-brush',BitmapFont,(loadError,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体未能载入，请重新连接';this.render();return;}this.brushFont=font;this.fontLoadingComplete=!!this.rosterFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
-          bundle.load('fonts/qingyun-roster-text',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.rosterFont=font;this.fontLoadingComplete=!!this.brushFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/qingyun-brush',BitmapFont,(loadError,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体未能载入，请重新连接';this.render();return;}this.brushFont=font;this.fontLoadingComplete=!!this.rosterFont&&!!this.fireFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/qingyun-roster-text',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.rosterFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.fireFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/ma-shan-zheng-ui',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='战力字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.fireFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.rosterFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
         }
         for(const asset of assets){
           if(this.sprites.has(asset.name))continue;
@@ -384,7 +432,8 @@ export class GameApp extends Component {
         const label = node.addComponent(Label);
         label.overflow=Label.Overflow.SHRINK;
         label.string=item.text!; label.fontSize=item.size!; label.lineHeight=item.lineHeight??item.size!*1.5;
-        if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
+        if(item.font==='fire'&&this.fireFont)label.font=this.fireFont;else if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
+        if(item.font==='fire'){label.enableOutline=true;label.outlineColor=color('#A7330D');label.outlineWidth=2.5;label.enableShadow=true;label.shadowColor=new Color(247,98,20,220);label.shadowOffset=new Vec2(0,0);label.shadowBlur=11;}
         // The subset game fonts contain Chinese lettering, but no navigation
         // chevrons. Unlike Canvas, BitmapFont cannot fall back per glyph.
         if(item.text==='‹'||item.text==='›'){label.font=null;label.fontFamily='Arial';}
@@ -512,8 +561,14 @@ export class GameApp extends Component {
           touchNode.on(Node.EventType.TOUCH_END,(event:EventTouch)=>{tapInside=tapInside&&inside(event);this.explorationTouchEnd(event);});
           touchNode.on(Node.EventType.TOUCH_CANCEL,this.explorationTouchEnd,this);
         }
+        if(item.id.startsWith('dungeon-card-')){
+          touchNode.on(Node.EventType.TOUCH_START,this.dungeonTouchStart,this);
+          touchNode.on(Node.EventType.TOUCH_MOVE,this.dungeonTouchMove,this);
+          touchNode.on(Node.EventType.TOUCH_END,this.dungeonTouchEnd,this);
+          touchNode.on(Node.EventType.TOUCH_CANCEL,this.dungeonTouchEnd,this);
+        }
         if((item.scrollAction??item.action)!=='blocked'&&!item.disabled){
-          const activate=()=>{if(!item.action||!tapInside||this.explorationSwipe?.dragging||Date.now()<this.explorationClickBlockedUntil)return;const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action);this.audioUnlocked=true;const cue=this.actionEffect(item.action,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();};
+          const activate=()=>{if(!item.action||!tapInside||this.explorationSwipe?.dragging||Date.now()<this.explorationClickBlockedUntil||item.id.startsWith('dungeon-card-')&&Date.now()<this.dungeonClickBlockedUntil)return;const before={job:this.model.alchemy.state.job?.id??0,expedition:this.model.adventure.state.expedition?.startedAt??0,trainingAt:this.model.trainingAt,run:!!this.model.rogue.run};this.model.activate(item.action);this.audioUnlocked=true;const cue=this.actionEffect(item.action,before);this.playEffect(cue,cue.startsWith('reveal-')?.65:.4);if(cue==='reveal-red'){const wx=(globalThis as unknown as {wx?:{vibrateShort?:(args:{type:string})=>void}}).wx;try{wx?.vibrateShort?.({type:'light'});}catch{}}this.syncAudio();};
           if(touchNode===node)installPressScale(node,activate);
           else{
             const reset=()=>{Tween.stopAllByTarget(node);tween(node).to(.16,{scale:new Vec3(1,1,1)},{easing:'backOut'}).start();};
@@ -555,7 +610,7 @@ export class GameApp extends Component {
     this.elapsed+=dt;
     if(!this.startup.done){
       const names=[...new Set([...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)])];
-      const fraction=(names.filter(name=>this.sprites.has(name)).length+Number(!!this.brushFont)+Number(!!this.rosterFont))/(names.length+2);
+      const fraction=(names.filter(name=>this.sprites.has(name)).length+Number(!!this.brushFont)+Number(!!this.rosterFont)+Number(!!this.fireFont))/(names.length+3);
       this.startup.tick(dt,fraction,this.resourcesReady(),!!this.startupFailure());
       this.startupPaint+=dt;if(this.startupPaint>=.04||this.startup.done){this.startupPaint=0;this.renderPending=true;}
     }

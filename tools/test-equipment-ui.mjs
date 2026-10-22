@@ -55,7 +55,7 @@ function totals(h,id='d1'){
 
 // Real browser controls and live art, including both return paths and protected dismissal.
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',tsconfig:'tsconfig.check.json'});
-const folder=process.env.QINGYUN_TEST_SHOTS??'docs/screenshots/equipment-20261019/browser';fs.mkdirSync(folder,{recursive:true});
+const folder=process.env.QINGYUN_TEST_SHOTS??'temp/equipment-browser-review';fs.mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const errors=[];
 try{

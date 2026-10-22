@@ -1,0 +1,25 @@
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+
+await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',sourcemap:true,tsconfig:'tsconfig.check.json'});
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:694},deviceScaleFactor:1}),errors=[],folder='docs/screenshots/ancient-array-20261021';
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('response',response=>{if(response.status()>=400&&/ninefold-ancient-array|tianshu-golem|astral-sentinel|void-hound/.test(response.url()))errors.push(`${response.status()} ${response.url()}`);});
+ await page.goto('http://127.0.0.1:4173/?full&view=dungeon');await page.waitForSelector('html[data-ready="true"]');await mkdir(folder,{recursive:true});
+ const prep=await page.evaluate(()=>{const old=home.adventure.cultivation('d1');home.adventure.state.training.d1={...old,majorRealm:'integration',stage:'early',cultivationExpRequired:14100};home.rogue.action('rogue:dungeon:integration');home.onChange();const items=home.rogue.layout(56,home.height-32,home.height),cards=items.filter(e=>e.id.startsWith('dungeon-card-'));return {count:cards.length,selected:home.rogue.selectedDungeon,scene:items.find(e=>e.id==='dungeon-scene-integration')?.image,positions:cards.map(e=>[e.x,e.w]),unsafe:cards.filter(e=>e.x<0||e.x+e.w>750).map(e=>e.id)};});
+ assert.equal(prep.count,4);assert.equal(prep.selected,'integration');assert.equal(prep.scene,'ninefoldArena');assert.deepEqual(prep.unsafe,[]);for(let i=1;i<prep.positions.length;i++)assert.ok(prep.positions[i][0]>=prep.positions[i-1][0]+prep.positions[i-1][1]-4,'cards overlap');
+ await page.waitForTimeout(800);await page.screenshot({path:`${folder}/preparation.png`});
+ const wave=await page.evaluate(()=>{home.rogue.action('rogue:start');const run=home.rogue.run;if(!run)return {error:'start failed'};run.attackClock=Infinity;run.invulnerable=Infinity;run.update=()=>{};const hound=run.spawn('wolf',0),guard=run.spawn('elite',Math.PI);hound.x=run.x+100;hound.y=run.y+120;guard.x=run.x-120;guard.y=run.y+130;hound.bornAt=-1;guard.bornAt=-1;run.revision++;home.onChange();const elements=home.rogue.world(home.height);return {hound:elements.find(e=>e.id==='mob-'+hound.id)?.image,guard:elements.find(e=>e.id==='mob-'+guard.id)?.image,platform:elements.some(e=>e.id==='ancient-moving-platform'),eye:elements.some(e=>e.id==='ancient-cleanse-eye')};});
+ assert.deepEqual(wave,{hound:'voidHound',guard:'astralSentinel',platform:true,eye:true});await page.waitForTimeout(500);await page.screenshot({path:`${folder}/array-wave.png`});
+ const stage=await page.evaluate(()=>{const run=home.rogue.run;run.time=run.dungeon.bossAt+1;run.bossSpawned=true;run.bossIntro=0;for(const e of run.enemies.items)e.active=false;const boss=run.spawn('boss',0);boss.x=run.x+140;boss.y=run.y+110;boss.bornAt=0;boss.bossSkill=0;boss.bossCooldown=0;run.update=Object.getPrototypeOf(run).update.bind(run);while(run.choices.length)run.choose(0);run.update(.05);while(run.choices.length)run.choose(0);run.update=()=>{};home.onChange();const elements=home.rogue.world(home.height);return {arena:elements.find(e=>e.id==='arena')?.image,boss:elements.find(e=>e.id==='mob-'+boss.id)?.image,warning:elements.some(e=>e.id.startsWith('ancient-strike-ground-')),duplicates:elements.length-new Set(elements.map(e=>e.id)).size};});
+ assert.deepEqual(stage,{arena:'ninefoldArena',boss:'tianshuGolem',warning:true,duplicates:0});await page.waitForTimeout(700);await page.screenshot({path:`${folder}/boss-pillar.png`});
+ const curse=await page.evaluate(()=>{const run=home.rogue.run,boss=run.boss;boss.bossSkill=1;boss.bossCooldown=0;run.update=Object.getPrototypeOf(run).update.bind(run);run.update(.05);while(run.choices.length)run.choose(0);run.update=()=>{};home.onChange();const elements=home.rogue.world(home.height);return {curse:run.ancientCurseUntil>run.time,eye:elements.some(e=>e.id==='ancient-cleanse-eye'),mark:elements.some(e=>e.id==='ancient-curse-ring')};});
+ assert.deepEqual(curse,{curse:true,eye:true,mark:true});await page.waitForTimeout(500);await page.screenshot({path:`${folder}/boss-curse.png`});
+ const challenge=await page.evaluate(()=>{const run=home.rogue.run,boss=run.boss;run.ancientCurseUntil=0;boss.bossSkill=2;boss.bossCooldown=0;run.update=Object.getPrototypeOf(run).update.bind(run);run.update(.05);while(run.choices.length)run.choose(0);run.update=()=>{};home.onChange();const elements=home.rogue.world(home.height);return {points:elements.filter(e=>/^ancient-point-\d$/.test(e.id)).length,safe:elements.some(e=>e.id==='ancient-safe-platform')};});
+ assert.deepEqual(challenge,{points:3,safe:true});await page.waitForTimeout(500);await page.screenshot({path:`${folder}/boss-ninefold.png`});
+ assert.deepEqual(errors,[]);console.log('PASS sixth dungeon browser: seven cards, new art, mobile arena, three visible boss mechanics and no loading errors.');
+}finally{await browser.close();}

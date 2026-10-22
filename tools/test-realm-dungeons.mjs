@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 
 const out=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController';export * from './assets/scripts/rogue/PathRun';export * from './assets/scripts/rogue/PathCombatView';export * from './assets/scripts/rogue/DungeonConfig';export * from './assets/scripts/progression/RealmData';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
-const {HomeController,PathRun,combatWorld,progress,DUNGEONS,cultivationFromLevel}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+const {HomeController,PathRun,combatWorld,progress,DUNGEONS,cultivationFromLevel,chixiaoLaneHit,windTigerRoarHit}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const memory=new Map(),world={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},home=new HomeController(1334,56,32,world);
 const disciples=home.disciples.state.disciples.slice(0,2);
 assert.deepEqual(disciples.map(d=>d.path),['剑修','儒修']);
@@ -40,26 +40,38 @@ for(const dungeonId of ['foundation','golden_core'])for(const d of disciples){
   assert.ok(Math.abs(firstEliteWave-205)<.11);
   assert.equal(run.eliteWaveSpawned,true);
   const boss=run.boss;
-  run.damage(boss,boss.hp*.85,'sword');assert.ok(run.cloneTriggered);
+  assert.equal(combatWorld(run,1334).find(e=>e.id==='arena').image,'chixiaoArena');
+  assert.equal(combatWorld(run,1334).find(e=>e.id==='mob-'+boss.id).image,'chixiaoDragon');
+  run.damage(boss,boss.hp*.85,'sword');assert.equal(run.cloneTriggered,false);assert.equal(boss.phaseShown,true);
   for(let i=0;i<14;i++)run.update(.05);
-  const clones=run.enemies.items.filter(e=>e.active&&e.hp>0&&e.kind==='clone');assert.equal(clones.length,2);
-  for(const clone of clones){assert.equal(clone.maxHp,boss.maxHp*.5);assert.equal(clone.attack,boss.attack);assert.ok(Math.hypot(clone.x-run.x,clone.y-run.y)>=105);assert.ok(run.dungeon.traps.every(t=>Math.hypot(clone.x-t.x,clone.y-t.y)>=t.radius+65));}
-  assert.ok(combatWorld(run,1334).some(e=>e.id.startsWith('clone-heart-')));
-  boss.hp=boss.maxHp*.8;run.damage(boss,boss.maxHp*.6,'sword');for(let i=0;i<14;i++)run.update(.05);assert.equal(run.enemies.items.filter(e=>e.active&&e.hp>0&&e.kind==='clone').length,2,'clone phase repeated');
-  const kills=run.kills,orbCount=run.orbs.items.filter(o=>o.active).length;run.damage(clones[0],1e7,'sword');assert.equal(run.kills,kills);assert.equal(run.orbs.items.filter(o=>o.active).length,orbCount);
-  run.damage(boss,1e7,'sword');assert.equal(run.status,'win');assert.ok(run.enemies.items.filter(e=>e.kind==='clone').every(e=>!e.active));
- }else{assert.equal(run.eliteWaveSpawned,false);assert.equal(run.cloneTriggered,false);const boss=run.boss;run.damage(boss,boss.hp*.85,'sword');for(let i=0;i<14;i++)run.update(.05);assert.equal(run.enemies.items.filter(e=>e.active&&e.kind==='clone').length,0);}
+  assert.equal(run.enemies.items.filter(e=>e.active&&e.kind==='clone').length,0);
+  run.damage(boss,1e7,'sword');assert.equal(run.status,'win');
+ }else{assert.equal(run.eliteWaveSpawned,false);assert.equal(run.cloneTriggered,false);const boss=run.boss;const scene=combatWorld(run,1334);assert.equal(scene.find(e=>e.id==='arena').image,'blackWindArena');assert.equal(scene.find(e=>e.id==='mob-'+boss.id).image,'windTiger');run.damage(boss,boss.hp*.85,'sword');for(let i=0;i<14;i++)run.update(.05);assert.equal(run.enemies.items.filter(e=>e.active&&e.kind==='clone').length,2);assert.equal(run.cloneTriggered,true);}
  assert.ok(peakNormal<=cfg.beastTide.maxAliveEnemies);assert.ok(peakTide<=cfg.beastTide.maxAliveEnemies);assert.ok(peakAll<=40);assert.ok(rendered>30);
  for(const [key,items] of pools)assert.ok(items.every((item,i)=>run[key].items[i]===item),`${key} replaced`);
  assert.equal(progress(run).fraction<=1,true);
 }
 
 const base=home.rogue.store.snapshot(disciples[0].id),gold=new PathRun({...base,majorRealm:'golden_core',maxHp:1250},[],5,()=>.5,'golden_core');
-const rewardRun=new PathRun({...base,majorRealm:'golden_core'},[],8,()=>.5,'golden_core');rewardRun.time=204.96;rewardRun.attackClock=Infinity;rewardRun.update(.05);const elites=rewardRun.enemies.items.filter(e=>e.active&&e.waveElite);assert.equal(elites.length,2);assert.deepEqual(elites.map(e=>e.eliteRole).sort(),['melee','ranged']);assert.equal(rewardRun.enemies.items.filter(e=>e.active&&e.kind==='wolf').length,0,'normal refill during elite wave');rewardRun.damage(elites[0],1e7,'sword');assert.equal(rewardRun.orbs.items.filter(o=>o.active&&o.eliteReward).length,0);rewardRun.damage(elites[1],1e7,'sword');assert.equal(rewardRun.orbs.items.filter(o=>o.active&&o.eliteReward).length,1);assert.equal(rewardRun.pickups.items.filter(p=>p.active&&!p.natural).length,1);while(rewardRun.choices.length)rewardRun.choose(0);rewardRun.update(.05);assert.ok(rewardRun.enemies.items.some(e=>e.active&&e.hp>0&&!['elite','boss','clone','minion'].includes(e.kind)),JSON.stringify({time:rewardRun.time,defeated:rewardRun.eliteWaveDefeated,choices:rewardRun.choices.length,bossWarning:rewardRun.bossWarning,waveIndex:rewardRun.waveIndex,spawnClock:rewardRun.spawnClock,normal:rewardRun.normalSpawned}));
-gold.attackClock=Infinity;gold.spawnClock=Infinity;gold.x=750;gold.y=520;gold.update(.05);assert.equal(gold.hp,gold.maxHp*.92);assert.ok(gold.trapSlow>0);assert.equal(gold.moveSpeed,base.moveSpeed*.7);const hp=gold.hp;for(let i=0;i<40;i++)gold.update(.05);assert.equal(gold.hp,hp,'trap re-triggered before cooldown');for(let i=0;i<12;i++)gold.update(.05);assert.ok(gold.hp<hp,'trap missed second touch');
+const rewardRun=new PathRun({...base,majorRealm:'golden_core'},[],8,()=>.5,'golden_core');rewardRun.time=204.96;rewardRun.attackClock=Infinity;rewardRun.update(.05);const elites=rewardRun.enemies.items.filter(e=>e.active&&e.waveElite);assert.equal(elites.length,2);assert.deepEqual(elites.map(e=>e.eliteRole).sort(),['melee','ranged']);assert.equal(rewardRun.enemies.items.filter(e=>e.active&&e.kind==='wolf').length,0,'normal refill during elite introduction');rewardRun.damage(elites[0],1e7,'sword');assert.equal(rewardRun.orbs.items.filter(o=>o.active&&o.eliteReward).length,0);rewardRun.damage(elites[1],1e7,'sword');assert.equal(rewardRun.orbs.items.filter(o=>o.active&&o.eliteReward).length,1);assert.equal(rewardRun.pickups.items.filter(p=>p.active&&!p.natural).length,1);for(let i=0;i<27;i++){while(rewardRun.choices.length)rewardRun.choose(0);rewardRun.update(.05);}assert.ok(rewardRun.enemies.items.some(e=>e.active&&e.hp>0&&!['elite','boss','clone','minion'].includes(e.kind)),JSON.stringify({time:rewardRun.time,defeated:rewardRun.eliteWaveDefeated,choices:rewardRun.choices.length,bossWarning:rewardRun.bossWarning,waveIndex:rewardRun.waveIndex,spawnClock:rewardRun.spawnClock,normal:rewardRun.normalSpawned}));
+gold.attackClock=Infinity;gold.spawnClock=Infinity;gold.x=750;gold.y=520;gold.update(.05);assert.equal(gold.hp,gold.maxHp*.94);assert.ok(gold.trapSlow>0);assert.ok(Math.abs(gold.moveSpeed-base.moveSpeed*.82)<1e-8);const hp=gold.hp;for(let i=0;i<40;i++)gold.update(.05);assert.equal(gold.hp,hp,'trap re-triggered before cooldown');for(let i=0;i<12;i++)gold.update(.05);assert.ok(gold.hp<hp,'trap missed second touch');
 const untouched=new PathRun({...base,majorRealm:'golden_core'},[],9,()=>.5,'golden_core');untouched.attackClock=Infinity;const monster=untouched.spawn('wolf',0);monster.x=750;monster.y=520;const monsterHp=monster.hp;untouched.update(.05);assert.equal(monster.hp,monsterHp,'trap damaged monster');
-const phaseRun=new PathRun({...base,majorRealm:'golden_core'},[],12,()=>.5,'golden_core');phaseRun.attackClock=Infinity;const phaseBoss=phaseRun.spawn('boss',0);phaseRun.bossCharge={id:phaseBoss.id,fromX:phaseBoss.x,fromY:phaseBoss.y,toX:phaseRun.x,toY:phaseRun.y,elapsed:0,duration:.32,damage:10,hit:false};const phaseWarning=phaseRun.fx('rock-warning',phaseRun.x,phaseRun.y,60,1,10);phaseRun.damage(phaseBoss,phaseBoss.hp*.85,'sword');assert.equal(phaseRun.bossCharge,null);assert.equal(phaseWarning.active,false);assert.ok(phaseBoss.bossCooldown>=1.6);
+const phaseRun=new PathRun({...base,majorRealm:'golden_core'},[],12,()=>.5,'golden_core');phaseRun.attackClock=Infinity;const phaseBoss=phaseRun.spawn('boss',0);const phaseWarning=phaseRun.fx('dragon-orb-warning',phaseRun.x,phaseRun.y,60,1,10);phaseRun.damage(phaseBoss,phaseBoss.hp*.85,'sword');assert.equal(phaseWarning.active,false);assert.ok(phaseBoss.bossCooldown>=.65);
+assert.equal(chixiaoLaneHit(120,20,0,0,300,0,30),true);assert.equal(chixiaoLaneHit(120,70,0,0,300,0,30),false);
+for(const [index,kind] of ['dragon-lane-warning','dragon-shadow-warning','dragon-orb-warning'].entries()){
+ const skillRun=new PathRun({...base,majorRealm:'golden_core'},[],13+index,()=>.5,'golden_core');skillRun.attackClock=Infinity;skillRun.time=240;skillRun.bossSpawned=true;const dragon=skillRun.spawn('boss',0);dragon.bornAt=0;dragon.bossSkill=index;dragon.bossCooldown=0;skillRun.update(.05);
+ const warnings=skillRun.effects.items.filter(f=>f.active&&f.kind===kind);assert.ok(warnings.length>0,`${kind} missing`);
+ assert.ok(combatWorld(skillRun,1334).some(e=>e.id.startsWith(index===0?'dragon-lane-':'dragon-mark-')),`${kind} invisible`);
+ assert.equal(skillRun.enemies.items.filter(e=>e.active&&e.kind==='clone').length,0);
+}
 const foundation=new PathRun({...base,majorRealm:'foundation'},[],6,()=>.5,'foundation');assert.equal(foundation.dungeon.traps.length,0);assert.equal(foundation.trapSlow,0);
+assert.equal(windTigerRoarHit(150,0,0,0,300,0,260),true);assert.equal(windTigerRoarHit(0,150,0,0,300,0,260),false);assert.equal(windTigerRoarHit(-150,0,0,0,300,0,260),false);
+for(const [index,kind] of ['tiger-pounce-warning','tiger-roar-warning'].entries()){
+ const skillRun=new PathRun({...base,majorRealm:'foundation'},[],20+index,()=>.5,'foundation');skillRun.attackClock=Infinity;skillRun.time=195;skillRun.bossSpawned=true;const boss=skillRun.spawn('boss',0);boss.bornAt=0;boss.bossSkill=index;boss.bossCooldown=0;skillRun.update(.05);
+ assert.ok(skillRun.effects.items.some(f=>f.active&&f.kind===kind),`${kind} missing`);
+ assert.ok(combatWorld(skillRun,1334).some(e=>e.id.startsWith(index===0?'tiger-lane-':'tiger-roar-sector-')),`${kind} invisible`);
+ if(index===0){let lunges=0;const originalFx=skillRun.fx.bind(skillRun);skillRun.fx=(effect,...args)=>{if(effect==='tiger-pounce-impact')lunges++;return originalFx(effect,...args);};for(let i=0;i<65;i++){while(skillRun.choices.length)skillRun.choose(0);skillRun.update(.05);}assert.equal(lunges,3,'tiger triple pounce must resolve three lunges');}
+}
 
 const store=home.rogue.store;assert.equal(store.start(disciples[0].id,[],'foundation').result.ok,false,'locked realm entered');
 home.adventure.state.training[disciples[0].id]=cultivationFromLevel(4);
@@ -68,4 +80,4 @@ assert.equal(store.start(disciples[0].id,[],'golden_core').result.ok,false,'gold
 home.adventure.state.training[disciples[0].id]=cultivationFromLevel(7);
 assert.ok(store.start(disciples[0].id,[],'golden_core').result.ok);assert.ok(store.settle(true,10,[],store.state.pending.id).ok);
 assert.equal(new HomeController(1334,56,32,world).rogue.store.state.clearedDungeons.golden_core,1);
-console.log('PASS realm dungeons: 2 careers × 2 full timelines, beast/elite counts, caps, pooled identity, trap cooldown/slow, clone stats/reward/dissolve, realm unlock and persistence.');
+console.log('PASS realm dungeons: 2 careers × 2 full timelines, beast/elite counts, caps, pooled identity, tiger arena/skills/two clones, lava cooldown/slow, dragon phase without clones, realm unlock and persistence.');

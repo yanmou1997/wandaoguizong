@@ -19,7 +19,7 @@ function selectedText(game,id){
  const config=DUNGEONS[id];
  const duration=config.duration%60?`${Math.floor(config.duration/60)}分${config.duration%60}秒`:`${config.duration/60}分钟`;
  assert.equal(game.rogue.selectedDungeon,id);
- assert.equal(get(game,'rogue-title').text,config.name);
+ assert.equal(get(game,'rogue-title').text,id==='golden_core'?'落霞洞天·赤霄玄龙':id==='foundation'?'黑风山谷·断云风寨':config.name);
  assert.equal(caption(game,'rogue-subtitle'),`${duration}挑战·单弟子出战`);
  assert.equal(caption(game,'rogue-enter-label'),`进入${config.name}`);
  assert.equal(caption(game,'dungeon-duration-'+id),`${duration}·已选中`);
@@ -56,8 +56,8 @@ try{
   for(const id of ['rogue-prep-portrait','rogue-name','rogue-realm-label','rogue-stat-value-health','rogue-stat-value-attack','rogue-select','artifact-slot'])assert.ok(contains(plaque,get(game,id)),`${height}: ${id} must remain part of the disciple plaque`);
   for(const id of ['rogue-title','rogue-subtitle','rogue-prep-portrait','rogue-name','rogue-realm-label','rogue-stat-value-health','rogue-stat-value-attack','rogue-select','artifact-slot','rogue-enter'])assert.ok(contains(viewport,get(game,id)),`${height}: ${id} leaves usable viewport`);
   assert.ok(end(get(game,'rogue-title'))<=get(game,'rogue-subtitle').y+1,`${height}: title overlaps challenge subtitle`);
-  const cards=DUNGEON_IDS.map(id=>get(game,'dungeon-card-'+id));
-  for(const [index,id] of DUNGEON_IDS.entries()){
+  const cards=DUNGEON_IDS.slice(0,4).map(id=>get(game,'dungeon-card-'+id));
+  for(const [index,id] of DUNGEON_IDS.slice(0,4).entries()){
    assert.ok(contains(viewport,cards[index]),`${height}: ${id} card clipped`);
    assert.ok(contains(viewport,get(game,'dungeon-name-'+id)),`${height}: ${id} name clipped`);
    assert.ok(contains(viewport,get(game,'dungeon-duration-'+id)),`${height}: ${id} status clipped`);
@@ -67,6 +67,11 @@ try{
   const actions=elements.filter(e=>e.action&&e.action!=='blocked');
   for(const action of actions)assert.ok(contains(viewport,action.hit??action),`${height}: ${action.id} touch area clipped`);
   for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++)assert.equal(overlaps(actions[i].hit??actions[i],actions[j].hit??actions[j]),0,`${height}: ${actions[i].id}/${actions[j].id} touch areas overlap`);
+  for(let start=1;start<=DUNGEON_IDS.length-4;start++){
+   act(game,'rogue:scroll:1');
+   assert.deepEqual(game.layout().filter(e=>e.id.startsWith('dungeon-card-')).map(e=>e.id),DUNGEON_IDS.slice(start,start+4).map(id=>'dungeon-card-'+id),`${height}: carousel window ${start}`);
+  }
+  for(let start=DUNGEON_IDS.length-4;start>0;start--)act(game,'rogue:scroll:-1');
   selectedText(game,'qi_refining');liveDisciple(game,'d2');
   use(game,'dungeon-card-foundation');selectedText(game,'foundation');
   assert.equal(caption(game,'dungeon-duration-qi_refining'),'3分钟·可挑战');

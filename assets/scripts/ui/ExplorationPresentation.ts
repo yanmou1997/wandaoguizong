@@ -2,7 +2,7 @@ import {Element} from './HomeView';
 import {exploreMapScene,REGION_ART,exploreNodeName,EXPLORE_SCENE_CROP} from './ExploreMap';
 import {AdventureStore} from '../progression/AdventureStore';
 import {MAPS} from '../progression/AdventureData';
-import {EXPLORATION_ROUTES} from '../progression/ExplorationData';
+import {EXPLORATION_DISPLAY_ORDER,EXPLORATION_ROUTES,explorationMapPage} from '../progression/ExplorationData';
 import {realmName} from '../progression/RealmData';
 import {discipleArt} from '../disciple/DiscipleDossier';
 import {timeLabel} from '../alchemy/AlchemyData';
@@ -48,7 +48,7 @@ function prepareGeometry(top:number,bottom:number){
  const compact=available<1080,cardH=compact?Math.max(186,available*.205):Math.min(282,available*.215);
  const footerY=bottom-(compact?134:151),companionH=compact?126:202,summaryH=64;
  const companionY=footerY-companionH-22,summaryY=companionY-summaryH-7,routeY=summaryY-cardH-7;
- const tabsH=compact?100:118,mapTop=inset.bodyTop+tabsH+7,mapBottom=routeY+13;
+ const tabsH=compact?140:158,mapTop=inset.bodyTop+tabsH+7,mapBottom=routeY+13;
  const crop=EXPLORE_SCENE_CROP,rect={x:0,y:mapTop-15,w:750,h:Math.max(90,mapBottom-mapTop+30)};
  return {inset,compact,cardH,footerY,companionH,summaryH,companionY,summaryY,routeY,tabsH,mapTop,mapBottom,crop,rect};
 }
@@ -62,17 +62,22 @@ function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number
  p.ornament('explore-title-cloud','cloud',-60,mapTop-30,compact?451:525,compact?149:195,.72);
  p.text('explore-landscape-title',MAPS[map].name,32,mapTop-2,compact?370:430,compact?70:101,compact?58:82,INK,'brush','left');
  p.text('explore-landscape-subtitle',MAPS[map].subtitle,42,mapTop+(compact?70:102),compact?357:455,31,compact?23:27,INK,'roster','left');
- MAPS.forEach((m,i)=>{
-  const x=7+i*184,chosen=i===map,locked=traveler?!!store.explorationRequirement(i,traveler.id):!store.disciples.state.disciples.some(d=>!store.explorationRequirement(i,d.id));
-  p.ornament('map-art-'+i,chosen?'jadeCard':'ivoryCard',x,inset.bodyTop,182,tabsH);
-  p.panel('map-'+i,x+10,inset.bodyTop+10,162,tabsH-20,'#FFFFFF00',undefined,'map:'+i);
+ const page=explorationMapPage(map),visible=EXPLORATION_DISPLAY_ORDER.slice(page*4,page*4+4),cardY=inset.bodyTop+40,mapCardH=tabsH-40;
+ p.text('map-page-title',page?'化神—大乘 · 2 / 2':'练气—元婴 · 1 / 2',214,inset.bodyTop+3,322,34,25,INK,'roster');
+ if(page)p.panel('map-page-prev',11,inset.bodyTop,145,39,'#315F55EB','#C3AD78','map-page:0',9);
+ else p.panel('map-page-next',594,inset.bodyTop,145,39,'#315F55EB','#C3AD78','map-page:1',9);
+ p.text('map-page-control',page?'‹ 前四境':'后四境 ›',page?16:599,inset.bodyTop+2,135,34,24,'#FFF0C8','roster');
+ visible.forEach((i,slot)=>{
+  const m=MAPS[i],x=7+slot*184,chosen=i===map,locked=traveler?!!store.explorationRequirement(i,traveler.id):!store.disciples.state.disciples.some(d=>!store.explorationRequirement(i,d.id));
+  p.ornament('map-art-'+i,chosen?'jadeCard':'ivoryCard',x,cardY,182,mapCardH);
+  p.panel('map-'+i,x+10,cardY+10,162,mapCardH-20,'#FFFFFF00',undefined,'map:'+i);
   const color=chosen?'#FFF0C8':locked?'#65766A':INK;
-  p.text('map-name-'+i,m.name,x+24,inset.bodyTop+tabsH*.29,134,30,26,color,'brush');
-  p.text('map-realm-'+i,m.realm,x+22,inset.bodyTop+tabsH*.58,138,27,20,chosen?'#F0DAB0':MUTED);
+  p.text('map-name-'+i,m.name,x+24,cardY+mapCardH*.29,134,30,26,color,'brush');
+  p.text('map-realm-'+i,m.realm,x+22,cardY+mapCardH*.58,138,27,20,chosen?'#F0DAB0':MUTED);
   if(locked){
-   p.panel('map-lock-loop-'+i,x+84,inset.bodyTop+4,14,15,'#FFFFFF00','#E5CA83',undefined,7).strokeWidth=2;
-   p.panel('map-lock-'+i,x+80,inset.bodyTop+13,22,17,'#DEC47E',undefined,undefined,4);
-   p.panel('map-lock-key-'+i,x+90,inset.bodyTop+18,3,7,'#35594D');
+   p.panel('map-lock-loop-'+i,x+84,cardY+4,14,15,'#FFFFFF00','#E5CA83',undefined,7).strokeWidth=2;
+   p.panel('map-lock-'+i,x+80,cardY+13,22,17,'#DEC47E',undefined,undefined,4);
+   p.panel('map-lock-key-'+i,x+90,cardY+18,3,7,'#35594D');
   }
  });
  EXPLORATION_ROUTES.forEach((r,i)=>{

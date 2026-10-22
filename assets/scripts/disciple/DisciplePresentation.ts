@@ -10,8 +10,13 @@ export const QUALITY_THEMES:Record<Quality,{paper:string;wash:string;accent:stri
 };
 /** Shared by battle snapshots and dossier; base stats exclude artifacts. */
 export function combatStats(d:Disciple,level:number|CultivationState){return {...realmStats(typeof level==='number'?cultivationFromLevel(level):level,d.talent),maxMp:5};}
+/** Attack is the main contributor; maximum HP adds a smaller survival bonus. */
+export function combatPower(stats:{attack:number;maxHp:number}):number{
+ return Math.max(0,Math.round(stats.attack*10+stats.maxHp*.2))*100;
+}
 export interface DetailInfo {
  level:number;xp:number;cultivation:CultivationState;hp:number;maxHp:number;attack:number;defense:number;mp:number;status:string;position:number;count:number;
+ power?:number;
  equipment?:EquipmentLoadout;artifact?:ArtifactInstance|null;baseStats?:{maxHp:number;attack:number};
  equipmentBonuses?:{bonusHp:number;bonusAttack:number;hpPercent:number;attackPercent:number};
  spiritStones?:number;spiritCrystals?:number;busy?:boolean;

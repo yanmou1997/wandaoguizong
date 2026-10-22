@@ -24,8 +24,12 @@ const paintedNodes=[
  [[.21,.610],[.415,.511],[.546,.492],[.73,.456],[.675,.403],[.75,.362],[.72,.280]],
  [[.16,.640],[.18,.603],[.34,.570],[.5,.503],[.71,.493],[.60,.415],[.81,.280]],
  [[.17,.635],[.25,.565],[.38,.520],[.47,.477],[.64,.467],[.57,.359],[.84,.280]],
+ [[.43,.635],[.48,.58],[.55,.525],[.68,.465],[.60,.415],[.66,.35],[.74,.28]],
+ [[.36,.625],[.44,.57],[.62,.52],[.66,.465],[.52,.415],[.51,.345],[.55,.28]],
+ [[.45,.625],[.60,.57],[.69,.515],[.61,.465],[.53,.415],[.50,.35],[.52,.28]],
+ [[.39,.625],[.51,.575],[.58,.52],[.63,.465],[.52,.415],[.50,.35],[.52,.28]],
 ];
-const paintedStarts=[[.30,.640],[.13,.640],[.23,.640],[.285,.640]];
+const paintedStarts=[[.30,.640],[.13,.640],[.23,.640],[.285,.640],[.51,.675],[.39,.675],[.42,.675],[.38,.675]];
 const routeNodes=[[0,3,6],[0,1,3,5,6],[0,1,2,3,4,5,6]];
 // Recover a ribbon's centreline endpoints from its paired left/right vertices.
 function pathEndpoint(path,end){
@@ -34,8 +38,8 @@ function pathEndpoint(path,end){
 }
 for(const height of [1200,1334,1624,1800]){
  const data=new Map(),planning=new HomeController(height,185,65,{getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)});
- planning.screen='exploration';planning.adventure.state.squad=['d1'];planning.adventure.state.training.d1=cultivationFromLevel(16);
- for(let map=0;map<4;map++)for(let route=0;route<3;route++){
+ planning.screen='exploration';planning.adventure.state.squad=['d1'];planning.adventure.state.training.d1=cultivationFromLevel(22);
+ for(let map=0;map<8;map++)for(let route=0;route<3;route++){
   planning.exploreMap=map;planning.adventure.exploreRoute=route;
   const items=planning.layout(),item=id=>{const result=items.find(e=>e.id===id);assert.ok(result,id+' exists');return result;};
   const layers=['world-map-fill','world-map-art','world-map-foreground'].map(item),art=layers[1],context=`${height}px map ${map} route ${route}`;
@@ -58,19 +62,19 @@ for(const height of [1200,1334,1624,1800]){
   });
  }
 }
-const h=new HomeController(1624,185,65);h.adventure.state.squad=['d1'];h.adventure.state.training.d1=cultivationFromLevel(16);
+const h=new HomeController(1624,185,65);h.adventure.state.squad=['d1'];h.adventure.state.training.d1=cultivationFromLevel(22);
 const at=1800000000000;
 const render=(map,route,now=at,height=700)=>{
  const mapTop=450,mapBottom=mapTop+height;
  return exploreMapScene(h.adventure,map,route,now,0,.2,{mapTop,mapBottom,titleY:220,tabsY:120,showTitle:false,showTabs:false,backgroundRect:{x:0,y:mapTop-60,w:750,h:height+120},backgroundCrop:EXPLORE_SCENE_CROP});
 };
-for(let map=0;map<4;map++)for(let route=0;route<3;route++){
+for(let map=0;map<8;map++)for(let route=0;route<3;route++){
  const scene=render(map,route),labels=scene.elements.filter(e=>/^explore-node-\d+$/.test(e.id));
  assert.equal(labels.length,[3,5,7][route]);
  assert.ok(!scene.elements.some(e=>e.id==='explore-landscape-title'||e.id.startsWith('map-')));
  for(const label of labels){assert.ok(label.w<=110);assert.ok(label.y>=450&&label.y+label.h<=1150);assert.ok(label.x>=0&&label.x+label.w<=750);}
  for(const caption of scene.elements.filter(e=>e.id.startsWith('explore-node-caption-')))assert.equal(caption.size,24);
- const first=scene.elements.find(e=>e.id==='explore-node-seal-0'),anchor=projectExploreTerrain([{x:.19,y:.633},{x:.21,y:.610},{x:.16,y:.640},{x:.17,y:.635}][map],{x:0,y:390,w:750,h:820});
+ const first=scene.elements.find(e=>e.id==='explore-node-seal-0'),anchor=projectExploreTerrain({x:paintedNodes[map][0][0],y:paintedNodes[map][0][1]},{x:0,y:390,w:750,h:820});
  assert.ok(Math.abs(first.x+13-anchor.x)<.001&&Math.abs(first.y+13-anchor.y)<.001,'node uses exact source-art cover transform');
  const trail=scene.elements.find(e=>e.id==='explore-path-1');assert.ok(trail.points.length>120,'skipping stops retains the terrain bends');
  h.adventure.state.expedition=null;h.adventure.startExplore(map,at,route);const job=h.adventure.state.expedition;assert.ok(job);
@@ -91,4 +95,4 @@ for(let map=0;map<4;map++)for(let route=0;route<3;route++){
  assert.match(short.elements.find(e=>e.id==='explore-location').text,/已行至/);
  h.adventure.state.expedition=null;
 }
-console.log('PASS terrain-anchored paths: four backgrounds, three routes, four preparation sizes, exact stretch projection, seamless painting slices, path endpoints, readable labels, static companion, live progress, cover projection and curtailed event timing.');
+console.log('PASS terrain-anchored paths: eight backgrounds, three routes, four preparation sizes, exact stretch projection, seamless painting slices, path endpoints, readable labels, static companion, live progress, cover projection and curtailed event timing.');

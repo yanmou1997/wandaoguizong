@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 
-const bundle=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController'; export * from './assets/scripts/progression/RealmData';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
-const {HomeController,cultivationFromLevel}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
-const levels=[1,4,7,13];
-for(let map=0;map<4;map++){
+const bundle=await build({stdin:{contents:`export * from './assets/scripts/home/HomeController'; export * from './assets/scripts/progression/RealmData'; export * from './assets/scripts/progression/ExplorationData';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,tsconfig:'tsconfig.check.json'});
+const {HomeController,cultivationFromLevel,EXPLORATION_AREAS,EXPLORATION_DISPLAY_ORDER}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+assert.deepEqual(EXPLORATION_DISPLAY_ORDER.map(index=>EXPLORATION_AREAS[index].realmIndex),[0,1,2,3,4,5,6,7]);
+for(const map of EXPLORATION_DISPLAY_ORDER){
+ const level=EXPLORATION_AREAS[map].realmIndex*3+1;
  const game=new HomeController();
  assert.equal(game.adventure.setTeamMember('squad',0,'d1').ok,true);
  if(map>0){
-  game.adventure.state.training.d1=cultivationFromLevel(levels[map]-1);
+  game.adventure.state.training.d1=cultivationFromLevel(level-1);
   const prior=JSON.stringify(game.adventure.state);
   assert.match(game.adventure.explorationRequirement(map),/需要.*境界/);
   assert.equal(game.adventure.startExplore(map,1_000_000).ok,false);
@@ -17,7 +18,7 @@ for(let map=0;map<4;map++){
   assert.equal(game.layout().find(e=>e.id==='explore-main')?.action,'explore:requirement');
   assert.equal(game.layout().find(e=>e.id==='explore-main-label')?.text,'境界不足');
  }
- game.adventure.state.training.d1=cultivationFromLevel(levels[map]);
+ game.adventure.state.training.d1=cultivationFromLevel(level);
  assert.equal(game.adventure.explorationRequirement(map),'');
  assert.equal(game.adventure.startExplore(map,1_000_000).ok,true);
  assert.equal(game.adventure.state.expedition.map,map);

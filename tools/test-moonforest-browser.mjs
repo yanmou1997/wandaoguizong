@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 await build({entryPoints:['preview/main.ts'],bundle:true,outfile:'preview/dist/home.js',sourcemap:true,tsconfig:'tsconfig.check.json'});
-const folder='docs/screenshots/moon-forest-20261020/browser';fs.mkdirSync(folder,{recursive:true});
+const folder=process.env.QINGYUN_MOONFOREST_SHOTS??'temp/moonforest-browser-review';fs.mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const errors=[],missing=[],reviews=[];
 try{
@@ -20,7 +20,7 @@ try{
   await page.evaluate(()=>{const h=home;h.adventure.state.training.d1={...h.adventure.cultivation('d1'),majorRealm:'nascent_soul',stage:'early',cultivationExpRequired:8700};h.onChange();});
   await tap('rogue:dungeon:nascent_soul');
   const prep=await page.evaluate(()=>{const items=home.layout();return {title:items.find(e=>e.id==='rogue-title').text,subtitle:items.find(e=>e.id==='rogue-subtitle').text,cta:items.find(e=>e.id==='rogue-enter-label').text,cards:items.filter(e=>e.id.startsWith('dungeon-card-')).length,unsafe:items.filter(e=>e.action&&e.action!=='blocked').filter(e=>{const r=e.hit??e;return r.x<0||r.y<0||r.x+r.w>750.01||r.y+r.h>home.height-home.bottom+.01;}).map(e=>e.id)};});
-  assert.equal(prep.title,'幽月古林');assert.equal(prep.subtitle,'4分30秒挑战 · 单弟子出战');assert.equal(prep.cta,'进入幽月古林');assert.equal(prep.cards,4);assert.deepEqual(prep.unsafe,[]);
+  assert.equal(prep.title,'幽月古林');assert.equal(prep.subtitle,'5分20秒挑战 · 单弟子出战');assert.equal(prep.cta,'进入幽月古林');assert.equal(prep.cards,4);assert.deepEqual(prep.unsafe,[]);
   await page.screenshot({path:`${folder}/${name}-selection.png`});
   await tap('rogue:start');
   assert.equal(await page.evaluate(()=>home.rogue.run.dungeonId),'nascent_soul');
@@ -28,7 +28,7 @@ try{
   await page.screenshot({path:`${folder}/${name}-forest.png`});
   await page.evaluate(()=>{
    const r=home.rogue.run;r.invulnerable=Infinity;r.attackClock=Infinity;r.level=50;r.choices=[];
-   r.time=209.96;r.update(.05);r.bossIntro=0;r.shake=0;
+   r.time=r.dungeon.bossAt-.04;r.update(.05);r.bossIntro=0;r.shake=0;
    const boss=r.boss;for(const e of r.enemies.items)if(e!==boss)e.active=false;
    for(const f of r.effects.items)f.active=false;for(const b of r.bullets.items)b.active=false;for(const p of r.pickups.items)p.active=false;
    r.x=1200;r.y=1240;boss.x=1100;boss.y=1200;boss.bornAt=0;

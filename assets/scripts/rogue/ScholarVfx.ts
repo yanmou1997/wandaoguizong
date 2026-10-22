@@ -14,8 +14,13 @@ export function scholarEffect(f:PathEffect,run:PathRun,cx:number,cy:number,panel
  const ink=(key:string,cell:number,xx:number,yy:number,w:number,h:number,opacity:number)=>e.push({id:key+'-'+id,kind:'image',image:'combatInkAtlas',x:xx-w/2,y:yy-h/2,w,h,opacity,fit:'contain',crop:{x:cell%2/2,y:Math.floor(cell/2)/2,w:.5,h:.5}});
  const line=(part:string,ax:number,ay:number,bx:number,by:number,width:number,color:string,alpha=1)=>{const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);panel(part+'-'+id,(ax+bx-len)/2,(ay+by-width)/2,len,width,color,undefined,alpha,Math.atan2(dy,dx)*180/Math.PI,0,stroke);};
  if(kind==='scholar-writing'){
-  const tx=f.tx+cx,ty=f.ty+cy;for(let i=0;i<3;i++){const a=i*2.4+f.id,rr=17+i*13;panel('ink-start-'+id+'-'+i,tx+Math.cos(a)*rr-rr*.42,ty+Math.sin(a)*rr*.65-rr*.17,rr*.84,rr*.34,'#172024','#D0AD68',(.38+i*.11)*p,a*31,rr*.17);}
-  line('brush-flick',tx-r*.4,ty-r*.35,tx+r*.16,ty-r*.52,4,'#F4E7C8',p*.7);return true;
+  const tx=f.tx+cx,ty=f.ty+cy,travel=smooth(t*1.55),tail=Math.max(0,travel-.18),hx=x+(tx-x)*travel,hy=y+(ty-y)*travel;
+  const sx=x+(tx-x)*tail,sy=y+(ty-y)*tail;
+  line('brush-flight-shadow',sx,sy,hx,hy,15,'#111D22',p*.26);
+  line('brush-flight-light',sx,sy,hx,hy,5,'#F6E5BA',p*.83);
+  panel('brush-nib-'+id,hx-7,hy-7,14,14,'#FFF3CF',undefined,p*.8,45,2,petal);
+  for(let i=0;i<3;i++){const a=i*2.4+f.id,rr=19+i*11;line('ink-entry-'+i,tx+Math.cos(a)*rr,ty+Math.sin(a)*rr*.6,tx+Math.cos(a+.7)*rr*.32,ty+Math.sin(a+.7)*rr*.2,3,i===1?'#D5B878':'#1D2528',p*.46*travel);}
+  return true;
  }
  if(kind==='scholar-seal'||kind==='scholar-echo'){
   const echo=kind==='scholar-echo',s=main?1:.57,rr=r*s,formed=smooth((f.total-f.ttl)/.15),spread=rr*(.72+formed*.28),alpha=echo?.38+.4*smooth(1-f.ttl/.22):.78;
@@ -26,7 +31,12 @@ export function scholarEffect(f:PathEffect,run:PathRun,cx:number,cy:number,panel
   if(echo){for(let i=0;i<3;i++)e.push({id:'verse-'+id+'-'+i,kind:'text',text:['山河','有道','成章'][i],x:x-rr*.72+i*rr*.44,y:y-rr*.42-i*9,w:rr*.6,h:22,size:Math.min(20,rr*.22),color:'#F2E4C4',opacity:.25+.55*smooth(1-f.ttl/.24),align:'center'});}return true;
  }
  if(kind==='scholar-burst'||kind==='ink-hit'){
-  const n=kind==='ink-hit'?3:lite?4:7;for(let i=0;i<n;i++){const a=i*2.399+f.id,dist=r*(.15+t*.68),w=kind==='ink-hit'?15:29;panel('burst-ink-'+id+'-'+i,x+Math.cos(a)*dist-w*.5,y+Math.sin(a)*dist*.65-4,w,8,i%3===0?'#EED69A':'#161D20',undefined,p*.8,a*180/Math.PI,1,stroke);}if(kind==='scholar-burst')panel('burst-gold-'+id,x-r*(.28+t*.43),y-r*(.16+t*.22),r*(.56+t*.86),r*(.32+t*.44),'#00000000','#EBD49E',p*.7,0,r);return true;
+  const n=kind==='ink-hit'?3:lite?4:7;for(let i=0;i<n;i++){const a=i*2.399+f.id,dist=r*(.15+t*.68),w=kind==='ink-hit'?15:29;panel('burst-ink-'+id+'-'+i,x+Math.cos(a)*dist-w*.5,y+Math.sin(a)*dist*.65-4,w,8,i%3===0?'#EED69A':'#161D20',undefined,p*.8,a*180/Math.PI,1,stroke);}
+  if(kind==='scholar-burst'){
+   panel('seal-impact-flash-'+id,x-14,y-14,28,28,'#FFF1CC',undefined,p*.72,45,3,petal);
+   for(let i=0;i<5;i++){const a=i*Math.PI*2/5+f.id*.3,from=r*.28,to=r*(.7+t*.18);line('seal-impact-ray-'+i,x+Math.cos(a)*from,y+Math.sin(a)*from*.6,x+Math.cos(a)*to,y+Math.sin(a)*to*.6,4,'#EBD49E',p*.65);}
+  }
+  return true;
  }
  if(kind==='ink-pool'){
   const rr=r*(.84+.07*Math.sin(run.time*1.4+f.id));ink('ink-sea',0,x,y,rr*2.3,rr*2.3,.76);

@@ -10,7 +10,7 @@ for(const id of ['scholar-range','scholar-multicast','scholar-chain','scholar-in
 const boss=scholar.spawn('boss',0);boss.x=scholar.x+160;boss.y=scholar.y;
 scholar.update(.05);
 let view=combatWorld(scholar,1334);
-for(const id of ['seal-ink-character-','article-domain-','ink-start-'])assert.ok(view.some(e=>e.id.startsWith(id)),`儒修缺少 ${id}`);
+for(const id of ['seal-ink-character-','article-domain-','brush-flight-light-'])assert.ok(view.some(e=>e.id.startsWith(id)),`儒修缺少 ${id}`);
 const effects=[['ink-pool','ink-sea-'],['scholar-chain','brush-thunder-'],['scholar-lotus','gold-lotus-'],['scholar-control','control-word-'],['scholar-echo','verse-']];
 for(const [kind,prefix] of effects){const f=scholar.effects.take();Object.assign(f,{kind,x:scholar.x+75,y:scholar.y,radius:85,ttl:.5,total:.5,owner:0,tx:scholar.x+120,ty:scholar.y});assert.ok(combatWorld(scholar,1334).some(e=>e.id.startsWith(prefix)),`${kind} 缺少 ${prefix}`);f.active=false;}
 const scholarCards=['scholar-range','scholar-multicast','scholar-chain','scholar-ink','scholar-control','scholar-echo'];

@@ -1,8 +1,8 @@
 import {Element} from '../ui/HomeView';
 import {Disciple,TRAITS} from './DiscipleData';
-import {DetailInfo,combatStats} from './DisciplePresentation';
+import {DetailInfo,combatPower,combatStats} from './DisciplePresentation';
 import {CultivationPage} from './CultivationPage';
-import {ink,jade,muted,portrait} from './DiscipleTheme';
+import {flamePower,ink,jade,muted,portrait} from './DiscipleTheme';
 import {realmName} from '../progression/RealmData';
 import {artifactDefinition,artifactDescriptions,artifactArtCrop,qualityIndex,ARTIFACT_QUALITIES,ARTIFACT_QUALITY_NAMES} from '../progression/ArtifactData';
 import {EquipmentSlot,EquipmentItem,EQUIPMENT_SLOTS,createEquipmentLoadout,equipmentDefinition,equipmentPercent,equipmentStats,equipmentUpgradeCost,equipmentBreakthroughCost} from '../progression/EquipmentData';
@@ -33,7 +33,8 @@ export function approvedDetail(d:Disciple,height:number,stats:DossierStats,conte
  p.panel('detail-portrait-rim',76,131,150,150,'#FFFFFF00','#E9D59C',75);
  p.quality('detail-disciple-grade',d.quality,222,144,41,90,true);
  p.tag('detail-path',d.path,89,274,129,34,'jade',24);
- p.text('detail-name',d.name,280,128,343,81,d.name.length>3?55:66,ink,'left');
+ p.text('detail-name',d.name,280,128,250,81,d.name.length>3?55:66,ink,'left');
+ flamePower(p,'detail-power',stats.power??combatPower({attack:totalAttack,maxHp:totalHp}),485,171,158,39,28,'detail-power-label');
  p.rule('detail-name-cloud-rule',283,213,314);
  p.tag('detail-realm',realm,302,225,246,37,'paper',25);
  p.tag('detail-trait',TRAITS[d.trait].name,313,271,213,32,'paper',22);

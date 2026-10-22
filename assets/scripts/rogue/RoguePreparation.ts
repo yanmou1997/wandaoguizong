@@ -25,7 +25,7 @@ export function roguePreparationShell(top:number,height:number):Element[]{
 }
 
 /** Safe-area anchors preserve the composition; portraits keep their physical aspect. */
-export function roguePreparation(store:RogueStore,id:string,top:number,bottom:number,dungeonId:DungeonId):Element[]{
+export function roguePreparation(store:RogueStore,id:string,top:number,bottom:number,dungeonId:DungeonId,carouselStart=0):Element[]{
  const a=store.adventure,d=a.disciples.find(id)??a.disciples.state.disciples[0];
  const snap=store.snapshot(d.id),dungeon=DUNGEONS[dungeonId],span=bottom-top,e:Element[]=[];
  const add=(item:Element)=>{e.push(item);return item;};
@@ -52,7 +52,7 @@ export function roguePreparation(store:RogueStore,id:string,top:number,bottom:nu
 
  const heroY=top+span*.167,titleSize=Math.min(86,span*.079),titleH=titleSize*1.12;
  ornament('trial-title-mist','cloud',292,heroY-12,438,titleH+95).opacity=.30;
- text('rogue-title',dungeon.name,322,heroY,374,titleH,titleSize,INK,'brush');
+ text('rogue-title',dungeonId==='golden_core'?'落霞洞天·赤霄玄龙':dungeonId==='foundation'?'黑风山谷·断云风寨':dungeon.name,322,heroY,374,titleH,titleSize,INK,'brush');
  panel('trial-title-seal',702,heroY+titleH*.23,25,53,'#A24D3D','#E8C8A0',[.08,0,1,.04,.94,1,0,.96],1);
  text('trial-title-seal-label','秘\n境',704,heroY+titleH*.24,21,49,19,'#FFF0D4');
  text('rogue-subtitle',`${durationLabel(dungeon.duration)}挑战 · 单弟子出战`,322,heroY+titleH+6,384,32,25);
@@ -84,11 +84,13 @@ export function roguePreparation(store:RogueStore,id:string,top:number,bottom:nu
  text('artifact-slot-name',def?def.name:'佩备法宝',278,py+163*s,112,36*s,21,'#F9EAC6');
  tassel('trial-plaque-tassel',262,py+ph-4,Math.min(53,span*.035));
 
- // Independent hanging landscape scrolls with the existing realm gates.
+ // Four full-size hanging scrolls remain readable; swiping changes the window.
  const rowY=top+span*.558,cardH=Math.min(374,span*.258);
- DUNGEON_IDS.forEach((key,i)=>{
+ const start=Math.max(0,Math.min(DUNGEON_IDS.length-4,carouselStart));
+ DUNGEON_IDS.slice(start,start+4).forEach((key,slot)=>{
+  const i=start+slot;
   const cfg=DUNGEONS[key],unlocked=dungeonUnlocked(snap.majorRealm,key),selected=key===dungeonId;
-  const w=selected?184:154,h=cardH+(selected?18:-8),x=[100,283,467,650][i]-w/2,y=rowY+(selected?-20:12+i*5);
+  const w=selected?184:154,h=cardH+(selected?18:-8),x=[116,288,462,634][slot]-w/2,y=rowY+(selected?-20:12+slot*5);
   const edge=selected?'#FCE8A4':unlocked?'#C2AA7A':'#9B9E8B';
   panel('dungeon-cord-'+key,x+w/2-.7,y-39,1.4,27,'#AD915CAA');
   jewel('dungeon-hanger-'+key,x+w/2,y-10,15,'#5C8177',edge);
@@ -97,8 +99,8 @@ export function roguePreparation(store:RogueStore,id:string,top:number,bottom:nu
   }
   const card=panel('dungeon-card-'+key,x,y,w,h,'#EDEDDD',edge,SCROLL,selected?3:1.5);
   if(unlocked)card.action='rogue:dungeon:'+key;
-  const image:Element['image']=i===0?'trialScene':i===1?'gameplayAtlas':i===2?'explorationRuins':'moonForest';
-  const crop=i===0?{x:.18,y:0,w:.77,h:.59}:i===1?{x:1/3,y:.48,w:.29,h:.42}:i===2?{x:.12,y:.09,w:.75,h:.67}:{x:.05,y:.05,w:.7,h:.8};
+   const image:Element['image']=i===0?'trialScene':i===1?'blackWindArena':i===2?'chixiaoArena':i===3?'moonForest':i===4?'chixiaCavern':i===5?'ninefoldArena':i===6?'thunderAbyssArena':'guixuGateArena';
+   const crop=i===0?{x:.18,y:0,w:.77,h:.59}:i===1?{x:1/3,y:.48,w:.29,h:.42}:i===2?{x:.12,y:.09,w:.75,h:.67}:i===3?{x:.05,y:.05,w:.7,h:.8}:i===4?{x:.16,y:.15,w:.7,h:.7}:i===5?{x:.16,y:.11,w:.7,h:.72}:i===6?{x:.14,y:.13,w:.72,h:.7}:{x:.12,y:.1,w:.76,h:.76};
   const scene=art('dungeon-scene-'+key,image,x+4,y+4,w-8,h-8,crop,'cover');scene.clipPoints=SCROLL;
   if(!unlocked)panel('dungeon-locked-shade-'+key,x+4,y+4,w-8,h-8,'#9DAEB28C',undefined,SCROLL);
   const captionY=y+h*.755;
@@ -117,6 +119,12 @@ export function roguePreparation(store:RogueStore,id:string,top:number,bottom:nu
   }
   tassel('dungeon-tassel-'+key,x+w/2,y+h+1,selected?49:38,selected);
  });
+ if(DUNGEON_IDS.length>4){
+  const cy=rowY+cardH*.45;
+  if(start>0){const prev=panel('dungeon-scroll-prev',0,cy-36,24,72,'#173F42C9','#D8BE84',SCROLL);prev.action='rogue:scroll:-1';text('dungeon-scroll-prev-label','‹',0,cy-28,24,56,32,IVORY,'roster');}
+  if(start<DUNGEON_IDS.length-4){const next=panel('dungeon-scroll-next',726,cy-36,24,72,'#173F42C9','#D8BE84',SCROLL);next.action='rogue:scroll:1';text('dungeon-scroll-next-label','›',726,cy-28,24,56,32,IVORY,'roster');}
+  text('dungeon-scroll-position',`${start+1}–${start+4} / ${DUNGEON_IDS.length} · 左右滑动`,270,rowY+cardH+8,210,23,17,INK);
+ }
 
  const enterY=top+span*.862,enterH=Math.min(132,span*.108);
  ornament('trial-enter-cloud','cloud',126,enterY+enterH*.4,500,110).opacity=.42;

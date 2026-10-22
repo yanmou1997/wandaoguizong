@@ -2,13 +2,13 @@ import {Element} from '../ui/HomeView';
 
 /** Screen-space appearance only. Combat timings and damage stay in PathRun. */
 export const SWORD_VFX = Object.freeze({
-  bodyLength: 65,
+  bodyLength: 68,
   bodyWidth: 7,
   splitScale: .60,
-  trailLength: 2.4,
+  trailLength: .72,
   trailFade: .14,
   windup: .10,
-  hitLifetime: .11,
+  hitLifetime: .18,
   highFidelityCap: 24,
   liteCap: 48,
   formationLifetime: .12,
@@ -35,12 +35,11 @@ export function swordElements(id:string,x:number,y:number,angle:number,scale=1,l
 }
 
 export function swordTrail(id:string,x:number,y:number,angle:number,scale=1,lite=false,gold=false,opacity=1):Element[]{
-  const l=SWORD_VFX.bodyLength*scale*(lite?1.45:SWORD_VFX.trailLength),w=SWORD_VFX.bodyWidth*scale;
+  const l=SWORD_VFX.bodyLength*scale*SWORD_VFX.trailLength,w=SWORD_VFX.bodyWidth*scale;
   const parts:Element[]=[];
   const rad=angle*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad);
   const add=(part:string,dx:number,pw:number,ph:number,fill:string,alpha:number)=>parts.push({id:id+'-'+part,kind:'panel',x:x+dx*cs-pw/2,y:y+dx*sn-ph/2,w:pw,h:ph,fill,rotation:angle,opacity:alpha,points:[0,.5,.18,.08,1,.42,1,.58,.18,.92]});
-  add('mist',-l*.55,l,w*.68,gold?'#D9C58F':'#A5C4D8',opacity*(lite?.24:.34));
-  if(!lite)add('core',-l*.31,l*.62,w*.32,gold?'#FFF1C9':'#EDF5FF',opacity*.68);
+  add('afterimage',-l*.56,l,w*(lite?.85:1.8),gold?'#D9C58F':'#65CEC7',opacity*(lite?.18:.22));
   return parts;
 }
 
