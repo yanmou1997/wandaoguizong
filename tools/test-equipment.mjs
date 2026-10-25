@@ -73,10 +73,11 @@ for(const [dungeon,crystals] of [['qi_refining',3],['foundation',5],['golden_cor
 const lowGear=game(),highGear=game(),armor=m.createEquipmentLoadout();for(const slot of m.EQUIPMENT_SLOTS)if(slot!=='weapon')armor[slot]={quality:'红',level:10};highGear.rogue.state.profiles.d1={growth:{bonusHp:0,bonusAttack:0,uses:{}},equipment:armor};
 const lowSnapshot=lowGear.rogue.snapshot('d1'),highSnapshot=highGear.rogue.snapshot('d1');assert.equal(lowSnapshot.attack,highSnapshot.attack);assert.equal(lowSnapshot.defense,highSnapshot.defense);assert.ok(highSnapshot.maxHp>lowSnapshot.maxHp);
 const coefficients={wolf:.018,rat:.018,bandit:.018,archer:.022,bear:.027,elite:.105,boss:.19,clone:.19,minion:.025};
-for(const [dungeon,attackBase] of [['qi_refining',500],['foundation',800],['golden_core',1250]]){
+for(const dungeon of ['qi_refining','foundation','golden_core']){
+ const attackBase=500*m.DUNGEONS[dungeon].realmAtkMultiplier;
  for(const [kind,coefficient] of Object.entries(coefficients)){
   const low=new m.PathRun(lowSnapshot,[],1,()=>.5,dungeon),high=new m.PathRun(highSnapshot,[],2,()=>.5,dungeon),a=low.spawn(kind,0),b=high.spawn(kind,0);assert.equal(a.attack,attackBase*coefficient);assert.equal(b.attack,a.attack);assert.equal(b.maxHp,a.maxHp);
-  const lowBefore=low.hp,highBefore=high.hp;low.hurtPlayer(a.attack);high.hurtPlayer(b.attack);assert.equal(lowBefore-low.hp,highBefore-high.hp,'same hit must cause identical absolute damage');
+  const lowBefore=low.hp,highBefore=high.hp;low.hurtPlayer(a.attack);high.hurtPlayer(b.attack);assert.equal(lowBefore-low.hp,Math.min(lowBefore,highBefore-high.hp),'same hit must cause identical damage, capped at remaining health on a fatal hit');
   const raised=new m.PathRun({...highSnapshot,majorRealm:'immortal',maxHp:highSnapshot.maxHp+1000,permanentHpBonus:1000},[{id:'ward',quality:'极品',count:1}],3,()=>.5,dungeon);raised.routeLevels.health=6;raised.time=120;assert.equal(raised.spawn(kind,0).attack,a.attack,'realm, permanent pills, ward and in-run health must not scale enemy damage');
  }
  const hitsToDefeat=snapshot=>{const run=new m.PathRun(snapshot,[],1,()=>.5,dungeon),boss=run.spawn('boss',0);let hits=0;while(run.status==='playing'&&hits<1000){run.invulnerable=0;run.hurtPlayer(boss.attack,false);hits++;}assert.equal(run.status,'lose');return hits;};

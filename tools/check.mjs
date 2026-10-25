@@ -1,5 +1,8 @@
 import './test-preserved.mjs';
+await import('./test-disciple.mjs');
+await import('./test-combat-power.mjs');
 await import('./test-equipment.mjs');
+await import('./test-dungeon-balance.mjs');
 await import('./test-equipment-ui.mjs');
 await import('./test-module-redesign.mjs');
 await import('./test-trial-scenic.mjs');
@@ -12,8 +15,11 @@ await import('./test-exploration-scenic.mjs');
 await import('./test-exploration-journal.mjs');
 await import('./test-exploration-layout-regression.mjs');
 await import('./test-ux-seal.mjs');
+await import('./test-player-guide.mjs');
+await import('./test-breakthrough-trial.mjs');
 await import('./test-four-path.mjs');
 await import('./test-sword-vfx.mjs');
+await import('./test-sword-artifact-vfx.mjs');
 await import('./test-scholar-vfx.mjs');
 await import('./test-combat-final.mjs');
 await import('./test-realm-dungeons.mjs');
@@ -46,6 +52,7 @@ await import('./test-exploration-browser.mjs');
 await import('./test-outgame-ui.mjs');
 await import('./test-preview-assets.mjs');
 await import('./test-home.mjs');
+await import('./test-combat-power-browser.mjs');
 await import('./capture-cultivation.mjs');
 await import('./test-disciple-phone-review.mjs');
 

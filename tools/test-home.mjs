@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {chromium} from 'playwright';
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
@@ -65,7 +66,7 @@ try{
   }));
   assert.deepEqual(covered,[],`${label}: overlapping click targets`);
  };
- await page.goto('http://127.0.0.1:4173/?full&capsule');await ready();await checkHome('fresh');await shot('home-long');
+ await page.goto('http://127.0.0.1:4173/?full&capsule');await ready();await clickId('modal-help-close');await checkHome('fresh');await shot('home-long');
 
  // Exercise the visible building targets and the return controls users actually see.
  for(const module of modules){
@@ -86,7 +87,7 @@ try{
  assert.equal(await page.evaluate(id=>home.disciples.find(id)?.name,candidates[1].id),candidates[1].name);await shot('recruit-result');
  await click('view-recruited');assert.equal((await state()).trainingId,candidates[1].id);
  await click('training:back');await click('roster');await click('nav:home');
- assert.match((await item('hotspot-status-disciple')).text,new RegExp(`${before.count+1}\\s*/\\s*30`));
+ assert.match((await item('hotspot-status-disciple')).text,new RegExp(`${before.count+1}\\s*/\\s*8`));
  assert.equal((await item('recruit')).action,'recruit','tutorial suggestions never replace recruitment');
  assert.ok(await item('home-next-action'),'tutorial next step is separate from recruitment');
  await clickId('recruit');assert.equal((await state()).modal.kind,'recruit');await click('close');
@@ -110,6 +111,7 @@ try{
  await clickId('home-next-action');assert.equal((await state()).screen,'exploration');await click('explore:collect');await click('explore:adjust');await click('nav:home');
  assert.doesNotMatch((await item('hotspot-status-exploration')).text,/领取/);
 
+ await page.evaluate(seedDungeonClears);
  await page.evaluate(()=>{home.tutorialStage=5;home.adventure.run(()=>{home.adventure.state.training.d1={majorRealm:'qi_refining',stage:'late',cultivationExp:2400,cultivationExpRequired:2400,cultivationOverflow:0,breakthroughInsightBonus:0};home.alchemy.state.stones=10000;home.alchemy.state.herbs=1000;return 'breakthrough ready';});home.onChange();});
  assert.equal((await item('home-next-action')).action,'breakthrough:d1');assert.equal((await item('recruit')).action,'recruit');await shot('home-breakthrough-ready');
  await clickId('home-next-action');assert.equal(await page.evaluate(()=>home.breakthroughOpen),true);assert.equal((await state()).trainingId,'d1');
@@ -118,15 +120,16 @@ try{
  // Empty tokens and a full roster have distinct, useful behavior.
  await page.evaluate(()=>{home.adventure.run(()=>{home.disciples.state.tokens=0;return 'empty';});home.onChange();});
  await clickId('recruit');assert.equal((await state()).modal.kind,'recruit');assert.equal(await page.locator('button[data-action="confirm-recruit"]').isDisabled(),true);await click('close');
- await page.evaluate(()=>{home.adventure.run(()=>{home.disciples.state.tokens=40;return 'funded';});while(home.disciples.state.disciples.length<30){const result=home.disciples.recruit(0);if(!result.ok)throw Error(result.message);}home.onChange();});
- assert.equal((await state()).count,30);assert.match((await item('hotspot-status-disciple')).text,/30\s*\/\s*30/);await shot('home-full-roster');
+ await page.evaluate(()=>{home.adventure.run(()=>{home.disciples.state.tokens=40;return 'funded';});while(home.disciples.state.disciples.length<8){const result=home.disciples.recruit(0);if(!result.ok)throw Error(result.message);}home.onChange();});
+ assert.equal((await state()).count,8);assert.match((await item('hotspot-status-disciple')).text,/8\s*\/\s*8/);await shot('home-full-roster');
  await clickId('recruit');assert.equal((await state()).screen,'disciple');assert.equal((await state()).modal,null);await click('nav:home');
- await page.reload();await ready();assert.equal((await state()).count,30,'new roster persists');await checkHome('reloaded full roster');
+ await page.reload();await ready();assert.equal((await state()).count,8,'new roster persists');await checkHome('reloaded full roster');
  await page.close();
 
  for(const [name,width,height] of [['short',375,600],['standard',375,667],['long',390,844],['wide',414,896]]){
   const mobile=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});mobile.on('pageerror',error=>errors.push(error.message));
   await mobile.goto('http://127.0.0.1:4173/?full&capsule');await mobile.waitForSelector('html[data-ready="true"]');
+  await mobile.locator('button[data-id="modal-help-close"]').click();await mobile.waitForFunction(()=>Date.now()>=home.lockUntil);
   const problems=await mobile.evaluate(()=>{
    const items=home.layout(),issues=[],controls=items.filter(e=>e.action&&e.action!=='blocked');
    for(const e of controls){const h=e.hit??e;if(h.x<0||h.x+h.w>750.01||h.y<home.top-8.01||h.y+h.h>home.height-home.bottom+.01)issues.push(e.id+' outside safe area');}

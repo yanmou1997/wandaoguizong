@@ -15,7 +15,7 @@ export interface Element {
   strokeWidth?:number;
   counter?:{from:number;to:number;at:number;duration:number;prefix?:string;suffix?:string};
   size?: number; color?: string; align?: 'left' | 'center';
-  font?: 'brush' | 'serif' | 'roster' | 'fire';
+  font?: 'brush' | 'serif' | 'roster' | 'fire' | 'power';
   bold?: boolean;
   image?: `explorePortrait${number}` | BossSkillArt | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'moonForest' | 'moonFoxAtlas' | 'moonSpirit' | 'blackWindArena' | 'windTiger' | 'chixiaoArena' | 'chixiaoDragon' | 'chixiaCavern' | 'boneEmperor' | 'ninefoldArena' | 'tianshuGolem' | 'thunderAbyssArena' | 'heavenlyThunderKun' | 'guixuGateArena' | 'formlessLord' | 'formlessLordRage' | 'astralSentinel' | 'voidHound' | 'lavaHound' | 'infernalGuard' | 'trialScene' | 'startupScene' | 'sect' | 'homeHeader' | 'recruitPlaque' | 'guide' | 'discipleLandscape' | 'breakthroughCeremony' | 'breakthroughCultivator' | 'artifactAtlas' | 'gameplayAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'explorationMoonwood' | 'explorationAncientArray' | 'explorationThunderSea' | 'explorationHeavenGate' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'combatInkAtlas' | 'battleCalligraphy' | 'healingLotus' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
   /** Camera moves only the artwork inside its fixed clipping viewport. */

@@ -1,0 +1,25 @@
+Use case: compositing / precise screenshot edit.
+Revise the provided four-panel active-skill prototype sheet (image 1) with ONE focused correction: make its combat composition and effect geometry conform to the exact real gameplay screenshots (images 2–5). This is an actual in-game VFX prototype, so reference screenshot SCALE and POSITION are mandatory. Keep the existing four-column sheet design, titles, colors, artifact identities, the four distinct skill concepts, and clean Chinese captions.
+
+Image roles:
+1 = previous prototype sheet, edit target.
+2 = exact gameplay screenshot for column 1, 万剑出匣.
+3 = exact gameplay screenshot for column 2, 斩仙.
+4 = exact gameplay screenshot for column 3, 山河镇世.
+5 = exact gameplay screenshot for column 4, 天书敕令.
+
+CRITICAL SCALE/POSITION CORRECTION FOR EVERY COLUMN:
+The prior image enlarged every hero and moved them too far down the screen. Restore the ORIGINAL source screenshot geometry. Each complete game screen must have aspect ratio 750:1334, not a cropped/recomposed scenic shot. Keep all original map regions from top to bottom.
+Using normalized coordinates INSIDE EACH GAME SCREEN (not the whole sheet), hero's center must be x=0.50, y=0.475; hero feet y=0.515; hero height=0.09 of game screen height, body width about 0.12 of game screen width. In the previous image the hero is too large and at y=0.70; fix that. The entire bottom 40% of each screen is mostly quiet map terrain just like the source screenshots, with the actual joystick and button at the bottom. DO NOT push the hero downward to make space for skills.
+Keep source wolves and bear positions. Upper wolf centers around (0.38,0.30) and (0.82,0.26), bear around (0.72,0.37), lower wolves around (0.17,0.63) and (0.82,0.65). Use their original sizes. In column 2 keep tiger center around (0.76,0.32), original tiger size; original hero centered at (0.50,0.475). Preserve source HUD, boss bar, joystick and artifact button geometry and original text. Scale effects to fit these real positions. No need to fill the quiet lower battlefield. Preserve the actual game's 2D sprites and scene, do not re-illustrate or add realistic 3D elements.
+
+SPECIFIC EFFECT CORRECTION:
+Column 3, 山河镇世, must be a TRANSLUCENT FLAT GROUND DECAL with ink landscape contours, not miniature physical mountains, not a replacement landscape. Remove ALL tall solid mountain spikes, raised terrain, physical rocks, mountain models, rolled carpet and billowing clouds. Project delicately brushed dark-teal MOUNTAIN CONTOUR LINES and thin antique-gold river curves directly onto the existing STONE FLOOR under the upper enemy cluster. The mountains are flat ink linework, their transparency must let the original stone ground show through everywhere. Use a single restrained thin jade-and-gold boundary circle, covering a diameter approximately 3.5 current hero heights. At most faint ink vapor 0.10 hero heights tall at the rear edge. Only the existing bear and wolves have solid volume above this decal. A small opening scroll at the near edge, width 0.60 hero heights. No larger terrain scene inside the domain, no perspective landscape painting on parchment. It must read as a production mobile-game ground effect. The player's feet can be just outside the near boundary, entirely visible.
+
+OTHER EFFECTS:
+Scale columns 1,2,4 to the restored small sprites. Column 1 keep about 12–14 individually legible silver flying swords and the small blue-gold sword box, make blades around 0.7 hero heights long and short tapering wakes; distribute swords through the gap between current hero and upper enemy cluster, not down to the lower wolves.
+Column 2 keep one white-gold sword / sword-token strike about 2.1 hero heights long at the tiger front-left paw, local impact spark, narrow targeting ring. Reduce loose debris to 4 small chips, no giant earthquake or cracked terrain alteration. Keep the tiger's body fully legible.
+Column 4 keep the small book near the restored scholar, three separated golden '敕' seals above the original three upper enemies. Each seal 0.6 hero heights tall, one descending, one hitting, one fading. Short trails and tiny ink splashes. No huge columns of light.
+Existing bottom-center buttons keep original teal rectangle with only a subtle warm highlight. Active cast state: replace tiny bottom '可施放' with matching cooldown numbers '47秒', '45秒', '48秒', '45秒' respectively. Retain ability names and original icons. Do not change any other controls.
+
+Finish as one crisp high-resolution wide four-panel sheet around 3200x1600, matching previous sheet format. Prioritize exact gameplay camera, actor scale and original map positions over spectacle. No new explanatory text. No character enlargement, no camera zoom, no HUD redesign.

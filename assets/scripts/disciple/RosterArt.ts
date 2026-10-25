@@ -1,5 +1,7 @@
 /** Shared disciple artwork. UI text and gameplay values remain live. */
 export const ROSTER_ART = {
+  powerFlame: 'ui/power-flame-b',
+  powerGlyphs: 'fonts/power-gold',
   cultivationOrnaments: 'ui/cultivation/ornaments',
   rosterTalent: 'ui/roster/talent',
   rosterAlchemy: 'ui/roster/alchemy',

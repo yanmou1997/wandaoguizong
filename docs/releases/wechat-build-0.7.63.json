@@ -1,0 +1,114 @@
+{
+  "version": "0.7.63",
+  "appid": "wxb140176ffc55da43",
+  "uploadedAt": "2026-10-25T07:49:11.415Z",
+  "uploadExitCode": 0,
+  "receipt": "wechat-upload-0.7.63.json",
+  "creatorVersion": "3.8.8",
+  "validationNodeVersion": "v24.22.1",
+  "sourceFileCount": 608,
+  "sourceSnapshotSha256": "a8d78a46df70c05f446fa6fa5542fab01b37a4b4d46afee4a326e8272621375d",
+  "businessScriptSha256": "bd236186bc09d80fdfd3efc611cd8ed423e6b5e9da2e248f58033d23de3dddc1",
+  "packageManifestSha256": "012b11a67eae66bbb74529abf1395c8dc5c92958a06f7fa2fb3bef0c03d21593",
+  "localPackageSize": {
+    "main": 3101435,
+    "total": 31352393,
+    "packages": [
+      {
+        "name": "internal",
+        "root": "subpackages/internal/",
+        "size": 731477
+      },
+      {
+        "name": "main",
+        "root": "subpackages/main/",
+        "size": 1197514
+      },
+      {
+        "name": "art-home",
+        "root": "subpackages/art-home/",
+        "size": 9023876
+      },
+      {
+        "name": "art-world",
+        "root": "subpackages/art-world/",
+        "size": 10585142
+      },
+      {
+        "name": "art-sprites",
+        "root": "subpackages/art-sprites/",
+        "size": 6432349
+      },
+      {
+        "name": "art-furnace",
+        "root": "subpackages/art-furnace/",
+        "size": 280600
+      }
+    ]
+  },
+  "uploadedPackageSize": {
+    "total": 31328747,
+    "packages": [
+      {
+        "name": "TOTAL",
+        "size": 31328747
+      },
+      {
+        "name": "main",
+        "size": 3085313
+      },
+      {
+        "name": "/subpackages/art-furnace/",
+        "size": 280076
+      },
+      {
+        "name": "/subpackages/art-home/",
+        "size": 9023352
+      },
+      {
+        "name": "/subpackages/art-sprites/",
+        "size": 6431825
+      },
+      {
+        "name": "/subpackages/art-world/",
+        "size": 10584618
+      },
+      {
+        "name": "/subpackages/internal/",
+        "size": 730783
+      },
+      {
+        "name": "/subpackages/main/",
+        "size": 1192780
+      }
+    ]
+  },
+  "losslessPngOptimization": {
+    "savedBytes": 421438,
+    "textures": 21,
+    "method": "Zopfli 3 iterations; identical filtered pixels and non-IDAT chunks"
+  },
+  "validation": {
+    "typecheck": "passed",
+    "regressionModules": 57,
+    "regressionExitCode": 0,
+    "bundles": "passed",
+    "firstScreenWebGL": "passed",
+    "javascriptSyntax": "passed",
+    "javascriptFiles": 28,
+    "sourceAndPackageHashesBeforeAndAfterUpload": "matched"
+  },
+  "logs": [
+    "temp/logs/typecheck-0.7.63.log",
+    "temp/logs/regression-0.7.63.log",
+    "temp/logs/creator-wechat-0.7.63.stdout.log",
+    "temp/logs/wechat-optimize-0.7.63.log",
+    "temp/logs/wechat-lossless-0.7.63.log",
+    "temp/logs/wechat-prepare-0.7.63.log",
+    "temp/logs/wechat-verify-0.7.63.log",
+    "temp/logs/wechat-startup-0.7.63.log",
+    "temp/logs/wechat-upload-0.7.63.log"
+  ],
+  "verificationArchive": "temp/release-verification-0.7.63",
+  "deviceValidation": "This release was not tested on physical iOS or Android devices."
+}

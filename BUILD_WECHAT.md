@@ -13,6 +13,8 @@
 7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录可选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录；也可直接导入项目根目录，其 `miniprogramRoot` 已指向 `build/wechatgame/`。构建目录自身的 `miniprogramRoot` 保持 `./`。如果提示找不到 `game.json`，先确认已完成第 5、6 步，再重新打开项目并编译。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
 8. 2026-10-05 的 0.7.26 构建主包 2,811,903 字节、全部文件 29,546,012 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
 
+若执行纹理优化后总包仍接近 30 MiB，可在第 6 步的纹理优化之后、分包体积校验之前补充运行 `python tools/optimize-wechat-png-lossless.py build/wechatgame temp/logs/wechat-lossless.json`（Python 需安装 `zopfli`）。此步骤只重编码生成 PNG 的 IDAT 压缩流，逐字节验证解压内容不变，保留全部其他元数据，不降低画质。默认达到 29.9 MiB 后停止，仍需通过整理与分包校验。2026-10-24 的本地使用记录见 [剑修主动技能验收](docs/sword-active-vfx-20261024.md)。
+
 ## 真实环境待验项目
 
 - Home.scene 无 Missing Script，GameApp 生成 Canvas、UICamera、HomeUI。
@@ -181,3 +183,21 @@
 - 装备突破新增约 2.4 秒聚灵、光环爆发和成功展示，显示新旧品阶与真实属性提升；动画期间防止重复点击，保存成功后播放，完成后自动恢复装备养成操作。
 - 当前源码重新完成 Creator 3.8.8 微信构建、七张纹理优化、六分包及首屏 WebGL 校验。类型检查、35 个原测试模块和长短屏实际 Cocos 动画验证通过。微信主业务脚本 SHA256 为 `c8b6564419cb1ba2a223ce6cb7845ed919032b08fac5cbccb228b1114e8f690a`。
 - 已上传开发版 `0.7.44` 至 AppID `wxb140176ffc55da43`，CLI 退出码 0 且返回 `√ upload`；回执主包 3,085,313 字节、总包 31,165,734 字节，六分包齐全。[上传摘要](docs/screenshots/equipment-breakthrough-20261019/wechat-upload-0.7.44.json)、[原始回执](docs/screenshots/equipment-breakthrough-20261019/wechat-upload-0.7.44.raw.json) 和 [构建摘要](docs/screenshots/equipment-breakthrough-20261019/build-summary-0.7.44.json) 已归档。
+
+## 0.7.61 开发版上传（2026-10-22）
+
+已上传微信开发版 0.7.61，包含副本渲染合批、过期节点回收与图形缓冲复用、八境刷怪节奏调整及探索地图扩展至大乘期。完整回归、真实 Cocos 四次循环压力测试与两种手机画幅检查通过；累计击杀 3,323 只怪物，重复退出后内存恢复稳定。微信回执主包 3,085,313 字节、总包 31,273,852 字节。详见 [发布与性能记录](docs/releases/0.7.61.md) 和 [上传回执](docs/releases/wechat-upload-0.7.61.json)。
+
+## 0.7.62 开发版上传（2026-10-23）
+
+已按当前工作区最新源码重新构建并上传微信开发版 0.7.62，AppID `wxb140176ffc55da43`，微信开发者工具 CLI 退出码 0，返回 `√ upload`。本次包含新玩家入门指南与弟子属性说明、大境界突破前通关对应秘境的条件，以及六件装备推荐与副本数值调整。
+
+Node 24 类型检查、全部回归模块、Creator 3.8.8 微信构建、纹理优化、六分包检查和首屏 WebGL 测试均通过。修正了旧名册测试遗漏的秘境通关前置数据，并验证未通关时不会被筛选为「可突破」。构建前记录的 600 个源文件哈希与上传前一致；业务脚本 SHA256 为 `96df59969a0d0c13e6aa96c39aed43188c689bf3441da48cde83216556b3b87d`。
+
+微信回执主包 3,085,313 字节、总包 31,350,188 字节，六分包齐全且低于体积限制。详见 [上传回执](docs/releases/wechat-upload-0.7.62.json) 和 [构建与校验记录](docs/releases/wechat-build-0.7.62.json)。
+
+## 0.7.63 开发版上传（2026-10-25）
+
+已从最新工作区重新构建并上传微信开发版 0.7.63 至 AppID `wxb140176ffc55da43`。类型检查、57 个回归模块、Creator 3.8.8 正式构建、六分包及首屏 WebGL 检查通过，上传前后源文件和包清单哈希一致。微信回执主包 3,085,313 字节、总包 31,328,747 字节。完整记录见 [0.7.63 发布记录](docs/releases/0.7.63.md)。
+
+本版分包整理后需追加无损 PNG 压缩，再重新执行整理与校验：分包入口会增加体积，压缩目标应以整理后的目录为准。无损步骤节省 421,438 字节，保留解压像素流及其他 PNG 元数据。

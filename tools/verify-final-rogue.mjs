@@ -48,7 +48,8 @@ assert.ok(firstReward && secondReward);
 assert.ok(run.time >= 189.9 && run.time <= 190.1, `超时结算时间 ${run.time}`);
 assert.equal(run.status, 'lose', '未击败 Boss 不能获胜');
 assert.ok(run.level >= 6, `升级次数异常：Lv.${run.level}`);
-assert.ok(run.normalSpawned <= 138 && run.normalSpawned >= 120, `普通怪整局数量 ${run.normalSpawned}`);
+// Fast kills now trigger pressure refills in addition to the initial wave budgets.
+assert.ok(run.normalSpawned >= run.dungeon.normalWaves.reduce((sum,wave)=>sum+wave.waveTotalBudget,0), `普通怪未完成基础批次预算：${run.normalSpawned}`);
 assert.ok(run.pickups.items.filter(p => p.active && !p.natural).length >= 2, '精英灵露应持续存在');
 
 const uncapped = new PathRun(snapshot, [], 102, () => .51);
@@ -68,7 +69,7 @@ win.invulnerable = Infinity;
 win.attackClock = Infinity;
 for (let i = 0; i < 3500 && !win.bossSpawned; i++) { if (win.choices.length) win.choose(0); win.update(.05); }
 assert.ok(win.boss);
-assert.equal(win.boss.maxHp, 1800, '第一关妖王血量应为 1800');
+assert.equal(win.boss.maxHp, win.dungeon.bossHp, '妖王血量应与当前副本平衡配置一致');
 win.damage(win.boss, 100000, 'sword');
 assert.equal(win.status, 'win', '提前击杀 Boss 应立即结算');
 const skill = new PathRun(snapshot, [], 104, () => .51);

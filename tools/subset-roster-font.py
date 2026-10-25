@@ -7,10 +7,14 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 sources = list((root / 'assets/scripts/disciple').glob('*.ts')) + [
     root / 'assets/scripts/progression/RealmData.ts',
+    root / 'assets/scripts/progression/BreakthroughTrial.ts',
     root / 'assets/scripts/progression/ArtifactData.ts',
     root / 'assets/scripts/progression/EquipmentData.ts',
     root / 'assets/scripts/progression/FormalTraining.ts',
     root / 'assets/scripts/home/HomeController.ts',
+    root / 'assets/scripts/home/HomePresentation.ts',
+    root / 'assets/scripts/home/PlayerGuide.ts',
+    root / 'assets/scripts/ui/CombatPowerBadge.ts',
     root / 'assets/scripts/rogue/RoguePreparation.ts',
     root / 'assets/scripts/rogue/DungeonConfig.ts',
 ]

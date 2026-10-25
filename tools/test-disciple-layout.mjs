@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 
@@ -46,8 +47,8 @@ function rosterSections(items){
  for(let i=0;i<cards.length;i++){
   const card=cards[i];
   for(const item of items.filter(item=>new RegExp(`^roster-(name|motto|portrait|path|realm|status|quality|stat-(label|value|icon|seal))-${i}(?:-|$)`).test(item.id)))contained(card,item);
-  before(get(items,'roster-name-'+i),get(items,'roster-motto-'+i));
-  before(get(items,'roster-motto-'+i),get(items,'roster-stat-label-'+i+'-0'));
+  before(get(items,'roster-name-'+i),get(items,'roster-power-'+i+'-art'));
+  before(get(items,'roster-power-'+i+'-art'),get(items,'roster-stat-label-'+i+'-0'));
   for(let j=0;j<3;j++)separate(get(items,`roster-stat-label-${i}-${j}`),get(items,`roster-stat-value-${i}-${j}`));
   if(i)before(cards[i-1],card);
  }
@@ -84,6 +85,7 @@ function successSections(items){
 }
 
 const home=new m.HomeController(1334,56,32,disk());
+seedDungeonClears(home);
 const disciples=home.disciples.state.disciples,d=disciples[0];
 const state={majorRealm:'foundation',stage:'early',cultivationExp:2154,cultivationExpRequired:m.stageRequirement('foundation','early'),cultivationOverflow:0,breakthroughInsightBonus:0};
 const stats={...m.realmStats(state,d.talent),hp:826,xp:state.cultivationExp,cultivation:state,status:'空闲'};

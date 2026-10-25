@@ -1,7 +1,8 @@
 import {Element} from '../ui/HomeView';
 import {discipleArt} from '../disciple/DiscipleDossier';
 import {realmName,REALM_NAMES} from '../progression/RealmData';
-import {artifactDefinition} from '../progression/ArtifactData';
+import {artifactDefinition,ARTIFACT_QUALITY_NAMES} from '../progression/ArtifactData';
+import {EQUIPMENT_SLOTS,equipmentPercent} from '../progression/EquipmentData';
 import {EXPLORATION_ORNAMENTS} from '../ui/ExplorationOrnaments';
 import {DUNGEONS,DUNGEON_IDS,DungeonId,dungeonUnlocked} from './DungeonConfig';
 import {RogueStore} from './RogueStore';
@@ -64,6 +65,11 @@ export function roguePreparation(store:RogueStore,id:string,top:number,bottom:nu
  // Portrait, attributes and chooser share a single compact spirit plaque.
  const py=top+span*.321,ph=Math.min(238,span*.196),s=ph/238;
  const plaque=ornament('rogue-disciple-plaque','scroll',213,py,518,ph);plaque.fit='stretch';
+ const equipment=store.equipment(d.id),recommended=dungeon.recommendedEquipment;
+ const targetBonus=equipmentPercent(recommended.quality,recommended.level);
+ const ready=EQUIPMENT_SLOTS.filter(slot=>equipmentPercent(equipment[slot].quality,equipment[slot].level)>=targetBonus).length;
+ panel('rogue-equipment-target-bg',388,py+16*s,290,29*s,'#FFF5D9EB','#C5A26766').radius=5;
+ text('rogue-equipment-target',`推荐六件${ARTIFACT_QUALITY_NAMES[recommended.quality]}Lv.${recommended.level} · ${ready}/6达标`,389,py+19*s,287,24*s,18,ready===6?'#386C68':'#8E4939');
  const portraitSize=132*s,portraitX=251,portraitY=py+27*s;
  ornament('trial-portrait-jade','pendant',portraitX-16*s,portraitY-20*s,164*s,174*s);
  const portrait=art('rogue-prep-portrait',discipleArt(d),portraitX,portraitY,portraitSize,portraitSize,{x:.08,y:0,w:.44,h:.33},'cover');

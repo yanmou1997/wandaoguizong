@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 fs.mkdirSync('docs/screenshots/disciple-portraits-20261009',{recursive:true});
@@ -14,6 +15,7 @@ try{
  await page.waitForFunction(()=>typeof System!=='undefined');
  await page.evaluate(async()=>{window.reviewCC=await System.import('cc');});
  await page.waitForFunction(()=>{const cc=window.reviewCC;const visit=n=>n?(n.getComponent?.('GameApp')??n.children.map(visit).find(Boolean)):undefined;const app=visit(cc.director.getScene());if(app?.model&&app.fontLoadingComplete){window.reviewApp=app;return true;}return false;},null,{timeout:60000});
+ await page.evaluate(seedDungeonClears);
  const act=async action=>{await page.evaluate(action=>{const app=window.reviewApp;app.model.lockUntil=0;app.model.top=185;app.model.bottom=65;app.model.activate(action);},action);await page.waitForTimeout(1100);};
  const tap=async (action,id)=>{
   const point=await page.evaluate(({action,id})=>{const h=window.reviewApp.model;h.lockUntil=0;const e=h.layout().find(e=>e.action===action&&!e.disabled&&(!id||e.id===id));const box=document.querySelector('canvas').getBoundingClientRect();return {x:box.x+(e.x+e.w/2)/750*box.width,y:box.y+(e.y+e.h/2)/h.height*box.height};},{action,id});
@@ -54,9 +56,9 @@ try{
  const candidate=await page.evaluate(()=>reviewApp.model.disciples.candidates()[2]);
  await tap('confirm-recruit');assert.equal(await page.evaluate(()=>reviewApp.model.layout().find(e=>e.id==='reveal-portrait').image),candidate.appearanceId);await shot('recruit-result');
  await tap('view-recruited');await tap('training:back');await act('nav:disciple');
- await page.evaluate(()=>{const h=reviewApp.model;while(h.disciples.state.disciples.length<30)h.disciples.recruit(0);h.onChange();});
- const faces=await page.evaluate(()=>reviewApp.model.disciples.state.disciples.map(d=>d.appearanceId));assert.equal(new Set(faces).size,30);
+ await page.evaluate(()=>{const h=reviewApp.model;while(h.disciples.state.disciples.length<8){const result=h.disciples.recruit(0);if(!result.ok)throw Error(result.message);}h.onChange();});
+ const faces=await page.evaluate(()=>reviewApp.model.disciples.state.disciples.map(d=>d.appearanceId));assert.equal(new Set(faces).size,8);
  await shot('full-roster');await page.setViewportSize({width:375,height:600});await act('nav:disciple');await shot('short');
- assert.deepEqual(errors,[]);console.log('PASS actual Cocos WebGL: distinct loaded textures, individual cultivation/breakthrough, candidate/result identity, 30 unique roster portraits, compact screen; no console/script errors.');
+ assert.deepEqual(errors,[]);console.log('PASS actual Cocos WebGL: distinct loaded textures, individual cultivation/breakthrough, candidate/result identity, 8 unique roster portraits, compact screen; no console/script errors.');
 }finally{await browser.close();}
 

@@ -1,10 +1,11 @@
 import {Element} from '../ui/HomeView';
 import {Disciple,ActivityState,PATHS,RECRUIT_RULES} from './DiscipleData';
 import {CultivationState,initialCultivation,readyToBreakthrough,realmName} from '../progression/RealmData';
-import {Page,flamePower,ink,jade,muted,portrait,motto} from './DiscipleTheme';
+import {Page,ink,jade,muted,portrait} from './DiscipleTheme';
+import {combatPowerBadge} from '../ui/CombatPowerBadge';
 
-function statusLabel(c:CultivationState,a:ActivityState){
-  return a===ActivityState.ALCHEMY?'主炉中':a===ActivityState.EXPLORING?'游历中':a===ActivityState.DUNGEON?'副本中':readyToBreakthrough(c)?'可突破':'空闲';
+function statusLabel(c:CultivationState,a:ActivityState,trialCleared:boolean){
+  return a===ActivityState.ALCHEMY?'主炉中':a===ActivityState.EXPLORING?'游历中':a===ActivityState.DUNGEON?'副本中':readyToBreakthrough(c)?trialCleared?'可突破':'待通关':'空闲';
 }
 function control(p:Page,id:string,text:string,x:number,y:number,w:number,h:number,selected:boolean,action?:string,size=25){
   if(selected){p.panel(id,x,y,w,h,jade,'#CFB676',10,action);p.panel(id+'-inset',x+4,y+4,w-8,h-8,'#FFFFFF00','#E5D6AC',8);}
@@ -20,7 +21,7 @@ function control(p:Page,id:string,text:string,x:number,y:number,w:number,h:numbe
   p.text(id+'-label',text,x+9,y+3,w-18,h-6,size,selected?'#FFF0C8':ink);
 }
 
-export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,contentBottom=height-32,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0,powers:Record<string,number>={}):Element[]{
+export function approvedRoster(visible:Disciple[],height:number,pageCount:number,page:number,filter:string,sort:string,levels:Record<string,CultivationState>,activity:(id:string)=>ActivityState,contentBottom=height-32,totalCount=visible.length,pathFilter=filter,stateFilter=filter,topInset=0,powers:Record<string,number>={},trialCleared:(id:string)=>boolean=()=>true):Element[]{
   const p=new Page(height,contentBottom),top=Math.max(0,topInset-90)+Math.max(-23,(height-1334)*.10);
   const cardTop=top+316,recruitY=p.contentBottom-100,gap=12,cardH=(recruitY-8-cardTop-gap*3)/4;
   p.header('弟子名册','nav:home');
@@ -34,7 +35,7 @@ export function approvedRoster(visible:Disciple[],height:number,pageCount:number
   control(p,'roster-sort',sort+' ▾',65,top+265,143,42,false,'sort',23);
   ['可突破','空闲','游历中'].forEach((name,i)=>control(p,'roster-state-'+i,name,225+i*157,top+265,143,42,stateFilter===name,'filter:'+name,22));
   visible.slice(page*4,page*4+4).forEach((d,i)=>{
-    const y=cardTop+i*(cardH+gap),state=levels[d.id]??initialCultivation(),status=statusLabel(state,activity(d.id)),compact=cardH<169,dense=cardH<145;
+    const y=cardTop+i*(cardH+gap),state=levels[d.id]??initialCultivation(),status=statusLabel(state,activity(d.id),trialCleared(d.id)),compact=cardH<190,dense=compact;
     p.panel('roster-card-'+i,17,y,716,cardH,'#FFFFFF00');
     p.panel('roster-paper-'+i,30,y+7,689,cardH-14,'#FAF6E7');
     p.image('roster-mountains-'+i,'discipleLandscape',454,y+13,251,cardH-26,{crop:{x:.5,y:.57,w:.44,h:.31},opacity:.20});
@@ -56,10 +57,9 @@ export function approvedRoster(visible:Disciple[],height:number,pageCount:number
       p.text('roster-status-label-'+i,status,602,tagY,99,30,20,'#FFF2D4');
     }
     if(status==='可突破')p.panel('roster-ready-'+i,697,tagY-6,13,13,'#D93F2F','#FFDC8C',7);
-    const mottoY=Math.max(nameY+nameH+2,y+cardH*.36),mottoH=compact?22:26;
-    p.text('roster-motto-'+i,motto(d),293,mottoY,240,mottoH,compact?16:18,'#4D5748','left');
-    flamePower(p,'roster-power-'+i,powers[d.id]??0,532,mottoY-11,171,compact?36:42,compact?29:34);
-    const iconSize=dense?30:Math.min(57,cardH*.29),statY=dense?Math.max(mottoY+mottoH+3,y+cardH-39):Math.max(mottoY+mottoH+3,y+cardH*.53);
+    const powerY=Math.max(nameY+nameH+5,tagY+37,y+cardH*.36)-2,powerH=compact?48:60;
+    p.items.push(...combatPowerBadge('roster-power-'+i,powers[d.id]??0,302,powerY,354,powerH));
+    const iconSize=dense?30:Math.min(57,cardH*.29),statY=Math.max(powerY+powerH+3,dense?y+cardH-43:y+cardH*.53);
     (['rosterTalent','rosterAlchemy','rosterFortune'] as const).forEach((art,j)=>{
       const sx=288+j*136;
       if(j)p.panel('roster-stat-divider-'+i+'-'+j,sx-4,statY+(dense?5:13),1,dense?22:43,'#D5C59C85');

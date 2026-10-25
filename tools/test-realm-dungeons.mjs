@@ -7,10 +7,10 @@ const memory=new Map(),world={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memo
 const disciples=home.disciples.state.disciples.slice(0,2);
 assert.deepEqual(disciples.map(d=>d.path),['剑修','儒修']);
 
-for(const [id,duration,hpScale,tideTotal,bossAt] of [['qi_refining',180,1,0,150],['foundation',240,1.6,32,195],['golden_core',300,2.5,40,240]]){
- const cfg=DUNGEONS[id];assert.equal(cfg.duration,duration);assert.equal(cfg.bossAt,bossAt);assert.equal(cfg.realmHpMultiplier,hpScale);assert.equal(cfg.realmAtkMultiplier,hpScale);assert.equal(cfg.beastTide?.totalSpawnCount??0,tideTotal);
+for(const [id,duration,tideTotal,bossAt] of [['qi_refining',180,0,150],['foundation',240,32,195],['golden_core',300,40,240]]){
+ const cfg=DUNGEONS[id];assert.equal(cfg.duration,duration);assert.equal(cfg.bossAt,bossAt);assert.equal(cfg.beastTide?.totalSpawnCount??0,tideTotal);
  if(id!=='qi_refining')assert.equal(cfg.bossTimeoutAt,cfg.duration);
- const snapshot=home.rogue.store.snapshot(disciples[0].id),qi=new PathRun(snapshot,[],10,()=>.5),realm=new PathRun(snapshot,[],11,()=>.5,id),qiEnemy=qi.spawn('wolf',0),realmEnemy=realm.spawn('wolf',0);assert.ok(Math.abs(realmEnemy.maxHp/qiEnemy.maxHp-hpScale)<1e-8);assert.ok(Math.abs(realmEnemy.attack/qiEnemy.attack-hpScale)<1e-8);
+ const snapshot=home.rogue.store.snapshot(disciples[0].id),qi=new PathRun(snapshot,[],10,()=>.5),realm=new PathRun(snapshot,[],11,()=>.5,id),qiEnemy=qi.spawn('wolf',0),realmEnemy=realm.spawn('wolf',0);assert.ok(Math.abs(realmEnemy.maxHp/qiEnemy.maxHp-cfg.realmHpMultiplier/DUNGEONS.qi_refining.realmHpMultiplier)<1e-8);assert.ok(Math.abs(realmEnemy.attack/qiEnemy.attack-cfg.realmAtkMultiplier/DUNGEONS.qi_refining.realmAtkMultiplier)<1e-8);
 }
 for(const dungeonId of ['foundation','golden_core'])for(const d of disciples){
  const cfg=DUNGEONS[dungeonId],base=home.rogue.store.snapshot(d.id),snapshot={...base,majorRealm:cfg.realm,maxHp:base.maxHp*cfg.realmHpMultiplier,attack:base.attack*cfg.realmAtkMultiplier};

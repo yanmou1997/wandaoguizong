@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 
@@ -6,7 +7,7 @@ const m=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFi
 const disk=()=>{const values=new Map();return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};};
 const ui=(controller,id)=>controller.layout().find(item=>item.id===id);
 const unlock=controller=>{controller.lockUntil=0;};
-const ready=(controller,id,realm='qi_refining')=>assert.ok(controller.adventure.run(()=>{controller.adventure.state.training[id]={majorRealm:realm,stage:'late',cultivationExp:m.stageRequirement(realm,'late'),cultivationExpRequired:m.stageRequirement(realm,'late'),cultivationOverflow:0,breakthroughInsightBonus:0};return 'ready';}).ok);
+const ready=(controller,id,realm='qi_refining')=>{seedDungeonClears(controller,[realm]);assert.ok(controller.adventure.run(()=>{controller.adventure.state.training[id]={majorRealm:realm,stage:'late',cultivationExp:m.stageRequirement(realm,'late'),cultivationExpRequired:m.stageRequirement(realm,'late'),cultivationOverflow:0,breakthroughInsightBonus:0};return 'ready';}).ok);};
 
 // New-player loop: recruitment, expedition, alchemy, cultivation and first breakthrough.
 {

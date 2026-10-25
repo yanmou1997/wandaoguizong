@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ try{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4173/?full=1&capsule=1&view=disciple');
   await page.waitForSelector('html[data-ready="true"]');
+  await page.evaluate(seedDungeonClears);
   await page.evaluate(()=>{
    const h=home,d=h.disciples.find('d1');
    h.adventure.state.training.d1={majorRealm:'foundation',stage:'late',cultivationExp:5100,cultivationExpRequired:5100,cultivationOverflow:0,breakthroughInsightBonus:0};

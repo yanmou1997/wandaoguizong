@@ -1,0 +1,1700 @@
+{
+  "url": "http://127.0.0.1:4173/build/web-sword-active-v2/index.html",
+  "errors": [],
+  "frames": [
+    {
+      "name": "standard",
+      "slug": "wanjian",
+      "label": "01-cast",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-wanjian-01-cast.png",
+      "time": 24,
+      "age": 0,
+      "elements": 206,
+      "artifactElements": 193,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 136704
+    },
+    {
+      "name": "standard",
+      "slug": "wanjian",
+      "label": "02-form",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-wanjian-02-form.png",
+      "time": 24.099999999999994,
+      "age": 0.09999999999999999,
+      "elements": 242,
+      "artifactElements": 229,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 181760
+    },
+    {
+      "name": "standard",
+      "slug": "wanjian",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-wanjian-03-flight.png",
+      "time": 24.269999999999985,
+      "age": 0.27,
+      "elements": 242,
+      "artifactElements": 229,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.9646649392877109,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.9750376157407411,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.9797494982980237,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 181760
+    },
+    {
+      "name": "standard",
+      "slug": "wanjian",
+      "label": "04-decay",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-wanjian-04-decay.png",
+      "time": 24.51999999999997,
+      "age": 0.52,
+      "elements": 342,
+      "artifactElements": 211,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.0943994583113059,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.11635371666040782,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.13979397394514703,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.16448907477553543,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.19020786376158533,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.010787251532775786,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.023723253975708607,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.04120034133808394,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 3,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 265728
+    },
+    {
+      "name": "standard",
+      "slug": "wanjian",
+      "label": "05-finished",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-wanjian-05-finished.png",
+      "time": 25.09999999999994,
+      "age": 1.1,
+      "elements": 133,
+      "artifactElements": 120,
+      "blades": [
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 69,
+      "geometryBytes": 173568
+    },
+    {
+      "name": "standard",
+      "slug": "zhanxian",
+      "label": "01-cast",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-zhanxian-01-cast.png",
+      "time": 196,
+      "age": 0,
+      "elements": 73,
+      "artifactElements": 50,
+      "blades": [
+        {
+          "id": "artifact-execution-2-echo0-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo1-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo2-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo3-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 1,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 242176
+    },
+    {
+      "name": "standard",
+      "slug": "zhanxian",
+      "label": "02-form",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-zhanxian-02-form.png",
+      "time": 196.0999999999999,
+      "age": 0.09999999999999999,
+      "elements": 73,
+      "artifactElements": 50,
+      "blades": [
+        {
+          "id": "artifact-execution-2-echo0-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo1-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo2-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo3-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0.41700960219479033,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 242176
+    },
+    {
+      "name": "standard",
+      "slug": "zhanxian",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-zhanxian-03-flight.png",
+      "time": 196.26999999999975,
+      "age": 0.27,
+      "elements": 46,
+      "artifactElements": 32,
+      "blades": [
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 242176
+    },
+    {
+      "name": "standard",
+      "slug": "zhanxian",
+      "label": "04-decay",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-zhanxian-04-decay.png",
+      "time": 196.51999999999953,
+      "age": 0.52,
+      "elements": 35,
+      "artifactElements": 21,
+      "blades": [
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 0.10400000000000464,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 242176
+    },
+    {
+      "name": "standard",
+      "slug": "zhanxian",
+      "label": "05-finished",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/standard-zhanxian-05-finished.png",
+      "time": 197.099999999999,
+      "age": 1.1,
+      "elements": 12,
+      "artifactElements": 0,
+      "blades": [],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 242176
+    },
+    {
+      "name": "long",
+      "slug": "wanjian",
+      "label": "01-cast",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-wanjian-01-cast.png",
+      "time": 24,
+      "age": 0,
+      "elements": 206,
+      "artifactElements": 193,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.403,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.637,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 136704
+    },
+    {
+      "name": "long",
+      "slug": "wanjian",
+      "label": "02-form",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-wanjian-02-form.png",
+      "time": 24.099999999999994,
+      "age": 0.09999999999999999,
+      "elements": 242,
+      "artifactElements": 229,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 181760
+    },
+    {
+      "name": "long",
+      "slug": "wanjian",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-wanjian-03-flight.png",
+      "time": 24.269999999999985,
+      "age": 0.27,
+      "elements": 242,
+      "artifactElements": 229,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.62,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-0-blade",
+          "alpha": 0.9646649392877109,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-1-blade",
+          "alpha": 0.9750376157407411,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.9797494982980237,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.98,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 5,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 70,
+      "geometryBytes": 181760
+    },
+    {
+      "name": "long",
+      "slug": "wanjian",
+      "label": "04-decay",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-wanjian-04-decay.png",
+      "time": 24.51999999999997,
+      "age": 0.52,
+      "elements": 342,
+      "artifactElements": 211,
+      "blades": [
+        {
+          "id": "artifact-array-0-rank0-0-blade",
+          "alpha": 0.0943994583113059,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-1-blade",
+          "alpha": 0.11635371666040782,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-2-blade",
+          "alpha": 0.13979397394514703,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-3-blade",
+          "alpha": 0.16448907477553543,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank0-4-blade",
+          "alpha": 0.19020786376158533,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-2-blade",
+          "alpha": 0.010787251532775786,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-3-blade",
+          "alpha": 0.023723253975708607,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-array-0-rank1-4-blade",
+          "alpha": 0.04120034133808394,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 5,
+      "rank1": 3,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 265728
+    },
+    {
+      "name": "long",
+      "slug": "wanjian",
+      "label": "05-finished",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-wanjian-05-finished.png",
+      "time": 25.09999999999994,
+      "age": 1.1,
+      "elements": 133,
+      "artifactElements": 120,
+      "blades": [
+        {
+          "id": "artifact-flight-0-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-1-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-2-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-3-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-4-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-5-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-6-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-7-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-8-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-9-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-10-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-11-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-12-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-13-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-14-blade",
+          "alpha": 1,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-flight-15-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 69,
+      "geometryBytes": 173568
+    },
+    {
+      "name": "long",
+      "slug": "zhanxian",
+      "label": "01-cast",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-zhanxian-01-cast.png",
+      "time": 196,
+      "age": 0,
+      "elements": 73,
+      "artifactElements": 50,
+      "blades": [
+        {
+          "id": "artifact-execution-2-echo0-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo1-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo2-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo3-blade",
+          "alpha": 0.42,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 1,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 389632
+    },
+    {
+      "name": "long",
+      "slug": "zhanxian",
+      "label": "02-form",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-zhanxian-02-form.png",
+      "time": 196.0999999999999,
+      "age": 0.09999999999999999,
+      "elements": 73,
+      "artifactElements": 50,
+      "blades": [
+        {
+          "id": "artifact-execution-2-echo0-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo1-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo2-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-echo3-blade",
+          "alpha": 0.2620138888888898,
+          "uploaded": true
+        },
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0.41700960219479033,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 389632
+    },
+    {
+      "name": "long",
+      "slug": "zhanxian",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-zhanxian-03-flight.png",
+      "time": 196.26999999999975,
+      "age": 0.27,
+      "elements": 46,
+      "artifactElements": 32,
+      "blades": [
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 1,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 389632
+    },
+    {
+      "name": "long",
+      "slug": "zhanxian",
+      "label": "04-decay",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-zhanxian-04-decay.png",
+      "time": 196.51999999999953,
+      "age": 0.52,
+      "elements": 35,
+      "artifactElements": 21,
+      "blades": [
+        {
+          "id": "artifact-execution-2-master-blade",
+          "alpha": 0.10400000000000464,
+          "uploaded": true
+        }
+      ],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 75,
+      "geometryBytes": 389632
+    },
+    {
+      "name": "long",
+      "slug": "zhanxian",
+      "label": "05-finished",
+      "screenshot": "docs/screenshots/sword-active-v2-20261024/long-zhanxian-05-finished.png",
+      "time": 197.099999999999,
+      "age": 1.1,
+      "elements": 12,
+      "artifactElements": 0,
+      "blades": [],
+      "rank0": 0,
+      "rank1": 0,
+      "contact": 0,
+      "failed": [],
+      "drawCalls": 73,
+      "geometryBytes": 389632
+    }
+  ],
+  "performance": [
+    {
+      "slug": "wanjian",
+      "fps": 38.764848767206814,
+      "p95ms": 37.5,
+      "averageDrawCalls": 79.60944206008584,
+      "peakDrawCalls": 125,
+      "peakElements": 1113,
+      "peakNodes": 104,
+      "geometryBytes": 2632192,
+      "colors": 50,
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ]
+    },
+    {
+      "slug": "zhanxian",
+      "fps": 41.471661031638675,
+      "p95ms": 35.79999999999927,
+      "averageDrawCalls": 146.26506024096386,
+      "peakDrawCalls": 195,
+      "peakElements": 957,
+      "peakNodes": 109,
+      "geometryBytes": 4014592,
+      "colors": 55,
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ]
+    }
+  ]
+}

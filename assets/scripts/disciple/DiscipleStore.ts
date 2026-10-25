@@ -4,12 +4,15 @@ import {assignPortrait,bindPortraits,disciplePortrait} from './DiscipleAppearanc
 import {isRetiredDaoPath,SAVE_SCHEMA_VERSION} from '../progression/SaveSchema';
 export interface SaveStorage { getItem(key:string): string|null; setItem(key:string,value:string): void; transaction?<T>(work:()=>T):T; reserveAction?(actionId:string):boolean }
 export const SAVE_KEY='qingyun.sect.v1';
+// Earlier releases allowed 30 disciples. Keep those records readable without
+// removing existing disciples; all recruitment still obeys the current cap.
+const LEGACY_SAVE_CAPACITY=30;
 export type Result<T>={ok:true;value:T}|{ok:false;message:string};
 function validSave(value: unknown): value is SectSave {
   if(!value || typeof value!=='object')return false;
   const v=value as SectSave;
   if(v.version!==SAVE_SCHEMA_VERSION || !Number.isSafeInteger(v.tokens) || v.tokens<0 || v.tokens>9999 || !Number.isSafeInteger(v.nextId) || v.nextId<4)return false;
-  if(!Array.isArray(v.disciples)||v.disciples.length<1||v.disciples.length>RECRUIT_RULES.capacity)return false;
+  if(!Array.isArray(v.disciples)||v.disciples.length<1||v.disciples.length>Math.max(RECRUIT_RULES.capacity,LEGACY_SAVE_CAPACITY))return false;
   const ids=new Set<string>();
   for(const d of v.disciples){
     if(!d || !Number.isSafeInteger(d.order)||d.order<1||d.order>=v.nextId||d.id!==`d${d.order}`||ids.has(d.id))return false;
@@ -61,7 +64,7 @@ export class DiscipleStore {
   }
   recruit(candidate?:number,actionId?:string):Result<Disciple>{
     if(candidate!==undefined&&(!Number.isInteger(candidate)||candidate<0||candidate>2))return {ok:false,message:'请选择有效的求道者。'};
-    if(this.state.disciples.length>=RECRUIT_RULES.capacity)return {ok:false,message:'弟子名额已满，请先整理名册。'};
+    if(this.state.disciples.length>=RECRUIT_RULES.capacity)return {ok:false,message:`宗门弟子上限为 ${RECRUIT_RULES.capacity} 人，请先整理名册。`};
     if(this.state.tokens<RECRUIT_RULES.cost)return {ok:false,message:'招募令不足，可通过探索与试炼获得。'};
     const disciple=candidate===undefined?assignPortrait(generateDisciple(this.state.nextId,this.random),new Set(this.state.disciples.map(disciplePortrait))):this.candidates()[candidate];
     const result=this.commit({...this.state,tokens:this.state.tokens-RECRUIT_RULES.cost,nextId:this.state.nextId+1,disciples:[...this.state.disciples,disciple]},actionId);

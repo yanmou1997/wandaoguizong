@@ -39,9 +39,9 @@ const view=combatWorld(r,1334);assert.ok(view.findIndex(e=>e.id.startsWith('rock
 // The combat file is covered by these behavior checks and the route/timeline tests above.
 const damageCoefficients={wolf:.018,rat:.018,bandit:.018,archer:.022,bear:.027,elite:.105,boss:.19,clone:.19,minion:.025};
 const combatBase=home.rogue.store.snapshot('d1');
-for(const [dungeonId,attackBase] of [['qi_refining',500],['foundation',800],['golden_core',1250]])for(const [kind,coefficient] of Object.entries(damageCoefficients)){
+for(const dungeonId of ['qi_refining','foundation','golden_core'])for(const [kind,coefficient] of Object.entries(damageCoefficients)){
  const low=new PathRun({...combatBase,maxHp:500},[],1,()=>.5,dungeonId),high=new PathRun({...combatBase,maxHp:3350,majorRealm:'immortal',permanentHpBonus:1000},[{id:'ward',quality:'极品',count:1}],2,()=>.5,dungeonId);high.routeLevels.health=6;
- const weak=low.spawn(kind,0),strong=high.spawn(kind,0);assert.equal(weak.attack,attackBase*coefficient,dungeonId+' '+kind+' fixed attack');assert.equal(strong.attack,weak.attack,'enemy scales with player health/realm');
+ const weak=low.spawn(kind,0),strong=high.spawn(kind,0);assert.equal(weak.attack,500*low.dungeon.realmAtkMultiplier*coefficient,dungeonId+' '+kind+' fixed attack');assert.equal(strong.attack,weak.attack,'enemy scales with player health/realm');
  assert.equal(strong.maxHp,weak.maxHp,'equipment changed monster health');assert.equal(strong.speed,weak.speed);assert.equal(strong.defense,weak.defense);
 }
 // Retain the original baseline for untouched routes and for every pre-existing snapshot field.

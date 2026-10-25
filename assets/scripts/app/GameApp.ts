@@ -34,6 +34,7 @@ export class GameApp extends Component {
   private brushFont:Font|null=null;
   private rosterFont:Font|null=null;
   private fireFont:Font|null=null;
+  private powerFont:BitmapFont|null=null;
   private fontLoadingComplete=false;
   private croppedFrames = new Map<string,SpriteFrame>();
   private animated: {node: Node; item: Element; index: number}[] = [];
@@ -67,7 +68,7 @@ export class GameApp extends Component {
   private assetGeneration=0;
   private failedSprites=new Set<string>();
   private requiredNames(module:GameModule){
-    const required:Record<string,string[]>={home:['sect','homeHeader','recruitPlaque','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','breakthroughCultivator','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationMoonwood','explorationAncientArray','explorationThunderSea','explorationHeavenGate','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','moonSpirit','blackWindArena','windTiger','chixiaoArena','chixiaoDragon','chixiaCavern','boneEmperor','vfxTigerClaw','vfxTigerRoar','vfxDragonFlame','vfxDragonOrb','vfxBoneSpikes','vfxBoneLantern','vfxLavaFissure','vfxAncientLightning','vfxAncientCurse','vfxAncientArray','vfxThunderStrike','vfxThunderVortex','vfxThunderWave','vfxCelestialSword','vfxCelestialWheel','vfxVoidCorruption','ninefoldArena','tianshuGolem','thunderAbyssArena','heavenlyThunderKun','guixuGateArena','formlessLord','formlessLordRage','astralSentinel','voidHound','lavaHound','infernalGuard','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','healingLotus','artifactAtlas']};
+    const required:Record<string,string[]>={home:['sect','powerFlame','homeHeader','recruitPlaque','guide','disciplePortrait1','uiPaper','uiJade','uiGold'],disciple:['discipleLandscape','breakthroughCeremony','breakthroughCultivator','alchemyItems','artifactAtlas'],alchemy:['furnaceScene'],exploration:['explorationQingyun','explorationForest','explorationRuins','explorationAbyss','explorationMoonwood','explorationAncientArray','explorationThunderSea','explorationHeavenGate','explorationOrnaments','explorationArtifacts',...Array.from({length:36},(_,i)=>'explorePortrait'+(i+1)),'artifactAtlas'],dungeon:['moonForest','moonFoxAtlas','moonSpirit','blackWindArena','windTiger','chixiaoArena','chixiaoDragon','chixiaCavern','boneEmperor','vfxTigerClaw','vfxTigerRoar','vfxDragonFlame','vfxDragonOrb','vfxBoneSpikes','vfxBoneLantern','vfxLavaFissure','vfxAncientLightning','vfxAncientCurse','vfxAncientArray','vfxThunderStrike','vfxThunderVortex','vfxThunderWave','vfxCelestialSword','vfxCelestialWheel','vfxVoidCorruption','ninefoldArena','tianshuGolem','thunderAbyssArena','heavenlyThunderKun','guixuGateArena','formlessLord','formlessLordRage','astralSentinel','voidHound','lavaHound','infernalGuard','trialScene','rosterHeader','explorationOrnaments','explorationRuins','arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','healingLotus','artifactAtlas']};
     const names=[...(required[module]??[])];
     if(module===GameModule.DISCIPLE)names.push(...Object.keys(ROSTER_ART));
     else if(module!==GameModule.HOME)names.push('discipleLandscape','rosterRecruit','rosterJade','alchemyItems','gameplayAtlas','equipmentAtlas');
@@ -268,9 +269,10 @@ export class GameApp extends Component {
         this.loadingBundles.delete(bundleName);
         if(error){for(const asset of assets)this.failedSprites.add(asset.name);console.error('资源分包加载失败：'+bundleName,error);if(bundleName==='art-home')this.startupError=/network|timeout|fetch|download/i.test(String(error))?'网络失败，请检查连接后重试':'资源加载失败，请重试';this.model.onChange();return;}
         if(bundleName==='art-home'){
-          bundle.load('fonts/qingyun-brush',BitmapFont,(loadError,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体未能载入，请重新连接';this.render();return;}this.brushFont=font;this.fontLoadingComplete=!!this.rosterFont&&!!this.fireFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
-          bundle.load('fonts/qingyun-roster-text',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.rosterFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.fireFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
-          bundle.load('fonts/ma-shan-zheng-ui',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='战力字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.fireFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.rosterFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/qingyun-brush',BitmapFont,(loadError,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(loadError||!font){console.error('弟子页书法字体加载失败',loadError);this.startupError='字体未能载入，请重新连接';this.render();return;}this.brushFont=font;this.fontLoadingComplete=!!this.rosterFont&&!!this.fireFont&&!!this.powerFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/qingyun-roster-text',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.rosterFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.fireFont&&!!this.powerFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/ma-shan-zheng-ui',Font,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='战力字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.fireFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.rosterFont&&!!this.powerFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
+          bundle.load('fonts/power-gold',BitmapFont,(error,font)=>{if(!isValid(this.node)||generation!==this.assetGeneration)return;if(error||!font){this.startupError='战力字体未能载入，请重新连接';console.error(this.startupError,error);this.render();return;}this.powerFont=font;this.fontLoadingComplete=!!this.brushFont&&!!this.rosterFont&&!!this.fireFont;if(this.fontLoadingComplete)this.startupError='';this.invalidatePageCache();this.render();});
         }
         for(const asset of assets){
           if(this.sprites.has(asset.name))continue;
@@ -432,7 +434,7 @@ export class GameApp extends Component {
         const label = node.addComponent(Label);
         label.overflow=Label.Overflow.SHRINK;
         label.string=item.text!; label.fontSize=item.size!; label.lineHeight=item.lineHeight??item.size!*1.5;
-        if(item.font==='fire'&&this.fireFont)label.font=this.fireFont;else if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
+        if(item.font==='power'&&this.powerFont)label.font=this.powerFont;else if(item.font==='fire'&&this.fireFont)label.font=this.fireFont;else if(item.font==='brush'&&this.brushFont)label.font=this.brushFont;else if(item.font==='roster'&&this.rosterFont)label.font=this.rosterFont;else label.fontFamily=item.font==='serif'?'serif':'KaiTi'; label.isBold=!!item.bold; label.color=color(item.color!);
         if(item.font==='fire'){label.enableOutline=true;label.outlineColor=color('#A7330D');label.outlineWidth=2.5;label.enableShadow=true;label.shadowColor=new Color(247,98,20,220);label.shadowOffset=new Vec2(0,0);label.shadowBlur=11;}
         // The subset game fonts contain Chinese lettering, but no navigation
         // chevrons. Unlike Canvas, BitmapFont cannot fall back per glyph.
@@ -442,6 +444,7 @@ export class GameApp extends Component {
         if(label.font instanceof BitmapFont)label.lineHeight=(item.lineHeight??item.size!*1.5)*label.font.fontSize/item.size!;
         label.horizontalAlign=item.align==='left'?Label.HorizontalAlign.LEFT:Label.HorizontalAlign.CENTER;
         label.verticalAlign=Label.VerticalAlign.CENTER; label.overflow=Label.Overflow.SHRINK;
+        if(item.font==='power'){label.enableWrapText=false;label.verticalAlign=Label.VerticalAlign.TOP;}
         node.getComponent(UITransform)!.setContentSize(item.w,item.h);
       } else if(item.kind==='panel'&&item.skin&&this.sprites.has('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))){
         const sprite=node.addComponent(Sprite),frame=this.sprites.get('ui'+item.skin[0].toUpperCase()+item.skin.slice(1))!;
@@ -610,8 +613,9 @@ export class GameApp extends Component {
     this.elapsed+=dt;
     if(!this.startup.done){
       const names=[...new Set([...this.requiredNames(GameModule.HOME),...this.requiredNames(this.model.screen)])];
-      const fraction=(names.filter(name=>this.sprites.has(name)).length+Number(!!this.brushFont)+Number(!!this.rosterFont)+Number(!!this.fireFont))/(names.length+3);
+      const fraction=(names.filter(name=>this.sprites.has(name)).length+Number(!!this.brushFont)+Number(!!this.rosterFont)+Number(!!this.fireFont)+Number(!!this.powerFont))/(names.length+4);
       this.startup.tick(dt,fraction,this.resourcesReady(),!!this.startupFailure());
+      if(this.startup.done)this.model.presentWelcome();
       this.startupPaint+=dt;if(this.startupPaint>=.04||this.startup.done){this.startupPaint=0;this.renderPending=true;}
     }
     this.syncJoystick();this.model.tick(Date.now());

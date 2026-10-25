@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-24",
+  "result": "passed",
+  "skills": [
+    "万剑出匣",
+    "斩仙"
+  ],
+  "rarities": 6,
+  "directions": 2,
+  "samples": 5760,
+  "durationPerCaseSeconds": 2,
+  "comparison": "Every sampled enemy state, bullet position, damage, cooldown and effect lifetime matched the saved pre-change implementation. Only the two cast-origin / aim metadata fields were excluded.",
+  "beforeSha256": "FA70088D3D528D71CACBC4134688E2F7C5FCF300D515F102EF24F3687D213560",
+  "afterSha256": "BBD1C84358AB6ABD0CD38DDA5E66095B6B51CF2A9260F44A0144B83878643931"
+}

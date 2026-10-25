@@ -64,7 +64,7 @@ export function finishEquipmentLayout(p:CultivationPage,height:number,contentBot
    /^equipment-(stat|current|next|upgrade|base)/.test(id)?.3:.1;
   e.x=375+(e.x-375)*scale;e.y=offset+e.y*scale+extra*stretch;e.w*=scale;e.h*=scale;
   if(e.size)e.size*=scale;if(e.radius)e.radius*=scale;if(e.strokeWidth)e.strokeWidth*=scale;
-  if(e.kind==='text'){e.font??='roster';e.lineHeight=(e.size??23)*1.15;}
+  if(e.kind==='text'){e.font??='roster';e.lineHeight=e.font==='power'?(e.lineHeight??e.h/scale)*scale:(e.size??23)*1.15;}
  }
  return p.items;
 }

@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import assert from 'node:assert/strict';
 
@@ -21,13 +22,14 @@ const late=()=>({majorRealm:'golden_core',stage:'late',cultivationExp:7800,culti
  h.adventure.activityState=id=>activity[id];
  act(h,'nav:disciple');act(h,'filter:剑修');assert.deepEqual(ids(h),['d1','d4']);
  act(h,'filter:游历中');assert.deepEqual(ids(h),['d1']);
- assert.match(item(h,'roster-count').text,/4\s*\/\s*30/,'roster capacity uses the total membership');
+ assert.match(item(h,'roster-count').text,/4\s*\/\s*8/,'roster capacity uses the total membership');
  act(h,'filter:儒修');assert.deepEqual(ids(h),[]);assert.ok(item(h,'roster-empty'));
  act(h,'filter:全部');assert.equal(h.stateFilter,'游历中');assert.deepEqual(ids(h),['d1']);
  act(h,'filter:游历中');assert.equal(h.stateFilter,'全部');assert.equal(ids(h).length,4);
  act(h,'filter:空闲');act(h,'filter:剑修');assert.deepEqual(ids(h),['d4']);
  h.adventure.state.training.d1=late();h.adventure.state.training.d4=late();
- act(h,'filter:可突破');assert.deepEqual(ids(h),['d4'],'busy disciples do not claim to be ready for an action');
+ act(h,'filter:可突破');assert.deepEqual(ids(h),[],'the required dungeon clear must precede breakthrough readiness');
+ seedDungeonClears(h,['golden_core']);assert.deepEqual(ids(h),['d4'],'busy disciples do not claim to be ready for an action');
  h.filter='全部';assert.equal(h.pathFilter,'全部');assert.equal(h.stateFilter,'全部');
  assert.deepEqual(m.sortedRoster(h.disciples.state.disciples,'游历中','入门',{},id=>activity[id]).map(d=>d.id),['d1']);
 }

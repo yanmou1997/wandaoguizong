@@ -1,0 +1,135 @@
+{
+  "output": "E:\\qingyun\\build\\wechatgame-sword-active-v2",
+  "method": "Zopfli 3 iterations; identical filtered pixels and non-IDAT chunks",
+  "beforeBytes": 31773831,
+  "afterBytes": 31352393,
+  "savedBytes": 421438,
+  "textures": [
+    {
+      "native": "subpackages/art-home/native/a1/a19bff03-3719-424e-a6bf-ac039cdebd59.png",
+      "beforeBytes": 946645,
+      "afterBytes": 906351,
+      "filteredPixelStreamSha256": "f2153d7a570fed62142cf9d59137908e17b55a85cca3e7b5635d63f7aee73fad"
+    },
+    {
+      "native": "subpackages/art-sprites/native/4d/4d9c2016-45d4-4fbf-8170-45db9b31ecbf.png",
+      "beforeBytes": 609521,
+      "afterBytes": 592530,
+      "filteredPixelStreamSha256": "2078984b71b02e16c21621a4a2ebaf5d4026d02ad1176cfa659bdca309002872"
+    },
+    {
+      "native": "subpackages/art-sprites/native/e9/e9b5ef1f-0712-43b5-a706-1db4c77a6b9a.png",
+      "beforeBytes": 596445,
+      "afterBytes": 578651,
+      "filteredPixelStreamSha256": "6a90a78547b17578a22f20d8378d4bf5834ba5afeb217e538b6e120de03d2d7b"
+    },
+    {
+      "native": "subpackages/art-sprites/native/f3/f32f0b2d-cbf9-4718-bf83-63de15200142.png",
+      "beforeBytes": 594614,
+      "afterBytes": 579426,
+      "filteredPixelStreamSha256": "476b3685a7014d8c248429244265c2d083278542bf1d1caf578a5144dc81ac5d"
+    },
+    {
+      "native": "subpackages/art-sprites/native/50/50025fcb-824f-4d4a-aa3c-dd0f0ed46165.png",
+      "beforeBytes": 575278,
+      "afterBytes": 551676,
+      "filteredPixelStreamSha256": "030a75cbae58cc41126e6fbc8b3f1dee4e9c15e0b0afe10630a29318f3f77071"
+    },
+    {
+      "native": "subpackages/art-home/native/70/70274944-c511-44b9-ad64-7c1e1017e28c.png",
+      "beforeBytes": 547964,
+      "afterBytes": 503720,
+      "filteredPixelStreamSha256": "49b194f7389b21076ffa08c87f1aef74329e35f274f58bc30faf3a8cf5e81efa"
+    },
+    {
+      "native": "subpackages/art-sprites/native/ad/aded168b-1d07-4c4b-8797-61c6b865ca98.png",
+      "beforeBytes": 546303,
+      "afterBytes": 527520,
+      "filteredPixelStreamSha256": "35deebd862d8ad5ff4585fd60bf74e946f6d68d013940841ac6f7f6b2dab5629"
+    },
+    {
+      "native": "subpackages/art-sprites/native/3d/3d73d694-0fe5-4e53-b48f-137db85c8442.png",
+      "beforeBytes": 455261,
+      "afterBytes": 446823,
+      "filteredPixelStreamSha256": "daeb42ead1d04fe2c4e80da9effd2f78e8b27b0d119cce90eb7bc1391318a37b"
+    },
+    {
+      "native": "subpackages/art-world/native/0d/0d056029-7206-41e6-aa2a-ea5535e7522d.png",
+      "beforeBytes": 445833,
+      "afterBytes": 433662,
+      "filteredPixelStreamSha256": "f64136d9e8cd6efc62a42c618fb364c4184da11b44b8b54bee06a14ac3eb988a"
+    },
+    {
+      "native": "subpackages/art-home/native/24/24fd05c7-5173-4e48-9601-cfdee7c0914d.png",
+      "beforeBytes": 442685,
+      "afterBytes": 423151,
+      "filteredPixelStreamSha256": "6625a4290e6bdd82b4377db9932c797fb9f11d9d7366218b02a4c0b489da58e2"
+    },
+    {
+      "native": "subpackages/art-sprites/native/fc/fc183a56-5955-4c62-a1b3-2322675bc297.png",
+      "beforeBytes": 430432,
+      "afterBytes": 421544,
+      "filteredPixelStreamSha256": "af1ded1f6ecb3d6367f7ff1e9a912507e19354477bf06e20481236619f82be84"
+    },
+    {
+      "native": "subpackages/art-world/native/36/3642c652-9566-4fe0-a964-230c6f386144.png",
+      "beforeBytes": 416340,
+      "afterBytes": 395564,
+      "filteredPixelStreamSha256": "66d93bec01918a771160e9a44f65e8ef68879fd5c2a6a051469d2c6df2c43f7e"
+    },
+    {
+      "native": "subpackages/art-home/native/c4/c4dc9383-ccec-4615-81d8-dac061981cc9.png",
+      "beforeBytes": 393815,
+      "afterBytes": 339691,
+      "filteredPixelStreamSha256": "ed60039bf013c9684d638218cab702043cdb60813a0ee6983c17c2fa6227aed0"
+    },
+    {
+      "native": "subpackages/art-home/native/13/13fdccf1-df08-4600-9338-74d83e3c31d1.png",
+      "beforeBytes": 383340,
+      "afterBytes": 362318,
+      "filteredPixelStreamSha256": "d852aef2f91c6ea4bd1cd76b58346085f89a14d406eec91b84370bde2125a268"
+    },
+    {
+      "native": "subpackages/art-sprites/native/38/3836cfe1-58b9-4c60-bce9-48af39848db4.png",
+      "beforeBytes": 353129,
+      "afterBytes": 338930,
+      "filteredPixelStreamSha256": "e85fb9c9ec40c95559fb60cfba27d2041606fe71f197c36b42f00d7c297834ec"
+    },
+    {
+      "native": "subpackages/art-home/native/2e/2e4f397f-abfb-4c8e-b2d1-1720c1419d34.png",
+      "beforeBytes": 334932,
+      "afterBytes": 306174,
+      "filteredPixelStreamSha256": "aa127e576ed79ac78f8400b0c5a3de04a7918456a64561e83d73559bd8f2f8c0"
+    },
+    {
+      "native": "subpackages/art-home/native/4c/4c7502d9-3bf4-4558-8b8a-f68f8fa01d2f.png",
+      "beforeBytes": 305502,
+      "afterBytes": 292071,
+      "filteredPixelStreamSha256": "6d3403867686cf22585b24381c1575be85048e7cfb4889fb932486239cdd428c"
+    },
+    {
+      "native": "subpackages/art-sprites/native/2d/2dea7f4a-e42f-45cf-87a3-858d7fdd502f.png",
+      "beforeBytes": 295007,
+      "afterBytes": 287993,
+      "filteredPixelStreamSha256": "5bd3a4d94e01879d77e4ed39b546f058cd9678d540a7a97a5ae42bc7c76e48ed"
+    },
+    {
+      "native": "subpackages/art-world/native/30/30868eca-eefc-42e4-ab11-2b908a5cae7c.png",
+      "beforeBytes": 281125,
+      "afterBytes": 269175,
+      "filteredPixelStreamSha256": "8cc0d2472cf97c091017982ccb64b80ca51456be63332703b6b8cb1aa4cdd70a"
+    },
+    {
+      "native": "subpackages/art-world/native/a2/a253b865-04dc-416c-9ace-5b8e5f399863.png",
+      "beforeBytes": 216321,
+      "afterBytes": 203874,
+      "filteredPixelStreamSha256": "00bbac2fabbc31746eb13818e783c6b683116f373fc9c6fda6748da2f7b9e973"
+    },
+    {
+      "native": "subpackages/art-world/native/3f/3ff33f55-5f6c-4b3c-a5ed-5dc43e6d98d1.png",
+      "beforeBytes": 213361,
+      "afterBytes": 201571,
+      "filteredPixelStreamSha256": "c5dae21b9920f72b2a56aed57cb1c7ec94df39dd8686553120a3fdf5f74b6412"
+    }
+  ]
+}

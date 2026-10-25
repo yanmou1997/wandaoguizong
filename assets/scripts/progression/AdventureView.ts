@@ -51,9 +51,9 @@ export function breakthroughPage(store:AdventureStore,id:string,top:number,botto
  const guaranteed=force||breakthroughChance(state,d.talent,d.trait)>=1,requested=guaranteed?null:pill;
  const available=!requested||store.alchemy.state.inventory.break[requested]>0,effective=available?requested:null;
  const bonus=effective?BREAKTHROUGH_PILL_BONUS[PILL_QUALITIES.indexOf(effective)]:0;
- const busy=store.busy(id),ready=readyToBreakthrough(state);
- const reason=busy?'弟子任务进行中，完成后才能突破。':!ready?'修为尚未达到突破要求。':!available?'所选破境丹库存不足，请重新选择。':!canAfford?'灵石或灵草不足，补齐资源后可开始突破。':undefined;
- return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy,contentBottom,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason},top+52);
+ const busy=store.busy(id),ready=readyToBreakthrough(state),trial=store.breakthroughTrial(id);
+ const reason=busy?'弟子任务进行中，完成后才能突破。':!ready?'修为尚未达到突破要求。':trial&&!trial.cleared?trial.reason:!available?'所选破境丹库存不足，请重新选择。':!canAfford?'灵石或灵草不足，补齐资源后可开始突破。':undefined;
+ return approvedBreakthrough(d,actualHeight,realmName(state),REALM_NAMES[nextRealm(state)]+(nextRealm(state)==='immortal'?'':'初期'),state.cultivationExp,state.cultivationExpRequired,breakthroughChance(state,d.talent,d.trait,bonus),bonus,store.alchemy.state.stones,cost.stones,store.alchemy.state.herbs,cost.herbs,effective?PILL_QUALITIES.indexOf(effective)+1:0,canAfford&&available&&ready&&!busy&&!!trial?.cleared,contentBottom,{baseChance:breakthroughBaseChance(state,d.talent),insight:state.breakthroughInsightBonus,pillStocks:PILL_QUALITIES.map(q=>store.alchemy.state.inventory.break[q]),guaranteed,forced:force,reason,trial:trial??undefined},top+52);
 }
 export function breakthroughOutcomeView(result:BreakthroughOutcome,height:number,at:number,_portrait?:Element['image'],name='',topInset=0,contentBottom=height-32,now=Date.now()):Element[]{
  const elapsed=Math.max(0,now-at);

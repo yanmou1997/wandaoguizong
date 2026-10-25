@@ -5,6 +5,7 @@ import { AlchemyStore, ALCHEMY_KEY } from '../alchemy/AlchemyStore';
 import { PILL_QUALITIES, RecipeId } from '../alchemy/AlchemyData';
 import { AdventureSave, Battle, DUNGEONS, Fighter, income, initialAdventure, MAPS, overcomes, Reward, xpNeeded } from './AdventureData';
 import { WorldStorage } from './WorldStorage';
+import {breakthroughTrial} from './BreakthroughTrial';
 import {combatStats} from '../disciple/DisciplePresentation';
 import {BREAKTHROUGH_PILL_BONUS,CultivationState,initialCultivation,MAJOR_REALMS,REALM_NAMES,REALM_STAGES,realmIndex,realmLevel,realmName,stageRequirement,gainCultivation,migrateLegacyLevel,readyToBreakthrough,breakthroughChance,resolveBreakthrough,nextRealm,talentCultivationMultiplier,realmStats} from './RealmData';
 import {migrateRetiredArtifactId,SAVE_SCHEMA_VERSION} from './SaveSchema';
@@ -180,9 +181,11 @@ export class AdventureStore {
   const amount=this.cultivationGain(id,base),before=realmName(state);this.gainXp(id,base);return `${d.name} 修为 +${amount}${realmName(this.cultivation(id))!==before?' · 晋升至 '+realmName(this.cultivation(id)):''}${readyToBreakthrough(this.cultivation(id))?' · 修为已满，等待突破':''}`;
  },actionId);}
  breakthroughCost(id:string){const rank=realmIndex(this.cultivation(id).majorRealm)+1;return {stones:200*rank*rank,herbs:8*rank};}
+ breakthroughTrial(id:string){return breakthroughTrial(this.world,this.cultivation(id).majorRealm);}
  breakthrough(id:string,pillQuality?:typeof PILL_QUALITIES[number],actionId?:string):Result<{success:boolean;from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};chance:number;insight:number;insightGain:number}>{
   let outcome:{success:boolean;from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};chance:number;insight:number;insightGain:number}|undefined;
   const result=this.run(()=>{const d=this.disciples.find(id);this.require(d&&!this.busy(id),'请先选择空闲弟子。');const state=this.cultivation(id);this.require(readyToBreakthrough(state),'当前境界修为尚未达到突破要求。');
+   const trial=this.breakthroughTrial(id);this.require(trial?.cleared,trial?.reason||'当前境界无法继续突破。');
    this.require(!pillQuality||PILL_QUALITIES.includes(pillQuality),'破境丹品质无效。');const force=traitModifiers(d.trait).forceBreakthroughSuccess;this.require((!force&&breakthroughChance(state,d.talent,d.trait)<1)||!pillQuality,'当前突破必成，无需使用破境丹。');
    if(pillQuality)this.require(this.alchemy.state.inventory.break[pillQuality]>0,'所选破境丹库存不足。');const cost=this.breakthroughCost(id);this.require(this.alchemy.state.stones>=cost.stones&&this.alchemy.state.herbs>=cost.herbs,'突破材料不足。');
    const before=realmStats(state,d.talent),from=realmName(state),to=MAJOR_REALMS[realmIndex(state.majorRealm)+1],bonus=pillQuality?BREAKTHROUGH_PILL_BONUS[PILL_QUALITIES.indexOf(pillQuality)]:0,chance=breakthroughChance(state,d.talent,d.trait,bonus),priorInsight=state.breakthroughInsightBonus;

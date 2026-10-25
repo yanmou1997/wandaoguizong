@@ -12,12 +12,12 @@ export function polishUI(items:Element[],screen:string,top:number,height:number,
    else if(/^(training-progress-paper|training-status-paper|growth-target|growth-pill-)/.test(e.id))e.skin='paper';
    else if(/^(growth-back|alchemist-choose)$/.test(e.id))e.skin='jade';
   }
-  if(!landscapeModule&&screen!=='disciple'&&e.kind==='panel'&&e.action&&e.action!=='blocked'&&!e.id.startsWith('nav-')&&!e.id.startsWith('map-')&&!e.id.startsWith('approved-hit-')){
+  if(!landscapeModule&&screen!=='disciple'&&e.kind==='panel'&&e.action&&e.action!=='blocked'&&!e.id.startsWith('nav-')&&!e.id.startsWith('map-')&&!e.id.startsWith('approved-hit-')&&!e.id.startsWith('modal-help-')){
    if(main.test(e.id)&&!(screen==='home'&&e.id==='recruit')){e.gradient=UI.button.main;e.stroke=UI.colors.gold;e.strokeWidth=2;e.radius=10;}
    else if(danger.test(e.id)){e.gradient=UI.button.danger;e.stroke='#AF7770';}
    else if(/prev|next|choose|auto|training-entry/.test(e.id)&&e.id!=='home-next-action'){e.gradient=UI.button.secondary;e.stroke='#849C87';}
   }
-  if(e.kind==='text'&&e.size&&e.size<20&&!/poem|seal|pennant|role-|trait-seal|turn-|unit-|card-locked|position/.test(e.id))e.size=20;
+  if(e.kind==='text'&&e.font!=='power'&&e.size&&e.size<20&&!/poem|seal|pennant|role-|trait-seal|turn-|unit-|card-locked|position/.test(e.id))e.size=20;
   if(screen!=='disciple'&&!/^(back|sky|home-sky$|landscape$|home-foreground$|module-|modal-|toast-|picker-)/.test(e.id)&&!e.transition&&enterAt)e.transition={at:enterAt,duration:mode==='tab'?UI.motion.tab:UI.motion.push,dx:mode==='push'?18:mode==='pop'?-18:0,dy:mode==='tab'?9:0,fade:true};
  }
  const modal=items.find(e=>e.id==='modal-panel');

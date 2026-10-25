@@ -9,13 +9,13 @@ export type RosterStateFilter='全部'|'空闲'|'忙碌'|'可突破'|'游历中'
 export type RosterFilter=RosterPathFilter|RosterStateFilter;
 export type RosterSort='入门'|'境界'|'天赋'|'炼丹'|'气运'|'品质';
 export const SORTS:RosterSort[]=['入门','境界','天赋','炼丹','气运','品质'];
-export function sortedRoster(disciples:Disciple[],filter:RosterFilter,sort:RosterSort,levels:Record<string,CultivationState>={},activity:(id:string)=>ActivityState=()=>ActivityState.IDLE,pathFilter:RosterPathFilter=PATHS.includes(filter as typeof PATHS[number])?filter as RosterPathFilter:'全部',stateFilter:RosterStateFilter=['空闲','忙碌','可突破','游历中'].includes(filter)?filter as RosterStateFilter:'全部'):Disciple[]{
+export function sortedRoster(disciples:Disciple[],filter:RosterFilter,sort:RosterSort,levels:Record<string,CultivationState>={},activity:(id:string)=>ActivityState=()=>ActivityState.IDLE,pathFilter:RosterPathFilter=PATHS.includes(filter as typeof PATHS[number])?filter as RosterPathFilter:'全部',stateFilter:RosterStateFilter=['空闲','忙碌','可突破','游历中'].includes(filter)?filter as RosterStateFilter:'全部',trialCleared:(id:string)=>boolean=()=>true):Disciple[]{
   const state=(d:Disciple)=>levels[d.id]??initialCultivation();
   const key=(d:Disciple)=>sort==='境界'?realmLevel(state(d)):sort==='天赋'?d.talent:sort==='炼丹'?d.alchemy:sort==='气运'?d.luck:sort==='品质'?QUALITIES.indexOf(d.quality):-d.order;
   return disciples.filter(d=>{
     if(pathFilter!=='全部'&&d.path!==pathFilter)return false;
     const current=activity(d.id);
-    return stateFilter==='全部'||stateFilter==='空闲'&&current===ActivityState.IDLE||stateFilter==='忙碌'&&current!==ActivityState.IDLE||stateFilter==='游历中'&&current===ActivityState.EXPLORING||stateFilter==='可突破'&&current===ActivityState.IDLE&&readyToBreakthrough(state(d));
+    return stateFilter==='全部'||stateFilter==='空闲'&&current===ActivityState.IDLE||stateFilter==='忙碌'&&current!==ActivityState.IDLE||stateFilter==='游历中'&&current===ActivityState.EXPLORING||stateFilter==='可突破'&&current===ActivityState.IDLE&&readyToBreakthrough(state(d))&&trialCleared(d.id);
   }).sort((a,b)=>key(b)-key(a)||a.order-b.order);
 }
 class Builder {
@@ -24,10 +24,10 @@ class Builder {
   text(id:string,text:string,x:number,y:number,w:number,h:number,size=24,color=C.text,align:'left'|'center'='center'){this.items.push({id,kind:'text',text,x,y,w,h,size,color,align});}
   button(id:string,text:string,x:number,y:number,w:number,h:number,action:string,fill=C.jade){this.panel(id,x,y,w,h,fill,action);this.text(id+'-label',text,x,y,w,h,24,C.cream);}
 }
-export function disciplePage(disciples:Disciple[],top:number,bottom:number,filter:RosterFilter,sort:RosterSort,page:number,selected?:Disciple,info?:DetailInfo,levels:Record<string,CultivationState>={},activity:(id:string)=>ActivityState=()=>ActivityState.IDLE,height=bottom+32,pathFilter:RosterPathFilter=PATHS.includes(filter as typeof PATHS[number])?filter as RosterPathFilter:'全部',stateFilter:RosterStateFilter=['空闲','忙碌','可突破','游历中'].includes(filter)?filter as RosterStateFilter:'全部',powers:Record<string,number>={}):Element[]{
+export function disciplePage(disciples:Disciple[],top:number,bottom:number,filter:RosterFilter,sort:RosterSort,page:number,selected?:Disciple,info?:DetailInfo,levels:Record<string,CultivationState>={},activity:(id:string)=>ActivityState=()=>ActivityState.IDLE,height=bottom+32,pathFilter:RosterPathFilter=PATHS.includes(filter as typeof PATHS[number])?filter as RosterPathFilter:'全部',stateFilter:RosterStateFilter=['空闲','忙碌','可突破','游历中'].includes(filter)?filter as RosterStateFilter:'全部',powers:Record<string,number>={},trialCleared:(id:string)=>boolean=()=>true):Element[]{
   if(selected)return discipleDossier(selected,top,bottom,info,height);
-  const visibleForArt=sortedRoster(disciples,filter,sort,levels,activity,pathFilter,stateFilter);
-  return approvedRoster(visibleForArt,height,Math.max(1,Math.ceil(visibleForArt.length/4)),Math.min(page,Math.max(0,Math.ceil(visibleForArt.length/4)-1)),filter,sort,levels,activity,bottom,disciples.length,pathFilter,stateFilter,top+52,powers);
+  const visibleForArt=sortedRoster(disciples,filter,sort,levels,activity,pathFilter,stateFilter,trialCleared);
+  return approvedRoster(visibleForArt,height,Math.max(1,Math.ceil(visibleForArt.length/4)),Math.min(page,Math.max(0,Math.ceil(visibleForArt.length/4)-1)),filter,sort,levels,activity,bottom,disciples.length,pathFilter,stateFilter,top+52,powers,trialCleared);
 }
 
 export type DiscipleModal = {kind:'recruit'}|{kind:'result'|'dismiss'|'portrait'|'biography'|'options';id:string};

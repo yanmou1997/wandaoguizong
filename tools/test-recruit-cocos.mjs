@@ -30,7 +30,7 @@ try{
  assert.deepEqual(await page.evaluate(()=>({modal:reviewApp.model.modal.kind,tokens:reviewApp.model.disciples.state.tokens,count:reviewApp.model.disciples.state.disciples.length})),{modal:'result',tokens:1,count:before.count+1});
  assert.deepEqual(await page.evaluate(id=>reviewApp.model.disciples.find(id),before.d.id),before.d);await shot('result');
  await tap('view-recruited');assert.equal(await page.evaluate(()=>reviewApp.model.trainingId),before.d.id);await tap('training:back');await act('nav:disciple');
- await page.evaluate(()=>{const h=reviewApp.model;h.disciples.state.tokens=40;while(h.disciples.state.disciples.length<29)h.disciples.recruit(0);h.onChange();});await tap('recruit');await tap('confirm-recruit');await shot('capacity-result');await tap('recruit:roster');assert.equal(await page.evaluate(()=>reviewApp.model.modal),null);
+ await page.evaluate(()=>{const h=reviewApp.model;h.disciples.state.tokens=40;while(h.disciples.state.disciples.length<7){const result=h.disciples.recruit(0);if(!result.ok)throw Error(result.message);}h.onChange();});await tap('recruit');await tap('confirm-recruit');await shot('capacity-result');await tap('recruit:roster');assert.equal(await page.evaluate(()=>reviewApp.model.modal),null);
  await page.setViewportSize({width:375,height:600});await act('nav:disciple');await page.evaluate(()=>{const h=reviewApp.model;h.modal={kind:'recruit'};h.onChange();});await shot('short-full');
- assert.deepEqual(errors,[]);console.log('PASS actual Cocos recruit: zero-token state, candidate touch, confirmed selection and spend, result/cultivation navigation, 29→30 capacity return, compact screen, no runtime errors.');
+ assert.deepEqual(errors,[]);console.log('PASS actual Cocos recruit: zero-token state, candidate touch, confirmed selection and spend, result/cultivation navigation, 7→8 capacity return, compact screen, no runtime errors.');
 }finally{await browser.close();}

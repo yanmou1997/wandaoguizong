@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ try{
  await page.waitForFunction(()=>typeof System!=='undefined');
  await page.evaluate(async()=>{window.reviewCC=await System.import('cc');});
  await page.waitForFunction(()=>{const cc=window.reviewCC,find=node=>node?(node.getComponent?.('GameApp')??node.children.map(find).find(Boolean)):undefined;const app=find(cc.director.getScene());if(app?.model?.pageReady('disciple')){window.reviewApp=app;return true;}return false;},null,{timeout:60000});
+ await page.evaluate(seedDungeonClears);
  const read=()=>page.evaluate(()=>{const app=window.reviewApp,items=app.model.layout(),get=id=>items.find(item=>item.id===id);return {title:get('break-ritual-title')?.text,active:[0,1,2,3].find(i=>get('break-ritual-stage-'+i)?.fill==='#F9D684'),progress:get('break-ritual-progress')?.w,scene:get('break-scene-art')?.image,resultScene:get('success-hero-art')?.image,resultTitle:get('success-title')?.text,texture:!!app.sprites.get('breakthroughCeremony')?.texture,button:get('success-continue')?.action};});
  for(const id of ['d1','d2']){
   await page.evaluate(id=>{const h=window.reviewApp.model,d=h.disciples.find(id);h.training=false;h.breakthroughOpen=false;h.breakthroughResult=null;h.adventure.state.training[id]={majorRealm:'foundation',stage:'late',cultivationExp:5100,cultivationExpRequired:5100,cultivationOverflow:0,breakthroughInsightBonus:0};d.trait='tribulationless_body';h.alchemy.state.stones=50000;h.alchemy.state.herbs=1000;h.lockUntil=0;h.activate('detail:'+id);},id);

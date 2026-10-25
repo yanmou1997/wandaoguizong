@@ -1,0 +1,106 @@
+{
+  "version": "0.7.62",
+  "appid": "wxb140176ffc55da43",
+  "uploadedAt": "2026-10-23T05:49:03.370Z",
+  "uploadExitCode": 0,
+  "receipt": "wechat-upload-0.7.62.json",
+  "creatorVersion": "3.8.8",
+  "validationNodeVersion": "v24.22.1",
+  "sourceFileCount": 600,
+  "sourceSnapshotSha256": "4134c81101511746ff56c0e5f800ebff1615c5a659a9b206ea3582222b89e2a9",
+  "businessScriptSha256": "96df59969a0d0c13e6aa96c39aed43188c689bf3441da48cde83216556b3b87d",
+  "localPackageSize": {
+    "main": 3101435,
+    "total": 31373764,
+    "packages": [
+      {
+        "name": "internal",
+        "root": "subpackages/internal/",
+        "size": 731477
+      },
+      {
+        "name": "main",
+        "root": "subpackages/main/",
+        "size": 1175962
+      },
+      {
+        "name": "art-home",
+        "root": "subpackages/art-home/",
+        "size": 8866768
+      },
+      {
+        "name": "art-world",
+        "root": "subpackages/art-world/",
+        "size": 10654276
+      },
+      {
+        "name": "art-sprites",
+        "root": "subpackages/art-sprites/",
+        "size": 6563246
+      },
+      {
+        "name": "art-furnace",
+        "root": "subpackages/art-furnace/",
+        "size": 280600
+      }
+    ]
+  },
+  "uploadedPackageSize": {
+    "total": 31350188,
+    "packages": [
+      {
+        "name": "TOTAL",
+        "size": 31350188
+      },
+      {
+        "name": "main",
+        "size": 3085313
+      },
+      {
+        "name": "/subpackages/art-furnace/",
+        "size": 280076
+      },
+      {
+        "name": "/subpackages/art-home/",
+        "size": 8866244
+      },
+      {
+        "name": "/subpackages/art-sprites/",
+        "size": 6562722
+      },
+      {
+        "name": "/subpackages/art-world/",
+        "size": 10653752
+      },
+      {
+        "name": "/subpackages/internal/",
+        "size": 730783
+      },
+      {
+        "name": "/subpackages/main/",
+        "size": 1171298
+      }
+    ]
+  },
+  "validation": {
+    "typecheck": "passed",
+    "regressionModules": 53,
+    "regression": "All modules passed; the outdated disciple readiness fixture was corrected, rechecked, then remaining modules completed.",
+    "bundles": "passed",
+    "firstScreenWebGL": "passed",
+    "javascriptSyntax": "passed",
+    "sourceAndPackageHashesBeforeUpload": "matched"
+  },
+  "logs": [
+    "temp/logs/typecheck-0.7.62.log",
+    "temp/logs/regression-0.7.62.log",
+    "temp/logs/regression-0.7.62-continuation.log",
+    "temp/logs/creator-wechat-0.7.62.stdout.log",
+    "temp/logs/wechat-optimize-0.7.62.log",
+    "temp/logs/wechat-prepare-0.7.62.log",
+    "temp/logs/wechat-verify-0.7.62.log",
+    "temp/logs/wechat-startup-0.7.62.log",
+    "temp/logs/wechat-upload-0.7.62.log"
+  ],
+  "verificationArchive": "temp/release-verification-0.7.62"
+}

@@ -2,7 +2,8 @@ import {Element} from '../ui/HomeView';
 import {Disciple,TRAITS} from './DiscipleData';
 import {DetailInfo,combatPower,combatStats} from './DisciplePresentation';
 import {CultivationPage} from './CultivationPage';
-import {flamePower,ink,jade,muted,portrait} from './DiscipleTheme';
+import {ink,jade,muted,portrait} from './DiscipleTheme';
+import {combatPowerBadge} from '../ui/CombatPowerBadge';
 import {realmName} from '../progression/RealmData';
 import {artifactDefinition,artifactDescriptions,artifactArtCrop,qualityIndex,ARTIFACT_QUALITIES,ARTIFACT_QUALITY_NAMES} from '../progression/ArtifactData';
 import {EquipmentSlot,EquipmentItem,EQUIPMENT_SLOTS,createEquipmentLoadout,equipmentDefinition,equipmentPercent,equipmentStats,equipmentUpgradeCost,equipmentBreakthroughCost} from '../progression/EquipmentData';
@@ -27,23 +28,24 @@ export function approvedDetail(d:Disciple,height:number,stats:DossierStats,conte
  const bonuses=stats.equipmentBonuses??equipmentStats(loadout,base),realm=realmName(stats.cultivation);
  const totalHp=stats.equipment?stats.maxHp:stats.maxHp+bonuses.bonusHp,totalAttack=stats.equipment?stats.attack:stats.attack+bonuses.bonusAttack;
  p.header('弟子详情','roster');
+ p.tag('detail-attribute-help','属性说明 ›',535,90,180,34,'paper',23);p.items.find(e=>e.id==='detail-attribute-help')!.action='help:open:attributes';
  p.panel('detail-identity-mist',53,126,641,164,'#F7F5DE66',undefined,80);
  p.seal('detail-portrait-seal',151,206,214,true);
  p.image('detail-portrait',portrait(d),77,132,148,148,{crop:{x:.04,y:.005,w:.59,h:.39},fit:'cover',clipShape:'ellipse'});
  p.panel('detail-portrait-rim',76,131,150,150,'#FFFFFF00','#E9D59C',75);
  p.quality('detail-disciple-grade',d.quality,222,144,41,90,true);
  p.tag('detail-path',d.path,89,274,129,34,'jade',24);
- p.text('detail-name',d.name,280,128,250,81,d.name.length>3?55:66,ink,'left');
- flamePower(p,'detail-power',stats.power??combatPower({attack:totalAttack,maxHp:totalHp}),485,171,158,39,28,'detail-power-label');
- p.rule('detail-name-cloud-rule',283,213,314);
- p.tag('detail-realm',realm,302,225,246,37,'paper',25);
- p.tag('detail-trait',TRAITS[d.trait].name,313,271,213,32,'paper',22);
+ p.text('detail-name',d.name,280,128,348,65,Math.min(58,336/d.name.length),ink,'left');
+ p.tag('detail-realm',realm,280,202,165,33,'paper',23);
+ p.tag('detail-trait',TRAITS[d.trait].name,456,202,173,33,'paper',22);
+ p.items.push(...combatPowerBadge('detail-power',stats.power??combatPower({attack:totalAttack,maxHp:totalHp}),280,246,294,58,{valueId:'detail-power-label'}));
+ p.items.find(e=>e.id==='detail-trait')!.action='help:open:attributes:1';
  const status=stats.status==='宗门待命'||stats.status==='空闲'?'空闲':/主炉|炼丹/.test(stats.status)?'主炉中':/游历|探索/.test(stats.status)?'游历中':/副本|秘境/.test(stats.status)?'试炼中':'任务中';
  p.quality('detail-state-hanging','凡品',643,130,44,104,true);
  p.items.find(e=>e.id==='detail-state-hanging-label')!.text=status.split('').join('\n');
  p.items.find(e=>e.id==='detail-state-hanging-label')!.size=22;
  p.items.find(e=>e.id==='detail-state-hanging')!.fill=jade;
- carvedAction(p,'detail-dismiss','遣散弟子',537,255,182,50,'dismiss:'+d.id,true);
+ carvedAction(p,'detail-dismiss','遣散',588,255,131,50,'dismiss:'+d.id,true);
  for(const [id,label,x] of [['detail-prev','‹',12],['detail-next','›',699]] as const){
   p.tag(id,label,x,196,39,51,'jade',34);p.items.find(e=>e.id===id)!.action=id;
   if((stats.count??2)<=1)p.items.find(e=>e.id===id)!.disabled=true;
@@ -51,13 +53,14 @@ export function approvedDetail(d:Disciple,height:number,stats:DossierStats,conte
  (['talent','alchemy','luck'] as const).forEach((kind,i)=>{
   const x=49+i*236;
   p.panel('detail-aptitude-cloud-'+i,x,339,216,47,'#FFFBE5B0',undefined,24);
+  p.panel('detail-aptitude-help-'+i,x,309,216,79,'#FFFFFF00',undefined,0,'help:open:attributes:'+(i===2?1:0));
   attributeArt(p,'detail-aptitude-art-'+i,kind,x-6,307,100);
-  p.text('detail-aptitude-label-'+i,['天赋','炼丹','气运'][i],x+94,319,106,30,25,ink,'left');
+  p.text('detail-aptitude-label-'+i,['天赋 ?','炼丹 ?','气运 ?'][i],x+94,319,106,30,25,ink,'left');
   p.text('detail-aptitude-value-'+i,String([d.talent,d.alchemy,d.luck][i]),x+94,349,106,39,33,ink,'left');
  });
  for(const [i,kind,value,bonus] of [[0,'hp',totalHp,bonuses.bonusHp],[1,'attack',totalAttack,bonuses.bonusAttack]] as const){
   const x=22+i*358;
-  p.panel('detail-combat-plaque-'+i,x,404,348,70,'#174B44F0','#CDAE67',19);
+  p.panel('detail-combat-plaque-'+i,x,404,348,70,'#174B44F0','#CDAE67',19,'help:open:attributes:2');
   p.panel('detail-combat-edge-'+i,x+4,408,340,62,'#FFFFFF00','#E9D7A0',16);
   attributeArt(p,'detail-combat-art-'+i,kind,x+8,394,83);
   p.text('detail-combat-value-'+i,(i?'攻击 ':'生命 ')+value,x+96,408,244,33,29,'#FFF4D4','left');

@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -13,6 +14,8 @@ const reveal=()=>page.evaluate(()=>{home.breakthroughAt=Date.now()-4400;home.loc
 const state=()=>page.evaluate(()=>({screen:home.screen,training:home.training,modal:home.modal?.title??null,ids:home.layout().map(e=>e.id)}));
 try{
  await page.goto('http://127.0.0.1:4173/?full');await page.waitForSelector('html[data-ready="true"]');
+ await page.locator('button[data-id="modal-help-close"]').click();await page.waitForFunction(()=>Date.now()>=home.lockUntil);
+ await page.evaluate(seedDungeonClears);
  for(let cycle=0;cycle<20;cycle++){
   for(const action of ['nav:alchemy','nav:exploration','nav:disciple','training:open','training:back','nav:dungeon','nav:home']){await act(action);await page.evaluate(()=>new Promise(requestAnimationFrame));const s=await state(),duplicates=s.ids.filter((id,i)=>s.ids.indexOf(id)!==i);assert.equal(duplicates.length,0,`duplicate element ID at ${action}: ${duplicates}`);}
   assert.equal((await state()).screen,'home');

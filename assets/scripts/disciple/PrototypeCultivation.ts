@@ -2,8 +2,8 @@ import {Element} from '../ui/HomeView';
 import {Disciple} from './DiscipleData';
 import {ink,jade,gold,lightGold,muted} from './DiscipleTheme';
 import {CultivationPage} from './CultivationPage';
-export interface TrainingDisplay {busyLabel?:string;immortal?:boolean;overflow?:number}
-export interface BreakthroughDisplay {baseChance:number;insight:number;pillStocks:number[];guaranteed:boolean;forced:boolean;reason?:string}
+export interface TrainingDisplay {busyLabel?:string;immortal?:boolean;overflow?:number;trialNote?:string}
+export interface BreakthroughDisplay {baseChance:number;insight:number;pillStocks:number[];guaranteed:boolean;forced:boolean;reason?:string;trial?:{name:string;realm:string;cleared:boolean}}
 const percent=(value:number)=>Math.round(value*100)+'%';
 const BREAKTHROUGH_LAYERS:NonNullable<Element['layer']>[]=['SceneBackground','Portrait','PortraitAmbientFX','ContentBackground','ContentText','FunctionalUI','Decoration','TransitionFX','SystemSafeArea'];
 function breakthroughLayer(e:Element):NonNullable<Element['layer']>{
@@ -31,13 +31,13 @@ export function approvedTraining(d:Disciple,height:number,realm:string,xp:number
  p.text('training-progress-value',display.immortal?'道成飞升':xp+' / '+required,209,720,450,43,32,ink,'left');
  p.bar('training-progress',98,784,560,22,display.immortal?1:xp/Math.max(1,required));
  p.diamond('training-progress-gem',95+544*Math.min(1,xp/Math.max(1,required)),783,24,'#E2BC68');
- p.text('training-tip',busy?d.name+(display.busyLabel??'任务进行中'):display.immortal?'大道已成，静观山海。':ready?'修为已满，可破境问道。':'道阻且长，行则将至。',80,824,591,32,22,muted);
+ p.text('training-tip',busy?d.name+(display.busyLabel??'任务进行中'):display.immortal?'大道已成，静观山海。':display.trialNote??(ready?'修为已满，可破境问道。':'道阻且长，行则将至。'),80,824,591,32,22,muted);
  p.heading('training-resource-title','修行资源',66,868,612);
  p.panel('training-resource-box',61,924,628,88,'#FFFFFF00');
  [0,1].forEach(i=>{const x=61+i*321;p.panel('training-resource-card-'+i,x,924,307,88,'#FFFFFF00',undefined,0,i?'training:alchemy':'training:resources');p.image(i?'training-pill-icon':'training-stone-icon','alchemyItems',x+18,939,61,61,{crop:{x:i?.5:0,y:i?.2:0,w:.25,h:.2},fit:'contain'});p.text('training-resource-caption-'+i,i?'聚气丹':'灵石',x+95,931,173,28,21,ink,'left');p.text(i?'training-pills':'training-stones',String(i?pills:stones),x+95,962,173,37,30,ink,'left');});
  if(busy){p.button('training-view-task','查看任务',35,1047,327,110,'training:task');p.button('training-change','更换弟子',387,1047,327,110,'training:choose','gold');}
  else if(display.immortal)p.button('training-change','择选同门 · 继续培养',80,1047,590,110,'training:choose');
- else if(ready)p.button('breakthrough-open','破境问道',80,1047,590,110,'breakthrough:open','gold',42);
+ else if(ready)p.button('breakthrough-open',display.trialNote?'查看突破条件':'破境问道',80,1047,590,110,'breakthrough:open','gold',42);
  else{
    p.button('train-stone',stones>=100?'打坐修行':'灵石不足',35,1047,327,110,stones>=100?'train:stone':'training:stones','jade',33);
    p.button('train-pill',pills?'服用1颗':'前往炼丹',387,1047,327,110,pills?'train:pill':'training:alchemy','gold',33);
@@ -57,11 +57,16 @@ export function approvedBreakthrough(d:Disciple,height:number,from:string,to:str
  p.tag('break-name-plaque',d.name.split('').join('\n'),47,146,70,243,'jade',34);p.items[p.items.length-1].lineHeight=43;
  p.text('break-vertical-title','破\n境\n问\n道',630,168,83,315,63,ink);p.items[p.items.length-1].lineHeight=76;
  p.paper('break-paper',28,600,694,162);
- p.text('break-current-caption','当前境界',108,608,212,30,22,ink);p.text('break-target-caption','目标境界',432,608,212,30,22,ink);
- p.tag('break-current',from,100,643,228,44,'jade',27);p.tag('break-target',to,427,643,228,44,'gold',27);
- p.text('break-arrow','»',343,641,65,48,43,'#B58B39');
- p.text('break-requirement','修为条件 '+xp+' / '+required+' · '+(xp>=required?'已达瓶颈':'尚未达成'),87,695,576,31,22,ink);
- p.bar('break-progress',126,736,498,13,xp/Math.max(1,required));
+ p.text('break-current-caption','当前境界',108,605,212,28,22,ink);p.text('break-target-caption','目标境界',432,605,212,28,22,ink);
+ p.tag('break-current',from,100,635,228,40,'jade',27);p.tag('break-target',to,427,635,228,40,'gold',27);
+ p.text('break-arrow','»',343,633,65,44,43,'#B58B39');
+ p.text('break-requirement','修为条件 '+xp+' / '+required+' · '+(xp>=required?'已达瓶颈':'尚未达成'),87,679,576,26,22,ink);
+ p.bar('break-progress',126,710,498,9,xp/Math.max(1,required));
+ if(display.trial){
+  const trial=display.trial,label=trial.cleared?'宗门已通关 '+trial.name+'（'+trial.realm+'）':'需通关 '+trial.name+'（'+trial.realm+'） · 前往 ›';
+  p.tag('break-trial',label,65,725,620,30,trial.cleared?'jade':'paper',21);
+  if(!trial.cleared)p.items.find(e=>e.id==='break-trial')!.action='breakthrough:trial';
+ }
  p.image('break-chance-panel','rosterJade',28,770,694,170,{fit:'stretch',crop:{x:0,y:.1,w:1,h:.8}});
  // Reserve a fixed central column for the chance ring. Source labels stay in
  // the two outer columns, clear of the ring artwork and its glow.

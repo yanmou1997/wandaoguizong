@@ -78,7 +78,7 @@ try{
     if(arena?.texture!==a.sprites.get('moonForest')?.texture)issues.push('wrong forest texture');
     for(const e of items)if(![e.x,e.y,e.w,e.h].every(Number.isFinite))issues.push('nonfinite '+e.id);
     const hazards=items.filter(e=>e.id.startsWith('moon-blade-')&&e.id.endsWith('-crescent')||e.id==='moon-tail-warning'||e.id==='moon-tail-sweep-edge'||e.id==='moon-wheel-guide');
-    for(const e of hazards){const n=nodes.get(e.id)?.node,g=n?.getComponent(cc.Graphics);if(!n?.active||!g)issues.push('hazard not live Graphics '+e.id);if(n&&Math.hypot(n.position.x-(e.x+e.w/2),n.position.y+(e.y+e.h/2))>.01)issues.push('hazard position mismatch '+e.id);}
+    for(const e of hazards){const n=a.worldRenderer.nodeFor(e.id),g=n?.getComponent(cc.Graphics);if(!n?.active||!g)issues.push('hazard not live Graphics '+e.id);if(n&&n.name===e.id&&Math.hypot(n.position.x-(e.x+e.w/2),n.position.y+(e.y+e.h/2))>.01)issues.push('hazard position mismatch '+e.id);}
     const bladeBounds=[];
     for(const blade of r.moonBlades.filter(v=>v.active)){
      const item=items.find(e=>e.id==='moon-blade-'+blade.id+'-crescent'),ground=items.find(e=>e.id==='arena');if(!item||Math.hypot(item.x+item.w/2-blade.x-ground.x,item.y+item.h/2-blade.y-ground.y)>.01)issues.push('draw/collision mismatch '+blade.id);

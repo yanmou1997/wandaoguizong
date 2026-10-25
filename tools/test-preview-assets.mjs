@@ -11,10 +11,11 @@ try{
  page.on('console',message=>{if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());});
  const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
  paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control'].map(name=>`home/ui/roster/${name}.png`));
- paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png','home/alchemy/alchemy-flame-v2.png');
+ paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png','home/alchemy/alchemy-flame-v2.png','home/ui/power-flame-b.png','home/fonts/power-gold.png');
  for(const view of ['','?view=disciple','?disciple=d1','?view=training']){
   await page.goto('http://127.0.0.1:4173/'+view,{waitUntil:'networkidle'});
   await page.waitForSelector('html[data-ready="true"]');
+  if(await page.locator('button[data-id="modal-help-close"]').count()){await page.locator('button[data-id="modal-help-close"]').click();await page.waitForFunction(()=>Date.now()>=home.lockUntil);}
   const loaded=await page.evaluate(async paths=>Promise.all(paths.map(path=>new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({path,width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>resolve({path,width:0,height:0});image.src='/assets/gameplay-art/'+path;}))),paths);
   assert.ok(loaded.every(image=>image.width>0&&image.height>0),JSON.stringify(loaded));
   assert.ok(await page.evaluate(()=>home.layout().some(item=>item.kind==='image'&&(['sect','guide'].includes(item.image)||/^disciplePortrait\d+$/.test(item.image)))),view);
@@ -33,7 +34,8 @@ try{
  const attributeArt=['rosterTalent','rosterAlchemy','rosterFortune'];
  for(let i=0;i<4;i++){
   for(let j=0;j<3;j++)assert.equal(roster.find(item=>item.id===`roster-stat-icon-${i}-${j}`)?.image,attributeArt[j],'each roster attribute uses its illustrated emblem');
-  for(let j=0;j<3;j++)assert.equal(roster.find(item=>item.id===`roster-power-${i}-flame-${j}`)?.image,'alchemyFlame','flames must run across the combat power text');
+  assert.equal(roster.find(item=>item.id===`roster-power-${i}-art`)?.image,'powerFlame','each disciple has the approved red-gold flame');
+  assert.ok(!roster.some(item=>item.id.startsWith(`roster-power-${i}`)&&item.motion),'power displays have no moving layers');
  }
  assert.ok(await page.evaluate(()=>document.fonts.check('24px QingyunRosterText')),'embedded roster font should load on mobile without system KaiTi');
  checkNavigation(roster);

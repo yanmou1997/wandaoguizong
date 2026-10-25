@@ -1,0 +1,46 @@
+Use case: precise screenshot compositing / in-game ui-mockup.
+Create a NEW sword-cultivator ACTIVE-SKILL visual prototype for the EXISTING Chinese mobile game 青云仙宗. The chosen direction is "仙气剑阵：编队层次明显、青白流光更强" — elegant celestial sword formations with clearly layered ranks and stronger jade-white flowing light. Make this a persuasive, polished GAMEPLAY screenshot edit that could actually be implemented in this 2D game. No concept painting.
+
+INPUTS:
+Image 1: exact edit target for 万剑出匣 (ordinary grass-and-stone battlefield).
+Image 2: exact edit target for 斩仙 (circular cliff arena, white-maned dark tiger).
+Use ONLY these two sword-cultivator screenshots. No other classes or skills.
+
+LAYOUT:
+One nearly square image, target 1536 x 1456. Two complete portrait gameplay screenshots SIDE BY SIDE with exact 750:1334 aspect ratio, 12px quiet dark-teal gutter, tiny straight headers. The two game captures occupy almost the entire sheet. Header exact: "剑修主动技能 · 仙气剑阵".
+Above left screenshot: "万剑出匣". Above right: "斩仙".
+Small footer: "实战视觉原型 V2".
+No ornate gold frame, no explanatory cards, no close-up beauty-render weapon, no decorative merchandise.
+
+CRITICAL: EDIT THE SUPPLIED SCREENSHOTS; DO NOT RECOMPOSE THEM.
+Keep the original full terrain, camera position, actual small sprite artwork, player and monster size and coordinates. Keep all original top HUD, boss bar, side upgrade icons, bottom-left joystick and bottom-center skill button. Do not enlarge the player to show off the art.
+In both original 750x1334 screens the player's visible body occupies approximately x=328..425, y=578..692; KEEP THIS EXACT BOX. The hero stays around the MIDDLE of the screen, with nearly half the screen of original map below the hero. Never move the hero into the bottom third.
+Left: preserve upper wolves at about (285,400) and (610,355), bear at (540,500), lower wolves at (120,835) and (610,875).
+Right: preserve the tiger, original 330px-wide silhouette, head at roughly (500,390), front paws at (500,510), player at original middle location.
+Use the source's existing painted 2D textures and character sprites, not newly drawn handsome larger characters. No illustration-style restaging. Add VFX only.
+
+NEW DESIGN LANGUAGE:
+Light, flowing, layered celadon-white SWORD ARRAYS. Silver-white physical jian blades with a visible steel silhouette, teal spine, very small pale-gold guard, dark narrow contour. Color emphasis icy white > pale cyan > jade, only small gold accents. Strong luminous white core with controlled cyan feathering; clear separation between bright front rank and faint cool back rank. Flow and gaps, not a solid blue mass. A few tiny dispersed spark points and small wisps, no fireworks. The strongest light occurs along blade edges and at impact. Terrain, faces, and enemy silhouettes remain visible.
+
+LEFT — 万剑出匣: EXPANDING FORMATION AND OUTGOING VOLLEYS
+Redesign it as an organized celestial sword formation, NOT a prop treasure chest spraying loose swords radially.
+Show an open wing-like formation sweeping behind and above the original player, contained around original pixels x=200..490, y=420..670.
+TWO readable layered crescent ranks: 5 slender semi-translucent swords in the rear upper rank, 5 bright silver swords in the lower/front rank. Each sword is about 65–85 original pixels long (0.6–0.75 original hero height), narrow and elegant. Ranks have consistent spacing and a clear gap between them. Most sword tips face upward / upper-right toward the enemies; never a closed circular shield around the hero.
+Six physical swords of the leading wave have already LEFT these ranks, arrayed along TWO gracefully bending outgoing lanes toward the bear and upper-right wolf, at different flight distances. Keep their actual steel blades visible at the front. Short bright white-cyan comet wakes taper and fade behind each hilt, with visibly separate gaps between projectiles. Subtle curved pale-cyan afterimage arcs describe the formation's flow but are open and interrupted, NOT continuous lasers attached to the caster.
+A small, crisp white cutting spark appears at the bear's edge where the leading sword touches. Preserve the bear body.
+The array feels like a disciplined school of real swords streaming forward, with depth from different opacity and scale. Keep the player's face, chest, arms and feet unobscured. Do not render any physical sword box, palace, platform or giant floating artifact.
+At a glance: ordered multi-sword burst, airy layered array, swift sweeping flow.
+
+RIGHT — 斩仙: CONVERGING FORMATION AND SINGLE DESCENDING CUT
+Make it unmistakably different: a tight focused array gathers onto ONE master sword at the tiger's front-left flank, no broad swarm and no giant decorative pendant.
+A true elegant Jian sword, 215–250 original pixels long (about 2 original hero heights), narrow solid silver-white blade, teal central groove, small jade/gold crossguard. Tilt its axis about 18 degrees from vertical, with hilt upper-left and sharp point down-right at the boss's near front paw. Keep the tiger face and most torso uncovered. Sword must look like a weapon, not the inventory token, tassel, logo, or beam.
+FOUR much fainter slender sword afterimages converge close beside its upper half, forming a tight symmetrical V / spearhead formation. Keep clear gaps. These are subordinate spectral silhouettes, not additional equal heavy swords.
+A crescent of pale-cyan flowing energy hugs the main blade edge and peels off into two short soft wisps. At contact, one sharp white cut and a narrow cyan crescent expand sideways briefly, just 0.8–1.1 hero heights wide. A thin broken jade-white elliptical targeting trace lies under that one impact, with ground showing through. Tiny 3–5 white shards only. No rocks, no earthquake, no golden crater.
+All of the actual strike stays inside the arena and below the boss health HUD. No huge heavenly pillar, no opaque smoke, no massive full-floor rune circle. Player remains where the actual screenshot places him.
+At a glance: a compact sword formation converges, one silver-white master sword cleaves, precise concentrated finishing blow.
+
+UI:
+Keep the existing buttons and all their positions. Show existing 万剑出匣 button gently cyan-edged with small cooldown "47秒", existing 斩仙 button "45秒". No new hotbar, controls or big ability callouts over gameplay.
+
+FINAL CHECK:
+Only two sword skills. Real original game camera and actor scale. Layered formations visibly stronger than ordinary attack, with open space and flowing white/cyan light. Full HUD and gameplay area intact. This is a fresh redesign; avoid a blue-and-gold chest hovering beside the player, gold engraved talisman blades, scattered starburst swords, busy particles, or effects occupying the full screen. Do not replace the scene with concept art.

@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ try{
   page.on('pageerror',error=>failures.push(`${width}x${height}: ${error.message}`));
   await page.goto('http://127.0.0.1:4173/?full=1&capsule=1&view=disciple');
   await page.waitForSelector('html[data-ready="true"]');
+  await page.evaluate(seedDungeonClears);
   await page.evaluate(()=>{
    const h=window.home;h.adventure.state.training.d2={majorRealm:'nascent_soul',stage:'late',cultivationExp:10500,cultivationExpRequired:10500,cultivationOverflow:0,breakthroughInsightBonus:.05};
    h.alchemy.state.stones=36053;h.alchemy.state.herbs=644;h.alchemy.state.inventory.break.良品=1;

@@ -1,4 +1,5 @@
 import {AdventureStore} from '../progression/AdventureStore';
+import {ROGUE_SAVE_KEY as KEY} from '../progression/BreakthroughTrial';
 import {RecipeId,PillQuality,PILL_QUALITIES,CULTIVATION_PILLS,DUNGEON_PILLS} from '../alchemy/AlchemyData';
 import {CombatSnapshot} from './RogueData';
 import {artifactDefinition} from '../progression/ArtifactData';
@@ -10,12 +11,11 @@ export interface Growth {bonusAttack:number;bonusHp:number;uses:Record<string,nu
 export interface Loadout {growth:Growth;equipment?:EquipmentLoadout}
 export interface Carry {id:RecipeId;quality:PillQuality;count:number}
 interface RogueSave {version:3;profiles:Record<string,Loadout>;clears:number;clearedDungeons?:Partial<Record<DungeonId,number>>;serial:number;pending:{id:number;discipleId:string;carry:Carry[];dungeonId?:DungeonId}|null}
-const KEY='qingyun.rogue.v1';
 export class RogueStore {
  state:RogueSave={version:3,profiles:{},clears:0,serial:1,pending:null};notice='';migrated=false;
  constructor(public adventure:AdventureStore){
   try{const raw=adventure.world.getItem(KEY);if(raw){
-   const old=JSON.parse(raw),s=old.version===1||old.version===2?{version:3,profiles:Object.fromEntries(Object.entries(old.profiles??{}).map(([id,p]:[string,any])=>[id,{growth:p.growth}])),clears:old.clears,serial:old.serial,pending:old.pending}:old;
+   const old=JSON.parse(raw),s=old.version===1||old.version===2?{version:3,profiles:Object.fromEntries(Object.entries(old.profiles??{}).map(([id,p]:[string,any])=>[id,{growth:p.growth}])),clears:old.clears,clearedDungeons:old.clearedDungeons,serial:old.serial,pending:old.pending}:old;
    // A running fight is never restored from cached combat stats. Keep only the
    // settlement receipt so its remaining pills can still be recovered once.
    if(s?.version===3){

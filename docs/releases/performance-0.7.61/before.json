@@ -1,0 +1,392 @@
+{
+  "tag": "before",
+  "rounds": [
+    {
+      "label": "sword",
+      "warm": {
+        "heap": 73725978,
+        "gpu": {
+          "bufferSize": 39293272,
+          "textureSize": 422354376
+        },
+        "drawCalls": 723,
+        "kills": 167,
+        "time": 6.050999999999988,
+        "activeEnemies": 64,
+        "dead": 40,
+        "pools": [
+          64,
+          240,
+          180,
+          96
+        ],
+        "nodes": 676,
+        "idle": {
+          "panel": 79,
+          "image": 0,
+          "text": 29
+        },
+        "frames": 19,
+        "colors": 52
+      },
+      "windows": [
+        {
+          "stats": {
+            "worldMs": 1.9944785271137038,
+            "drawMs": 25.249079754838913,
+            "elements": 73330,
+            "maxElements": 794,
+            "frames": 163,
+            "drawCalls": 82842,
+            "reorder": 46886,
+            "reorderMs": 1122.9999999031425,
+            "resize": 13000,
+            "resizeMs": 85.09999994933605,
+            "clear": 4690,
+            "clearMs": 248.39999994635582,
+            "fps": 23.30735683133842,
+            "p95ms": 66.70000000000073,
+            "avgElements": 449.8773006134969,
+            "avgDrawCalls": 508.23312883435585,
+            "resizePerFrame": 79.75460122699387,
+            "clearPerFrame": 28.773006134969325,
+            "reorderPerFrame": 287.6441717791411
+          },
+          "snapshot": {
+            "heap": 68118693,
+            "gpu": {
+              "bufferSize": 38950416,
+              "textureSize": 422234184
+            },
+            "drawCalls": 513,
+            "kills": 367,
+            "time": 12.724000000000023,
+            "activeEnemies": 64,
+            "dead": 40,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 452,
+            "idle": {
+              "panel": 204,
+              "image": 24,
+              "text": 6
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        },
+        {
+          "stats": {
+            "worldMs": 0.72048192771982,
+            "drawMs": 25.851204819304037,
+            "elements": 73997,
+            "maxElements": 749,
+            "frames": 166,
+            "drawCalls": 85449,
+            "reorder": 50887,
+            "reorderMs": 1352.6999998539686,
+            "resize": 13134,
+            "resizeMs": 99.99999999254942,
+            "clear": 4747,
+            "clearMs": 263.0999999344349,
+            "fps": 23.60502815540003,
+            "p95ms": 66.59999999999854,
+            "avgElements": 445.76506024096386,
+            "avgDrawCalls": 514.7530120481928,
+            "resizePerFrame": 79.12048192771084,
+            "clearPerFrame": 28.596385542168676,
+            "reorderPerFrame": 306.54819277108436
+          },
+          "snapshot": {
+            "heap": 65192815,
+            "gpu": {
+              "bufferSize": 38996160,
+              "textureSize": 422213880
+            },
+            "drawCalls": 392,
+            "kills": 527,
+            "time": 19.497000000000067,
+            "activeEnemies": 40,
+            "dead": 0,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 362,
+            "idle": {
+              "panel": 217,
+              "image": 24,
+              "text": 25
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        },
+        {
+          "stats": {
+            "worldMs": 1.2198863639072939,
+            "drawMs": 23.814204545649275,
+            "elements": 78970,
+            "maxElements": 781,
+            "frames": 176,
+            "drawCalls": 89356,
+            "resize": 14013,
+            "resizeMs": 19.999999947845936,
+            "reorder": 49011,
+            "reorderMs": 1193.799999922514,
+            "clear": 4998,
+            "clearMs": 203.00000000745058,
+            "fps": 25.053024156250387,
+            "p95ms": 61.10000000000218,
+            "avgElements": 448.6931818181818,
+            "avgDrawCalls": 507.70454545454544,
+            "resizePerFrame": 79.61931818181819,
+            "clearPerFrame": 28.397727272727273,
+            "reorderPerFrame": 278.47159090909093
+          },
+          "snapshot": {
+            "heap": 65298698,
+            "gpu": {
+              "bufferSize": 38603968,
+              "textureSize": 422324520
+            },
+            "drawCalls": 583,
+            "kills": 731,
+            "time": 26.398000000000106,
+            "activeEnemies": 41,
+            "dead": 1,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 528,
+            "idle": {
+              "panel": 29,
+              "image": 24,
+              "text": 8
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        }
+      ],
+      "released": {
+        "heap": 34033524,
+        "gpu": {
+          "bufferSize": 61717044,
+          "textureSize": 421896672
+        },
+        "drawCalls": 151,
+        "pools": [],
+        "idle": null
+      }
+    },
+    {
+      "label": "scholar",
+      "warm": {
+        "heap": 73292506,
+        "gpu": {
+          "bufferSize": 36594912,
+          "textureSize": 422319624
+        },
+        "drawCalls": 693,
+        "kills": 162,
+        "time": 5.531999999999991,
+        "activeEnemies": 64,
+        "dead": 40,
+        "pools": [
+          64,
+          240,
+          180,
+          96
+        ],
+        "nodes": 809,
+        "idle": {
+          "panel": 82,
+          "image": 35,
+          "text": 5
+        },
+        "frames": 19,
+        "colors": 52
+      },
+      "windows": [
+        {
+          "stats": {
+            "worldMs": 1.2572916668529313,
+            "drawMs": 53.54062499967404,
+            "elements": 77701,
+            "maxElements": 1074,
+            "frames": 96,
+            "drawCalls": 74295,
+            "resize": 28776,
+            "resizeMs": 73.80000000447035,
+            "reorder": 47444,
+            "reorderMs": 2221.1999999433756,
+            "clear": 6606,
+            "clearMs": 241.2000000104308,
+            "fps": 13.723107712106488,
+            "p95ms": 105.5,
+            "avgElements": 809.3854166666666,
+            "avgDrawCalls": 773.90625,
+            "resizePerFrame": 299.75,
+            "clearPerFrame": 68.8125,
+            "reorderPerFrame": 494.2083333333333
+          },
+          "snapshot": {
+            "heap": 91638422,
+            "gpu": {
+              "bufferSize": 37875276,
+              "textureSize": 422313528
+            },
+            "drawCalls": 899,
+            "kills": 365,
+            "time": 10.514000000000019,
+            "activeEnemies": 64,
+            "dead": 40,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 954,
+            "idle": {
+              "panel": 85,
+              "image": 38,
+              "text": 0
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        },
+        {
+          "stats": {
+            "worldMs": 2.64827586188056,
+            "drawMs": 56.803448276187495,
+            "elements": 77999,
+            "maxElements": 1179,
+            "frames": 87,
+            "drawCalls": 74052,
+            "resize": 29259,
+            "resizeMs": 21.999999970197678,
+            "clear": 6053,
+            "clearMs": 118.8999999538064,
+            "reorder": 49460,
+            "reorderMs": 2313.400000013411,
+            "fps": 12.422182877379997,
+            "p95ms": 116.80000000000291,
+            "avgElements": 896.5402298850574,
+            "avgDrawCalls": 851.1724137931035,
+            "resizePerFrame": 336.3103448275862,
+            "clearPerFrame": 69.57471264367815,
+            "reorderPerFrame": 568.5057471264367
+          },
+          "snapshot": {
+            "heap": 76798334,
+            "gpu": {
+              "bufferSize": 38290008,
+              "textureSize": 422359624
+            },
+            "drawCalls": 984,
+            "kills": 565,
+            "time": 15.064000000000084,
+            "activeEnemies": 64,
+            "dead": 40,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 975,
+            "idle": {
+              "panel": 64,
+              "image": 35,
+              "text": 12
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        },
+        {
+          "stats": {
+            "worldMs": 3.090109890306389,
+            "drawMs": 54.0725274720526,
+            "elements": 74779,
+            "maxElements": 1084,
+            "frames": 91,
+            "drawCalls": 71740,
+            "resize": 28986,
+            "resizeMs": 155.30000003427267,
+            "reorder": 46050,
+            "reorderMs": 2282.3000000417233,
+            "clear": 5810,
+            "clearMs": 208.60000005364418,
+            "fps": 13.008920402561762,
+            "p95ms": 100.09999999999854,
+            "avgElements": 821.7472527472528,
+            "avgDrawCalls": 788.3516483516484,
+            "resizePerFrame": 318.5274725274725,
+            "clearPerFrame": 63.84615384615385,
+            "reorderPerFrame": 506.04395604395603
+          },
+          "snapshot": {
+            "heap": 91768691,
+            "gpu": {
+              "bufferSize": 37741400,
+              "textureSize": 422431904
+            },
+            "drawCalls": 653,
+            "kills": 765,
+            "time": 19.73800000000015,
+            "activeEnemies": 64,
+            "dead": 40,
+            "pools": [
+              64,
+              240,
+              180,
+              96
+            ],
+            "nodes": 796,
+            "idle": {
+              "panel": 105,
+              "image": 66,
+              "text": 24
+            },
+            "frames": 19,
+            "colors": 52
+          }
+        }
+      ],
+      "released": {
+        "heap": 34995756,
+        "gpu": {
+          "bufferSize": 61748136,
+          "textureSize": 421896672
+        },
+        "drawCalls": 151,
+        "pools": [],
+        "idle": null
+      }
+    }
+  ],
+  "errors": [],
+  "initial": {
+    "heap": 25751809,
+    "gpu": {
+      "bufferSize": 30864240,
+      "textureSize": 421538936
+    },
+    "drawCalls": 149,
+    "pools": [],
+    "idle": null
+  }
+}

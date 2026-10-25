@@ -70,7 +70,7 @@ try{
     return await new Promise((resolve,reject)=>{
      const sample=()=>{
       const h=reviewHome,a=reviewApp,cc=reviewCC,r=h.rogue.run,nodes=a.worldRenderer?.nodes;
-      const live=[...(nodes?.entries()??[])].filter(([,v])=>v.node.activeInHierarchy&&(v.node.getComponent(cc.UIOpacity)?.opacity??255)>20);
+      const live=[...(nodes?.entries()??[])].flatMap(([id,v])=>v.panels?v.panels.map(p=>[p.id,v]):[[id,v]]).filter(([,v])=>v.node.activeInHierarchy&&(v.node.getComponent(cc.UIOpacity)?.opacity??255)>20);
       const vfx=live.filter(([id,v])=>path==='剑修'?id.startsWith('flying-sword-')&&id.endsWith('-blade')&&!!v.node.getComponent(cc.Graphics)?.model?.subModels.length:id.startsWith('ink-ground-')&&!!v.node.getComponent(cc.Sprite)?.spriteFrame?.texture);
       if(vfx.length){
        const required=['arenaGround','spriteAtlas','enemyAtlas','combatInkAtlas','battleCalligraphy','artifactAtlas'],textures=Object.fromEntries(required.map(key=>{const f=a.sprites.get(key);return [key,{loaded:!!f?.texture,width:f?.originalSize.width,height:f?.originalSize.height}];}));

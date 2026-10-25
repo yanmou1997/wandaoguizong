@@ -1,4 +1,5 @@
 import {Element, IconName} from '../ui/HomeView';
+import {combatPowerBadge} from '../ui/CombatPowerBadge';
 
 interface HomePresentationState {
   height:number; top:number; bottom:number;
@@ -35,15 +36,16 @@ export function homePresentation(s:HomePresentationState):Element[] {
   items.push({id:'landscape',kind:'image',image:'sect',x:0,y:skyEnd,w:750,h:foregroundY-skyEnd,fit:'stretch',crop:{x:0,y:.15,w:1,h:.71}});
   items.push({id:'home-foreground',kind:'image',image:'sect',x:0,y:foregroundY,w:750,h:s.height-foregroundY,fit:'stretch',crop:{x:0,y:.86,w:1,h:.14}});
 
-  // Keep live copy above the painted ornaments so power and recruitment state
-  // remain accurate without baking changing numbers into the artwork.
+  // Keep the ornamental portrait and parchment identity above the open flame.
   const hy=Math.min(s.top-8,48);
-  items.push({id:'home-header-art',kind:'image',image:'homeHeader',x:8,y:hy,w:580,h:207,fit:'stretch'});
-  // The cream inset of homeHeader is centred at x=273, y=hy+82. Keep
-  // generous inner margins for the brush glyphs used on real devices.
-  const realmTitle=`${s.sectRealm}宗门`,realmSize=realmTitle.length>=6?18:realmTitle.length>=5?22:27;
-  text('sect-level',realmTitle,211,hy+63,124,38,realmSize,'#263C3D','center');
-  text('sect-power',`总战力 ${s.combatPower}`,179,hy+104,365,54,39,'#FFE5AA').font='brush';
+  items.push({id:'home-header-art',kind:'image',image:'homeHeader',x:8,y:hy,w:580,h:207,fit:'stretch',clip:true,
+    clipPoints:[0,0,1,0,1,.49,.32,.49,.32,1,0,1]});
+  text('sect-name',s.sectName,199,hy+60,144,36,30,ink,'left').font='brush';
+  const realmTitle=`${s.sectRealm}宗门`;
+  panel('home-realm-tab',361,hy+64,137,34,'#F7EDDAF5','#BBA06B',5);
+  text('sect-level',realmTitle,367,hy+65,125,31,21,'#576854');
+  items.push(...combatPowerBadge('sect-power',s.combatPower,176,hy+107,426,96,{featured:true,caption:'总战力'}));
+  items.push({id:'home-avatar',kind:'image',image:'disciplePortrait1',x:41,y:hy+53,w:114,h:114,fit:'cover',crop:{x:.04,y:.005,w:.59,h:.39},clip:true,clipShape:'ellipse'});
   const settingsY=Math.max(hy+22,s.top+8);
   const settings=panel('settings',656,settingsY,67,70,'#0F4452E8','#E8C783',0,'settings');settings.points=[.5,0,.88,.16,1,.5,.88,.84,.5,1,.12,.84,0,.5,.12,.16];settings.strokeWidth=2.5;
   panel('home-settings-inner',662,settingsY+6,55,58,'#1B5260','#78B8BB',0).points=[.5,0,.88,.16,1,.5,.88,.84,.5,1,.12,.84,0,.5,.12,.16];
@@ -53,6 +55,8 @@ export function homePresentation(s:HomePresentationState):Element[] {
   diamond('home-settings-drop',684,settingsY+93,11,'#6BAEA9');
 
   const iy=Math.max(hy+210,s.top+80);
+  panel('home-help',30,iy,214,53,'#174D4BEF','#D5BD83',9,'help:open:journey');
+  text('home-help-label','入门指南  ?',30,iy,214,53,26,'#FFF0CB','center').font='roster';
   panel('income-shadow',413,iy+5,310,54,'#12394477','#00000000',12);
   const income=panel('income-entry',408,iy,316,53,'#F7EDDBF5','#B88C4D',9,'income');income.strokeWidth=2.7;
   panel('income-inset',414,iy+5,304,43,'#FFFFFF00','#DDC699',6);
@@ -75,7 +79,8 @@ export function homePresentation(s:HomePresentationState):Element[] {
     ['dungeon','试炼峰','dungeon',495,.72,'青云山外',false],
   ];
   for(const [module,title,symbol,x,ratio,status,ready] of destinations){
-    const y=mapY(ratio),w=208,h=module==='dungeon'?128:88;
+    // Leave a visible gap above the next-step reminder on short phones.
+    const w=208,h=module==='dungeon'?128:88,y=module==='dungeon'?Math.min(mapY(ratio),recruitY-71-h-14):mapY(ratio);
     panel(`hotspot-shadow-${module}`,x+2,y+5,w,h,'#142D3933','#00000000',13);
     const plaque=panel(`hotspot-${module}`,x,y,w,h,'#173E43F2',gold,12,`module:${module}`);
     plaque.strokeWidth=2;

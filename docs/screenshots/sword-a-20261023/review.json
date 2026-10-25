@@ -1,0 +1,882 @@
+{
+  "url": "http://127.0.0.1:4173/build/web-sword-a-review/index.html",
+  "errors": [],
+  "reviews": [
+    {
+      "name": "long-phone",
+      "label": "01-windup",
+      "screenshot": "docs/screenshots/sword-a-20261023/long-phone-01-windup.png",
+      "time": 24.049999999999997,
+      "elapsed": 0.049999999999999996,
+      "blades": [],
+      "launch": false,
+      "windup": true,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "long-phone",
+      "label": "02-launch",
+      "screenshot": "docs/screenshots/sword-a-20261023/long-phone-02-launch.png",
+      "time": 24.14999999999999,
+      "elapsed": 0.15,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 337.14346768915385,
+          "y": 785.7062026579831,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 336.2010545085567,
+          "y": 775.0596136243629,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 333.6624836562172,
+          "y": 764.710055534059,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 329.5714732829642,
+          "y": 754.8357639250538,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": true,
+      "windup": false,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [
+        6.4,
+        6.4,
+        6.4,
+        6.4
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "long-phone",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-a-20261023/long-phone-03-flight.png",
+      "time": 24.399999999999977,
+      "elapsed": 0.4,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 456.1612444506787,
+          "y": 770.3840352282816,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 453.7361651314342,
+          "y": 750.8625524212251,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 449.0541029921159,
+          "y": 731.7741452378699,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 442.17082767133314,
+          "y": 713.3461822047833,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [
+        44.79999999999995,
+        44.79999999999995,
+        44.79999999999995,
+        44.79999999999995
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "long-phone",
+      "label": "04-impact",
+      "screenshot": "docs/screenshots/sword-a-20261023/long-phone-04-impact.png",
+      "time": 24.71999999999996,
+      "elapsed": 0.72,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 608.503998705431,
+          "y": 750.7716609182637,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 604.1811067287177,
+          "y": 719.8903140812087,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 596.7553757420663,
+          "y": 689.6161800587475,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 586.2980012884458,
+          "y": 660.2395176028369,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": true,
+      "orbit": 0,
+      "tailWidths": [
+        93.95200000000001,
+        93.95200000000001,
+        93.95200000000001,
+        93.95200000000001
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "long-phone",
+      "label": "05-boss",
+      "screenshot": "docs/screenshots/sword-a-20261023/long-phone-05-boss.png",
+      "time": 196.5499999999995,
+      "elapsed": 0.55,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 521.7100967479777,
+          "y": 713.5882354971106,
+          "width": 71.03999999999999,
+          "rotation": -26.827594414615707,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 503.7905651662204,
+          "y": 678.2055041743301,
+          "width": 71.03999999999999,
+          "rotation": -30.695059531748768,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-1-blade",
+          "opacity": 1,
+          "x": 517.0718088750175,
+          "y": 697.5513863163699,
+          "width": 63.936,
+          "rotation": -30.695059531748768,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 482.10066206489967,
+          "y": 645.9722554311991,
+          "width": 71.03999999999999,
+          "rotation": -35.85167968792618,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-1-blade",
+          "opacity": 1,
+          "x": 497.01839376225945,
+          "y": 664.3682224006425,
+          "width": 63.936,
+          "rotation": -35.85167968792618,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 456.05092049935695,
+          "y": 617.0491895949242,
+          "width": 71.03999999999999,
+          "rotation": -41.00829984410359,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-1-blade",
+          "opacity": 1,
+          "x": 472.51313988389296,
+          "y": 634.3520007858989,
+          "width": 63.936,
+          "rotation": -41.00829984410359,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-4-0-blade",
+          "opacity": 1,
+          "x": 296.5958204265461,
+          "y": 946.1878812609696,
+          "width": 71.03999999999999,
+          "rotation": 93.17240558538427,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-5-0-blade",
+          "opacity": 1,
+          "x": 335.6581590711534,
+          "y": 948.3488062557404,
+          "width": 71.03999999999999,
+          "rotation": 89.30494046825122,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-5-1-blade",
+          "opacity": 1,
+          "x": 318.19772960577797,
+          "y": 948.1516373961487,
+          "width": 63.936,
+          "rotation": 89.30494046825122,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-6-0-blade",
+          "opacity": 1,
+          "x": 373.6993401648904,
+          "y": 945.7225216645382,
+          "width": 71.03999999999999,
+          "rotation": 84.14832031207382,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-6-1-blade",
+          "opacity": 1,
+          "x": 356.24331737614216,
+          "y": 947.4175505623282,
+          "width": 63.936,
+          "rotation": 84.14832031207382,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-7-0-blade",
+          "opacity": 1,
+          "x": 411.06034013847477,
+          "y": 937.7298335903,
+          "width": 71.03999999999999,
+          "rotation": 78.99170015589641,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-7-1-blade",
+          "opacity": 1,
+          "x": 393.77877418058614,
+          "y": 941.3090059502513,
+          "width": 63.936,
+          "rotation": 78.99170015589641,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-8-0-blade",
+          "opacity": 1,
+          "x": 217.31736651794466,
+          "y": 649.4870385495657,
+          "width": 71.03999999999999,
+          "rotation": -146.82759441461573,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-9-0-blade",
+          "opacity": 1,
+          "x": 196.33477094422187,
+          "y": 681.5431234471149,
+          "width": 71.03999999999999,
+          "rotation": -150.69505953174883,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-9-1-blade",
+          "opacity": 1,
+          "x": 211.16995670080033,
+          "y": 664.4944101646671,
+          "width": 63.936,
+          "rotation": -150.69505953174883,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-10-0-blade",
+          "opacity": 1,
+          "x": 180.07415857202636,
+          "y": 714.8366050345304,
+          "width": 71.03999999999999,
+          "rotation": -155.8516796879262,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-10-1-blade",
+          "opacity": 1,
+          "x": 193.2684496634148,
+          "y": 696.8456091672971,
+          "width": 63.936,
+          "rotation": -155.8516796879262,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-11-0-blade",
+          "opacity": 1,
+          "x": 168.7124443772222,
+          "y": 750.1844965332567,
+          "width": 71.03999999999999,
+          "rotation": -161.00829984410362,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-11-1-blade",
+          "opacity": 1,
+          "x": 180.1877909505748,
+          "y": 731.402512982331,
+          "width": 63.936,
+          "rotation": -161.00829984410362,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": false,
+      "orbit": 3,
+      "tailWidths": [
+        67.83999999999992,
+        67.83999999999992,
+        67.83999999999992,
+        67.83999999999993,
+        67.83999999999993,
+        67.83999999999993,
+        67.83999999999993,
+        65.27999999999993,
+        65.27999999999993,
+        65.27999999999993,
+        65.27999999999992,
+        65.27999999999992,
+        65.27999999999993,
+        65.27999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "standard-phone",
+      "label": "01-windup",
+      "screenshot": "docs/screenshots/sword-a-20261023/standard-phone-01-windup.png",
+      "time": 24.049999999999997,
+      "elapsed": 0.049999999999999996,
+      "blades": [],
+      "launch": false,
+      "windup": true,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "standard-phone",
+      "label": "02-launch",
+      "screenshot": "docs/screenshots/sword-a-20261023/standard-phone-02-launch.png",
+      "time": 24.14999999999999,
+      "elapsed": 0.15,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 337.14346768915385,
+          "y": 638.2769718887523,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 336.2010545085567,
+          "y": 627.6303828551321,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 333.6624836562172,
+          "y": 617.2808247648283,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 329.5714732829642,
+          "y": 607.406533155823,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": true,
+      "windup": false,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [
+        6.4,
+        6.4,
+        6.4,
+        6.4
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "standard-phone",
+      "label": "03-flight",
+      "screenshot": "docs/screenshots/sword-a-20261023/standard-phone-03-flight.png",
+      "time": 24.399999999999977,
+      "elapsed": 0.4,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 456.1612444506787,
+          "y": 622.9548044590508,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 453.7361651314342,
+          "y": 603.4333216519943,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 449.0541029921159,
+          "y": 584.3449144686391,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 442.17082767133314,
+          "y": 565.9169514355525,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": false,
+      "orbit": 0,
+      "tailWidths": [
+        44.79999999999995,
+        44.79999999999995,
+        44.79999999999995,
+        44.79999999999995
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "standard-phone",
+      "label": "04-impact",
+      "screenshot": "docs/screenshots/sword-a-20261023/standard-phone-04-impact.png",
+      "time": 24.71999999999996,
+      "elapsed": 0.72,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 608.503998705431,
+          "y": 603.3424301490329,
+          "width": 71.03999999999999,
+          "rotation": -7.335822040431865,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 604.1811067287177,
+          "y": 572.4610833119779,
+          "width": 71.03999999999999,
+          "rotation": -11.633005503913038,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 596.7553757420663,
+          "y": 542.1869492895167,
+          "width": 71.03999999999999,
+          "rotation": -15.93018896739421,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 586.2980012884458,
+          "y": 512.8102868336061,
+          "width": 71.03999999999999,
+          "rotation": -20.227372430875388,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": true,
+      "orbit": 0,
+      "tailWidths": [
+        93.95200000000001,
+        93.95200000000001,
+        93.95200000000001,
+        93.95200000000001
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    },
+    {
+      "name": "standard-phone",
+      "label": "05-boss",
+      "screenshot": "docs/screenshots/sword-a-20261023/standard-phone-05-boss.png",
+      "time": 196.5499999999995,
+      "elapsed": 0.55,
+      "blades": [
+        {
+          "id": "flying-sword-0-0-blade",
+          "opacity": 1,
+          "x": 521.7100967479777,
+          "y": 566.1590047278798,
+          "width": 71.03999999999999,
+          "rotation": -26.827594414615707,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-0-blade",
+          "opacity": 1,
+          "x": 503.7905651662204,
+          "y": 530.7762734050993,
+          "width": 71.03999999999999,
+          "rotation": -30.695059531748768,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-1-1-blade",
+          "opacity": 1,
+          "x": 517.0718088750175,
+          "y": 550.1221555471391,
+          "width": 63.936,
+          "rotation": -30.695059531748768,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-0-blade",
+          "opacity": 1,
+          "x": 482.10066206489967,
+          "y": 498.5430246619683,
+          "width": 71.03999999999999,
+          "rotation": -35.85167968792618,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-2-1-blade",
+          "opacity": 1,
+          "x": 497.01839376225945,
+          "y": 516.9389916314117,
+          "width": 63.936,
+          "rotation": -35.85167968792618,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-0-blade",
+          "opacity": 1,
+          "x": 456.05092049935695,
+          "y": 469.61995882569346,
+          "width": 71.03999999999999,
+          "rotation": -41.00829984410359,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-3-1-blade",
+          "opacity": 1,
+          "x": 472.51313988389296,
+          "y": 486.922770016668,
+          "width": 63.936,
+          "rotation": -41.00829984410359,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-4-0-blade",
+          "opacity": 1,
+          "x": 296.5958204265461,
+          "y": 798.7586504917388,
+          "width": 71.03999999999999,
+          "rotation": 93.17240558538427,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-5-0-blade",
+          "opacity": 1,
+          "x": 335.6581590711534,
+          "y": 800.9195754865096,
+          "width": 71.03999999999999,
+          "rotation": 89.30494046825122,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-5-1-blade",
+          "opacity": 1,
+          "x": 318.19772960577797,
+          "y": 800.7224066269179,
+          "width": 63.936,
+          "rotation": 89.30494046825122,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-6-0-blade",
+          "opacity": 1,
+          "x": 373.6993401648904,
+          "y": 798.2932908953075,
+          "width": 71.03999999999999,
+          "rotation": 84.14832031207382,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-6-1-blade",
+          "opacity": 1,
+          "x": 356.24331737614216,
+          "y": 799.9883197930974,
+          "width": 63.936,
+          "rotation": 84.14832031207382,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-7-0-blade",
+          "opacity": 1,
+          "x": 411.06034013847477,
+          "y": 790.3006028210692,
+          "width": 71.03999999999999,
+          "rotation": 78.99170015589641,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-7-1-blade",
+          "opacity": 1,
+          "x": 393.77877418058614,
+          "y": 793.8797751810205,
+          "width": 63.936,
+          "rotation": 78.99170015589641,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-8-0-blade",
+          "opacity": 1,
+          "x": 217.31736651794466,
+          "y": 502.0578077803349,
+          "width": 71.03999999999999,
+          "rotation": -146.82759441461573,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-9-0-blade",
+          "opacity": 1,
+          "x": 196.33477094422187,
+          "y": 534.1138926778841,
+          "width": 71.03999999999999,
+          "rotation": -150.69505953174883,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-9-1-blade",
+          "opacity": 1,
+          "x": 211.16995670080033,
+          "y": 517.0651793954363,
+          "width": 63.936,
+          "rotation": -150.69505953174883,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-10-0-blade",
+          "opacity": 1,
+          "x": 180.07415857202636,
+          "y": 567.4073742652996,
+          "width": 71.03999999999999,
+          "rotation": -155.8516796879262,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-10-1-blade",
+          "opacity": 1,
+          "x": 193.2684496634148,
+          "y": 549.4163783980663,
+          "width": 63.936,
+          "rotation": -155.8516796879262,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-11-0-blade",
+          "opacity": 1,
+          "x": 168.7124443772222,
+          "y": 602.7552657640259,
+          "width": 71.03999999999999,
+          "rotation": -161.00829984410362,
+          "uploaded": true
+        },
+        {
+          "id": "flying-sword-11-1-blade",
+          "opacity": 1,
+          "x": 180.1877909505748,
+          "y": 583.9732822131002,
+          "width": 63.936,
+          "rotation": -161.00829984410362,
+          "uploaded": true
+        }
+      ],
+      "launch": false,
+      "windup": false,
+      "impact": false,
+      "orbit": 3,
+      "tailWidths": [
+        67.83999999999992,
+        67.83999999999992,
+        67.83999999999992,
+        67.83999999999993,
+        67.83999999999993,
+        67.83999999999993,
+        67.83999999999993,
+        65.27999999999993,
+        65.27999999999993,
+        65.27999999999993,
+        65.27999999999992,
+        65.27999999999992,
+        65.27999999999993,
+        65.27999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993,
+        61.43999999999993
+      ],
+      "pools": [
+        64,
+        240,
+        180,
+        96
+      ],
+      "failed": []
+    }
+  ]
+}

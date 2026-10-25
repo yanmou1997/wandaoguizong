@@ -1,4 +1,4 @@
-import { _decorator, Graphics, director, gfx, RenderingSubMesh } from 'cc';
+import { _decorator, Graphics, director, gfx, RenderingSubMesh, MeshRenderData, sys } from 'cc';
 
 const attributes = [
   new gfx.Attribute(gfx.AttributeName.ATTR_POSITION, gfx.Format.RGB32F),
@@ -15,6 +15,20 @@ const capacity = (bytes: number) => 2 ** Math.ceil(Math.log2(Math.max(256, bytes
 @_decorator.ccclass('CompactGraphics')
 export class CompactGraphics extends Graphics {
   private compactMeshes: RenderingSubMesh[] = [];
+  private reusableData: MeshRenderData[] = [];
+
+  public clear(): void {
+    if (!this.impl || sys.isNative) { super.clear(); return; }
+    // Graphics.clear normally discards MeshRenderData and allocates two new
+    // typed arrays per shape. Keep their capacity across animated redraws;
+    // super.clear still resets paths, drawing flags and the model's IA ranges.
+    const data = this.impl.getRenderDataList();
+    for (const entry of data) this.reusableData.push(entry);
+    data.length = 0;
+    super.clear();
+    for (const entry of this.reusableData) { entry.reset(); data.push(entry); }
+    this.reusableData.length = 0;
+  }
 
   public activeSubModel(index: number): void {
     if (!this.model || this.model.subModels.length > index) return;

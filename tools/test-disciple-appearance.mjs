@@ -5,7 +5,7 @@ const {DiscipleStore,initialSect,generateDisciple,bindPortraits,disciplePortrait
 assert.equal(DISCIPLE_PORTRAITS.length,36);
 const saved=new Map(),storage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)};
 const store=new DiscipleStore(storage,()=>.5);store.state.tokens=999;
-while(store.state.disciples.length<30){
+while(store.state.disciples.length<8){
  const offers=store.candidates(),occupied=new Set(store.state.disciples.map(disciplePortrait));
  assert.equal(new Set(offers.map(disciplePortrait)).size,3);
  assert.ok(offers.every(d=>!occupied.has(disciplePortrait(d))));
@@ -20,7 +20,7 @@ for(let i=0;i<100;i++){
  const before=new Map(store.state.disciples.map(d=>[d.id,disciplePortrait(d)]));
  assert.ok(store.recruit(i%3).ok);
  for(const d of store.state.disciples)if(before.has(d.id))assert.equal(disciplePortrait(d),before.get(d.id));
- assert.equal(new Set(store.state.disciples.map(disciplePortrait)).size,30,'no repeats after churn past pool size');
+ assert.equal(new Set(store.state.disciples.map(disciplePortrait)).size,8,'no repeats after churn past pool size');
 }
 const legacy={...initialSect(),nextId:90,disciples:Array.from({length:30},(_,i)=>{const d=generateDisciple(1+i*2,()=>.5);delete d.appearanceId;return d;})};
 saved.set(SAVE_KEY,JSON.stringify(legacy));
@@ -38,4 +38,4 @@ for(const d of h.disciples.state.disciples){
  h.training=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='detail-art').image,d.appearanceId);
  h.training=true;h.breakthroughOpen=true;h.trainingId=d.id;assert.equal(h.layout().find(e=>e.id==='break-hero-art').image,'breakthroughCultivator');h.breakthroughOpen=false;h.training=false;
 }
-console.log('PASS 30 unique portraits, 3 distinct offers, 100 dismissal/recruit cycles, stable saves/migration/failed writes, detail/training identity and generic breakthrough image.');
+console.log('PASS 8 unique portraits, 3 distinct offers, 100 dismissal/recruit cycles, 30-member legacy migration, stable saves/failed writes, detail/training identity and generic breakthrough image.');

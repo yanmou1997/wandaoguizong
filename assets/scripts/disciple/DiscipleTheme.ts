@@ -105,24 +105,3 @@ export class Page {
     if(ratio>0)this.panel(id,x+2,y+2,Math.max(4,(w-4)*clamp(ratio)),h-4,'#2D9C89',undefined,(h-4)/2,undefined,['#51B39A','#187B70']);
   }
 }
-
-/** Live combat power lettering with a shared fire treatment for roster and detail. */
-export function flamePower(p:Page,id:string,value:number,x:number,y:number,w:number,h:number,maxSize=30,labelId=id){
-  const caption=`战力${value}`,digits=String(value).length;
-  const size=Math.min(maxSize,Math.floor(w/(digits+2)*1.5));
-  p.panel(id+'-aura',x+10,y+10,w-17,h-17,'#EF6A181A',undefined,(h-17)/2);
-  p.panel(id+'-streak',x+13,y+h*.65,w-16,5,'#E65D20C9');
-  p.items[p.items.length-1].points=[0,.65,.15,.12,.71,.24,1,0,.91,.59,.72,.87,.18,1];
-  p.panel(id+'-streak-core',x+23,y+h*.7,w-26,2,'#FFE59BC4');
-  for(let i=0;i<3;i++){
-    const fx=x+27+i*(w-70)/2;
-    p.image(id+'-flame-'+i,'alchemyFlame',fx,y-2-(i%2)*3,30,h-3+(i%2)*4,{fit:'stretch',clip:false,motion:'flame',opacity:i%2?.25:.32});
-  }
-  for(let i=0;i<5;i++){
-    const sx=x+3+i*(w-9)/4,sy=y+5+(i%3)*8,side=i%2?3:5;
-    p.panel(id+'-spark-'+i,sx,sy,side,side,i%2?'#FFE3A5':'#FF8D3B');
-    p.items[p.items.length-1].points=[.5,0,1,.5,.5,1,0,.5];
-  }
-  p.text(labelId,caption,x,y+5,w,h-5,size,'#FFF3C0');
-  p.items[p.items.length-1].font='fire';
-}

@@ -2,6 +2,7 @@ import {DISCIPLE_PORTRAITS} from '../assets/scripts/disciple/DiscipleAppearance'
 import {StartupProgress,startupRetryBounds} from '../assets/scripts/ui/StartupView';
 import {drawStartupCanvas} from '../assets/scripts/ui/StartupCanvas';
 import {ROSTER_ART} from '../assets/scripts/disciple/RosterArt';
+import {POWER_FONT_SIZE,POWER_GLYPHS,powerTextWidth} from '../assets/scripts/ui/PowerFontData';
 import {selectionMotion} from '../assets/scripts/ui/SelectionMotion';
 import { HomeController } from '../assets/scripts/home/HomeController';
 import { SafeAreaAdapter } from '../assets/scripts/ui/SafeAreaAdapter';
@@ -105,7 +106,12 @@ function paint(item:Element,time:number,button?:Element) {
       }else draw();}
     else{ctx.fillStyle='#8BA9A4';ctx.fillRect(x,y,w,h);}
   }
-  if(item.kind==='text'){
+  if(item.kind==='text'&&item.font==='power'&&images.powerGlyphs){
+    const size=item.size!,scale=size/POWER_FONT_SIZE,text=item.text??'';
+    let pen=item.align==='left'?x:x+(w-powerTextWidth(text,size))/2;
+    for(const char of text){const glyph=POWER_GLYPHS[String(char.codePointAt(0))];if(!glyph)continue;
+      const r=glyph.rect;ctx.drawImage(images.powerGlyphs,r.x,r.y,r.width,r.height,pen+glyph.xOffset*scale,y+glyph.yOffset*scale,r.width*scale,r.height*scale);pen+=glyph.xAdvance*scale;}
+  }else if(item.kind==='text'){
     ctx.font=item.font==='roster'?`${item.size}px QingyunRosterText,serif`:item.font==='serif'?`${item.bold?'bold ':''}${item.size}px Georgia,serif`:item.font==='brush'||item.font==='fire'?`${item.size}px MaShanZheng,"STKaiti",serif`:`${item.size}px "STKaiti","KaiTi","Microsoft YaHei",serif`;ctx.fillStyle=item.color!;ctx.textAlign=item.align==='left'?'left':'center';ctx.textBaseline='middle';
     const numeric=item.counter;const display=numeric?(numeric.prefix??'')+Math.round(numeric.from+(numeric.to-numeric.from)*Math.min(1,Math.max(0,(Date.now()-numeric.at)/numeric.duration)))+(numeric.suffix??''):item.text!;const lines=display.split('\n');lines.forEach((line,i)=>{const tx=item.align==='left'?x:x+w/2,ty=y+h/2+(i-(lines.length-1)/2)*(item.lineHeight??item.size!*1.5);if(item.font==='fire'){ctx.shadowColor='#F85C16';ctx.shadowBlur=12;ctx.strokeStyle='#A7330D';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.strokeText(line,tx,ty,w);ctx.shadowColor='#FF9B2C';ctx.shadowBlur=7;}ctx.fillText(line,tx,ty,w);});
   }
@@ -130,7 +136,7 @@ function openingFrame(time:number){
   drawStartupCanvas(openingCanvas,opening.value,openingError,time-openingStarted>8000,!openingRunning,openingArtReady?openingArt:undefined,openingMotion.matches?12:opening.elapsed);
   const retry=startupRetryBounds(height);openingRetry.style.cssText=`left:${retry.x/750*100}%;top:${retry.y/height*100}%;width:${retry.w/750*100}%;height:${retry.h/height*100}%`;
   openingRetry.hidden=!openingError||openingRunning;
-  if(opening.done){document.documentElement.dataset.ready='true';document.querySelector('#loading')!.setAttribute('aria-hidden','true');controls.inert=false;return;}
+  if(opening.done){model.presentWelcome();document.documentElement.dataset.ready='true';document.querySelector('#loading')!.setAttribute('aria-hidden','true');controls.inert=false;return;}
   requestAnimationFrame(openingFrame);
 }
 controls.inert=true;requestAnimationFrame(openingFrame);

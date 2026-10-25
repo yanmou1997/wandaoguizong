@@ -1,3 +1,4 @@
+import {seedDungeonClears} from './breakthrough-fixture.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ try{
  await page.waitForFunction(()=>typeof System!=='undefined');
  await page.evaluate(async()=>{window.reviewCC=await System.import('cc');});
  await page.waitForFunction(()=>{const cc=window.reviewCC;const visit=n=>n?(n.getComponent?.('GameApp')??n.children.map(visit).find(Boolean)):undefined;const app=visit(cc.director.getScene());if(app?.model&&app.fontLoadingComplete){window.reviewApp=app;return true;}return false;},null,{timeout:60000});
+ await page.evaluate(seedDungeonClears);
  const act=async action=>{await page.evaluate(action=>{const app=window.reviewApp;app.model.lockUntil=0;app.model.top=185;app.model.bottom=65;app.model.activate(action);},action);await page.waitForTimeout(1100);};
  const tap=async (action,id)=>{
   const point=await page.evaluate(({action,id})=>{const h=window.reviewApp.model;h.lockUntil=0;const e=h.layout().find(e=>e.action===action&&!e.disabled&&(!id||e.id===id));const box=document.querySelector('canvas').getBoundingClientRect();return {x:box.x+(e.x+e.w/2)/750*box.width,y:box.y+(e.y+e.h/2)/h.height*box.height};},{action,id});

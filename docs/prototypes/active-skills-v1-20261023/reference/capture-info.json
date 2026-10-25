@@ -1,0 +1,49 @@
+{
+  "source": "Existing Cocos WebGL build web-sword-a-review; isolated staged combat fixtures, not live player session",
+  "entries": [
+    {
+      "slug": "01-wanjian",
+      "id": "sword_qingming_sword_box",
+      "path": "剑修",
+      "boss": false,
+      "skill": "万剑出匣",
+      "artifact": "青冥剑匣",
+      "referenceDungeon": "qi_refining",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "slug": "02-zhanxian",
+      "id": "sword_zhaxian_token",
+      "path": "剑修",
+      "boss": true,
+      "skill": "斩仙",
+      "artifact": "斩仙剑令",
+      "referenceDungeon": "foundation",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "slug": "03-shanhe",
+      "id": "scholar_shanhe_scroll",
+      "path": "儒修",
+      "boss": false,
+      "skill": "山河镇世",
+      "artifact": "山河社稷图",
+      "referenceDungeon": "qi_refining",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "slug": "04-tianshu",
+      "id": "scholar_heavenly_book",
+      "path": "儒修",
+      "boss": false,
+      "skill": "天书敕令",
+      "artifact": "天书玉册",
+      "referenceDungeon": "qi_refining",
+      "width": 750,
+      "height": 1334
+    }
+  ]
+}

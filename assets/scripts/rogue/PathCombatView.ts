@@ -6,7 +6,8 @@ import {PathRun,PathEnemy,PathEffect} from './PathRun';
 import {RogueUI} from './RogueView';
 import {pathIcon,PATH_COLORS,PATH_TITLES} from './PathArt';
 import {UPGRADE_PALETTE,routeById} from './UpgradeRoutes';
-import {SWORD_VFX,swordElements,swordTrail,routeIcon} from './SwordVfx';
+import {SWORD_VFX,swordElements,swordTrail,swordOrbitTrail,swordImpact,routeIcon} from './SwordVfx';
+import {SWORD_ARTIFACT_VFX,isSwordArtifactEffect,swordArtifactEffects,swordArtifactProjectile} from './SwordArtifactVfx';
 import {scholarEffect,scholarRouteIcon} from './ScholarVfx';
 import {moonForestElements,moonFoxSprite,moonFoxHazards,moonFoxEffect} from './MoonFoxVfx';
 import {ancientArrayElements} from './AncientArrayVfx';
@@ -50,6 +51,10 @@ export function combatHud(run:PathRun,height:number,top:number,selected=-1):Elem
  owned.slice(0,6).forEach(([id,lv],i)=>{const y=top+190+i*65,r=routeById(id),stage=r.stages[lv-1],c=UPGRADE_PALETTE[stage.color];ui.panel('route-medallion-'+id,680,y,53,57,'#1725239C',undefined,c);ui.items.push(...(scholarRouteIcon('route-symbol-'+id,id,686,y+4,36,c)??routeIcon('route-symbol-'+id,id,686,y+4,36,c)));ui.text('route-level-'+id,'Ⅵ'.slice(0,0)+String(lv),681,y+39,48,18,17,'#EFE6D3');});
  if(run.artifact){const a=run.artifact,x=302,y=height-140,remaining=run.artifactCooldown,full=a.cooldown[run.artifactTier],ready=remaining<=0;ui.panel('artifact-action',x,y,112,105,ready?'#315E61':'#263A41','rogue:artifact',ready?'#E9D39A':'#9FA8A4');ui.text('artifact-icon',a.icon,x+24,y+2,64,57,39,ready?'#F7E5A9':'#9DAEAC');ui.text('artifact-name',a.active,x+2,y+58,108,25,17,'#FFF4DB');if(!ready){ui.panel('artifact-cool-mask',x+4,y+4,104,97*clamp(remaining/full),'#071A22A9');ui.text('artifact-cooldown',String(Math.ceil(remaining))+'秒',x+15,y+28,82,42,24,'#FFF4DB');}else ui.text('artifact-ready','可施放',x+10,y+79,92,20,16,'#CFF4D5');}
  run.carry.forEach((c,i)=>{const x=428+i*103,y=height-137;ui.panel('combat-pill-'+i,x,y,94,100,'#18383BDF','rogue:pill:'+i);ui.items.push({id:'pill-art-'+i,kind:'image',image:'alchemyItems',x:x+16,y:y+4,w:62,h:55,crop:alchemyIconCrop(c.id),fit:'contain'});ui.text('pill-name-'+i,RECIPES.find(r=>r.id===c.id)!.name,x+2,y+55,90,25,19);ui.text('pill-count-'+i,String(c.count),x,y+79,94,19,18);});
+ if(run.artifact?.path==='剑修'){
+  const action=ui.items.find(e=>e.id==='artifact-action'),ready=run.artifactCooldown<=0,casting=run.artifactCooldown>run.artifact.cooldown[run.artifactTier]-.7;
+  if(action){action.stroke=ready||casting?'#ADF4F8':'#598F9B';action.strokeWidth=casting?2.2:ready?1.6:1;}
+ }
  if(run.paused){const btn=ui.items.find(e=>e.id==='rogue-pause');if(btn)btn.action=undefined;}
  const boss=run.boss;if(boss){ui.panel('boss-hud',171,top+148,472,69,final?(boss.phaseShown?'#4A1E24ED':'#243D3BED'):moon?'#202441ED':'#352629E8',undefined,final?(boss.phaseShown?'#F27D62':'#BBD8B4'):moon?'#A4B1E3':'#C48D62');ui.text('boss-name',bossName+(final?(boss.phaseShown?' · 归墟魔相':' · 天门守主'):tribulation?(run.tribulationFinalShown?' · 天劫真身':boss.phaseShown?' · 雷渊觉醒':' · 浮游之躯'):boss.hp<=boss.maxHp/2?(moon?' · 血月':tiger?' · 双影裂魂':' · 狂暴'):''),184,top+151,442,31,25,moon?'#E7E7FF':'#FCE0AC');ui.text('boss-numeric',`${Math.ceil(boss.hp)} / ${Math.ceil(boss.maxHp)}`,184,top+181,442,19,18,'#FDE9D3');ui.panel('boss-track',184,top+201,442,8,moon?'#3C3C62':'#533B39');ui.panel('boss-fill',184,top+201,442*clamp(boss.hp/boss.maxHp),8,final?(boss.phaseShown?'#EC5949':'#8BCBAD'):moon?(boss.phaseShown?'#DF6485':'#A3A8EF'):'#C96B58');if(final)ui.text('boss-phase-hint',boss.phaseShown?'归墟魔相 · 攻击 ×2 / 承伤 ×0.5':run.finalCast?.kind==='corruption'?'归墟蚀界 · 寻找金白净地':'逆行穿门 · 换环切位 · 行止三叩',169,top+222,476,24,17,boss.phaseShown?'#FFAA98':'#D7F2D9');if(tiger)ui.text('boss-phase-hint',boss.phaseShown?'双影裂魂 · 先清分身，再躲三连扑':'裂空三连扑 · 连续移动 / 山君怒啸 · 侧后躲避',169,top+222,476,24,17,boss.phaseShown?'#9CE8EE':'#BCE8EE');if(bone)ui.text('boss-phase-hint',boss.phaseShown?'狂怒 · 骨刺增多 / 冥灯加速 / 熔界扩大':'白骨王座离开红圈 · 冥灯巡魂避开光线 · 熔界崩塌寻找缺口',169,top+222,476,24,16,boss.phaseShown?'#FFB5A3':'#FFE0BD');if(tribulation)ui.text('boss-phase-hint',run.tribulationFinalShown?'天劫真身 · 三道雷浪连续扫场':boss.phaseShown?'雷渊觉醒 · 留意移动安全石台':'云海吞噬 · 逆向挣脱漩涡',169,top+222,476,24,17,'#C8F4FF');if(moon)ui.text('boss-phase-hint',boss.phaseShown?'血月 · 三刃回旋 / 连续横扫 / 加速月轮':'月轮扫场时，绕行月刃之间的缺口',169,top+222,476,24,17,boss.phaseShown?'#FFC2D2':'#D1DDF8');}
  else if(run.bossWarning){ui.panel('boss-edge-warning',0,top+137,750,58,moon?'#373C7C66':'#8D493844',undefined,moon?'#BACBFF':'#D8A35E');ui.text('boss-warning',final?'天门将开 · 无相天君将临':tribulation?'劫海翻涌 · 天劫鲲将临':bone?'赤霞灼天 · 骨皇将临':moon?'月华凝聚 · 狐君将临':tiger?'狂风凝聚 · 魔虎将临':'妖王气息降临',174,top+145,472,44,25,moon?'#DFE5FF':'#FFD19E');}
@@ -89,7 +94,8 @@ export function combatWorld(run:PathRun,height:number,options:{hideNumbers?:bool
  for(const orb of run.orbs.items)if(orb.active&&near(orb.x,orb.y,50)){const large=orb.eliteReward||orb.value>=20,medium=orb.value>=5,bob=Math.sin(now*5+orb.id)*3,s=large?26:medium?16:10;panel('orb-tail-'+orb.id,orb.x+cx-3,orb.y+cy+4+bob,6,large?27:16,large?'#F1DB9E99':'#7CD7C399',undefined,.6,0,4);panel('orb-'+orb.id,orb.x+cx-s/2,orb.y+cy-s/2+bob,s,s,large?'#D8ECC5':'#98E9D0',large?'#F2D894':'#D7FFE8',1,0,2,diamond);}
   const warning=(kind:string)=>kind.startsWith('bone-')&&kind.endsWith('-warning')||kind==='archer-warning'||kind==='charge-warning'||kind==='rock-warning'||kind==='boss-summon'||kind.startsWith('dragon-')&&kind.endsWith('-warning')||kind.startsWith('tiger-')&&kind.endsWith('-warning')||kind==='ancient-pillar-warning'||kind.startsWith('tribulation-')&&kind.endsWith('-warning')||kind==='final-strike-warning';
  const foreground=(kind:string)=>/hit|burst|lightning|chain|skybolt|control/.test(kind)||/^(?:tiger|dragon|bone|ancient|tribulation|final)-.*(?:impact|blast)$/.test(kind);
- for(const fx of run.effects.items)if(fx.active&&!warning(fx.kind)&&!foreground(fx.kind)&&(fx.kind==='dragon-lane-impact'||near(fx.x,fx.y,fx.radius)))drawEffect(fx,run,cx,cy,panel,text,image,glyph,e);
+ for(const fx of run.effects.items)if(fx.active&&!isSwordArtifactEffect(fx.kind)&&!warning(fx.kind)&&!foreground(fx.kind)&&(fx.kind==='dragon-lane-impact'||near(fx.x,fx.y,fx.radius)))drawEffect(fx,run,cx,cy,panel,text,image,glyph,e);
+ e.push(...swordArtifactEffects(run,cx,cy,'ground'));
  const actors:{y:number;enemy?:PathEnemy}[]=[];
  for(const m of run.enemies.items)if(m.active&&near(m.x,m.y,monsterArt[m.kind].size))actors.push({y:m.y,enemy:m});
  actors.push({y:run.y});actors.sort((a,b)=>a.y-b.y);
@@ -113,30 +119,33 @@ export function combatWorld(run:PathRun,height:number,options:{hideNumbers?:bool
    panel('player-locator',x-24,y-7,48,10,'#F5E7C330',PATH_COLORS[path],.7,0,5);
    panel('player-shadow',x-40,y-14,80,21,'#102B2B88',undefined,.6,0,11);
    if(path==='剑修'&&run.cast>.38-SWORD_VFX.windup&&run.lv('sword-direction')>0){const count=[1,2,3,4,4,6,8][run.lv('sword-direction')],pulse=1-(run.cast-(.38-SWORD_VFX.windup))/SWORD_VFX.windup;for(let i=0;i<count;i++){const a=i*Math.PI*2/count;panel('eight-path-'+i,x+Math.cos(a)*66-25,y+Math.sin(a)*66-3,50,6,'#B9E5E9','#EADAA8',.22+pulse*.34,a*180/Math.PI,2,slash);}}
-   if(path==='剑修'&&run.cast>.38-SWORD_VFX.windup){const aim=Math.atan2(run.castTargetY-run.y,run.castTargetX-run.x),a=aim*180/Math.PI,progress=1-(run.cast-(.38-SWORD_VFX.windup))/SWORD_VFX.windup,n=Math.min(5,[1,2,3,4,6,8,11][run.lv('sword-count')]);for(let i=0;i<n;i++){const side=(i-(n-1)/2)*16,xx=x-Math.cos(aim)*43-Math.sin(aim)*side,yy=y-Math.sin(aim)*43+Math.cos(aim)*side;e.push(...swordElements('windup-sword-'+i,xx,yy,a,.68,i>2,false,smooth(progress)*.86));}panel('windup-sigil',x-38,y-56,76,76,'#00000000','#B4DBE4',.12+progress*.24,0,38);}
    if(moving)for(let i=2;i>=1;i--){const a=i===1?.24:.12,ox=run.moveX*i*20,oy=run.moveY*i*20;image('player-after-'+i,'spriteAtlas',Number(run.snapshot.discipleId.slice(1))%2===0?1:0,x-52-ox,y-111-oy+bob,104,126,a,run.moveX*4,run.facing<0);panel('step-wisp-'+i,x-16-ox,y-9-oy,32+i*11,8,PATH_COLORS[path]+'99',undefined,a*2,0,5);}
-   if(run.cast>0){const a=Math.atan2(run.castTargetY-run.y,run.castTargetX-run.x)*180/Math.PI;if(path==='剑修'&&run.cast>.38-SWORD_VFX.windup){panel('cast-sword-light',x+Math.cos(a*Math.PI/180)*50-34,y-50+Math.sin(a*Math.PI/180)*50-4,68,8,'#D9F9F4','#FFF5D8',(run.cast-.38+SWORD_VFX.windup)/SWORD_VFX.windup,a,3,slash);}if(path==='儒修'){const q=1-run.cast/.6;panel('cast-ink',x+run.facing*(16+q*28)-28,y-57-q*12,56,5,'#E8D3A2',undefined,envelope(.6-run.cast,run.cast,.08,.18),run.facing*(-35+q*70),0,slash);}}
+   if(run.cast>0&&path==='儒修'){const q=1-run.cast/.6;panel('cast-ink',x+run.facing*(16+q*28)-28,y-57-q*12,56,5,'#E8D3A2',undefined,envelope(.6-run.cast,run.cast,.08,.18),run.facing*(-35+q*70),0,slash);}
    image('rogue-player','spriteAtlas',Number(run.snapshot.discipleId.slice(1))%2===0?1:0,x-53,y-112+bob+(run.hurt>0?4:0),106,127,run.hurt>0?.6:1,moving?run.moveX*4:run.cast>0?run.facing*6:0,run.facing<0);
    if(run.trapSlow>0){panel('trap-slow-ring',x-54,y-19,108,33,'#7B425555','#E9B587',.7+Math.sin(now*9)*.16,0,17);text('trap-slow-label','迟缓',x-43,y-148,86,29,19,'#FFC6A3');}
    if(run.hurt>0)panel('player-hurt',x-45,y-102,90,107,'#E36F7077',undefined,run.hurt/.2*.24,0,45);
-   if(path==='剑修'&&run.lv('sword-orbit')){const lv=run.lv('sword-orbit'),count=[0,1,2,2,3,3,5][lv],radius=lv>=4?115:83;for(let ring=0;ring<(lv>=6?2:1);ring++)for(let i=0;i<count;i++){const a=(ring?-run.orbitClock:run.orbitClock)+i*Math.PI*2/count,xx=x+Math.cos(a)*(ring?radius*.6:radius),yy=y+Math.sin(a)*(ring?radius*.6:radius),angle=a*180/Math.PI+(ring?-90:90);e.push(...swordTrail('orbit-'+ring+'-'+i,xx,yy,angle,ring?.65:.72,true,!!ring,.45));e.push(...swordElements('orbit-'+ring+'-'+i,xx,yy,angle,ring?.65:.72,false,!!ring));}}
+   if(path==='剑修'&&run.lv('sword-orbit')){const lv=run.lv('sword-orbit'),count=[0,1,2,2,3,3,5][lv],radius=lv>=4?115:83;for(let ring=0;ring<(lv>=6?2:1);ring++)for(let i=0;i<count;i++){const a=(ring?-run.orbitClock:run.orbitClock)+i*Math.PI*2/count,rr=ring?radius*.6:radius,xx=x+Math.cos(a)*rr,yy=y-SWORD_VFX.flightLift+Math.sin(a)*rr,angle=a*180/Math.PI+(ring?-90:90),id='orbit-'+ring+'-'+i;e.push(...swordOrbitTrail(id,x,y-SWORD_VFX.flightLift,a,rr,ring?-1:1));e.push(...swordElements(id,xx,yy,angle,ring?.60:.68,false,false));}}
   }
  }
- let highFidelity=0;
- for(const b of run.bullets.items)if(b.active&&near(b.x,b.y,95)){
+ e.push(...swordArtifactEffects(run,cx,cy,'air'));
+ let highFidelity=0,visibleSwords=0,artifactSwords=0;
+ for(const b of run.bullets.items)if(b.active&&near(b.x,b.y,190)){
   const x=b.x+cx,y=b.y+cy,a=Math.atan2(b.vy,b.vx)*180/Math.PI;
   if(b.kind==='arrow'){panel('arrow-tail-'+b.id,x-35,y-4,54,7,'#E6AA7A88',undefined,.7,a,3);panel('arrow-head-'+b.id,x-9,y-8,18,16,'#D88A64','#FFE0BA',1,a,2,slash);continue;}
+  if(b.kind==='sword'&&b.depth===-1){e.push(...swordArtifactProjectile(b,cx,cy,artifactSwords++>=SWORD_ARTIFACT_VFX.premiumProjectiles||highFidelity>=SWORD_VFX.highFidelityCap));visibleSwords++;continue;}
   const split=b.kind==='split',scale=split?SWORD_VFX.splitScale:1,gold=b.trail>=2;
-  const lite=b.auxiliary||highFidelity>=SWORD_VFX.highFidelityCap;
-  if(!lite)highFidelity++;
-  const visible=Math.min(b.visualCount,lite?1:2);
+  // Preserve every live projectile. Under pressure remove duplicate bodies,
+  // facets and wakes, rather than making secondary/nearby swords invisible.
+  const visible=Math.min(b.visualCount,visibleSwords<SWORD_VFX.liteCap?2:1);
   for(let i=0;i<visible;i++){
-   const side=(i-(visible-1)/2)*(split?10:15),perp=a*Math.PI/180+Math.PI/2,xx=x+Math.cos(perp)*side,yy=y+Math.sin(perp)*side,id='flying-sword-'+b.id+'-'+i;
-   const priority=(lite?.46:i?.48:1)*(Math.hypot(xx-(run.x+cx),yy-(run.y+cy))<85?.45:1),trailAlpha=Math.min(1,b.age/SWORD_VFX.trailFade)*priority;
-   const bladeScale=scale*(i?.84:1);
-   e.push(...swordTrail(id,xx,yy,a,bladeScale,lite,gold,trailAlpha));
-   const bladeAlpha=envelope(b.age,b.ttl,.035,.10)*(split?.65:1)*priority;
+   const side=(i-(visible-1)/2)*(split?12:21),perp=a*Math.PI/180+Math.PI/2,xx=x+Math.cos(perp)*side,yy=y-SWORD_VFX.flightLift+Math.sin(perp)*side,id='flying-sword-'+b.id+'-'+i;
+   const lite=split||highFidelity>=SWORD_VFX.highFidelityCap;if(!lite)highFidelity++;
+   const bladeScale=scale*(i?.9:1),bladeAlpha=smooth(b.ttl/.07),trailAlpha=Math.min(1,b.age/SWORD_VFX.trailFade)*bladeAlpha;
+   // The wake grows more slowly than the sword travels, so its tail leaves
+   // the launch point too; parallel volleys must not look tethered to a hand.
+   if(visibleSwords<SWORD_VFX.highFidelityCap+SWORD_VFX.liteCap)e.push(...swordTrail(id,xx,yy,a,bladeScale,lite,gold,trailAlpha,b.distance*SWORD_VFX.trailTravelFraction));
    e.push(...swordElements(id,xx,yy,a,bladeScale,lite,gold,bladeAlpha));
+   visibleSwords++;
   }
  }
  for(const fx of run.effects.items)if(fx.active&&foreground(fx.kind)&&!warning(fx.kind)&&near(fx.x,fx.y,fx.radius))drawEffect(fx,run,cx,cy,panel,text,image,glyph,e);
@@ -154,7 +163,8 @@ function drawEffect(f:PathEffect,run:PathRun,cx:number,cy:number,panel:Panel,tex
  const first=e.length;rawEffect(f,run,cx,cy,panel,text,image,glyph,e);
  const warning=/warning|boss-summon/.test(f.kind),age=f.total-f.ttl;
  const ground=f.kind==='ink-pool',seal=f.kind==='scholar-seal',echo=f.kind==='scholar-echo';
- const a=warning?1:envelope(age,f.ttl,ground?.16:seal?.10:Math.min(.025,f.total*.16),ground?.25:seal?.045:Math.min(.12,f.total*.35));
+ const swordContact=f.kind==='sword-hit'||f.kind==='sword-pierce-hit'||f.kind==='orbit-slash';
+ const a=warning?1:swordContact?smooth(f.ttl/Math.min(.10,f.total*.7)):envelope(age,f.ttl,ground?.16:seal?.10:Math.min(.025,f.total*.16),ground?.25:seal?.045:Math.min(.12,f.total*.35));
  const secondary=seal&&f.owner>0||echo;
  const overlap=ground?run.effects.items.reduce((n,other)=>n+Number(other.active&&other.kind==='ink-pool'&&Math.hypot(other.x-f.x,other.y-f.y)<f.radius*.7),0):1;
  for(let i=first;i<e.length;i++){const item=e[i];item.opacity=(item.opacity??1)*a*(secondary?.65:ground?.58/Math.sqrt(Math.max(1,overlap)):1);}
@@ -172,10 +182,9 @@ function rawEffect(f:PathEffect,run:PathRun,cx:number,cy:number,panel:Panel,text
  if(kind==='trap-hit'){panel('trap-hit-ring-'+f.id,x-r,y-r*.45,r*2,r*.9,'#9B3C4E66','#FFD29C',p*.75,0,r*.45);for(let i=0;i<6;i++){const a=i*Math.PI/3;panel('trap-hit-spark-'+f.id+'-'+i,x+Math.cos(a)*r*.5-6,y+Math.sin(a)*r*.35-12,12,24,'#EAB17B','#FFE5B2',p,a*180/Math.PI,3,slash);}return;}
  if(kind==='clone-pounce'){const a=Math.atan2(f.ty-f.y,f.tx-f.x)*180/Math.PI;panel('clone-pounce-trail-'+f.id,x-r*.6,y-r*.13,r*1.2,r*.26,'#AA536B88','#F5BAAC',p*.75,a,13,slash);panel('clone-pounce-impact-'+f.id,f.tx+cx-35,f.ty+cy-35,70,70,'#9C435966','#FFD0AE',p*.55,0,35);return;}
  if(scholarEffect(f,run,cx,cy,panel,glyph,e))return;
- if(kind==='sword-trail'){e.push(...swordTrail('retired-trail-'+f.id,x,y,Math.atan2(f.ty,f.tx)*180/Math.PI,1,false,f.owner>=2,p*.55));return;}
+ if(kind==='sword-trail'){e.push(...swordTrail('retired-trail-'+f.id,x,y-SWORD_VFX.flightLift,Math.atan2(f.ty,f.tx)*180/Math.PI,1,true,false,p*.65,SWORD_VFX.bodyLength*.6));return;}
  if(kind==='artifact-field'||kind==='artifact-field-open'){panel('artifact-field-'+f.id,x-r,y-r,r*2,r*2,'#365C7270','#E7D5A3',kind==='artifact-field'?.24:.6,0,r);panel('artifact-field-core-'+f.id,x-r*.68,y-r*.68,r*1.36,r*1.36,'#B4D4C833','#F8E9C1',.35*p,0,r*.68);text('artifact-field-word-'+f.id,'山 河',x-r*.55,y-25,r*1.1,50,36,'#F7E5AD');return;}
  if(kind==='artifact-seal'||kind==='artifact-book'||kind==='artifact-echo'){panel('artifact-script-'+f.id,x-r,y-r,r*2,r*2,'#34455477','#F4DDA7',.45*p,0,r);text('artifact-script-word-'+f.id,kind==='artifact-book'?'天书':kind==='artifact-echo'?'回响':'敕',x-r*.65,y-r*.52,r*1.3,r,kind==='artifact-book'?38:52,'#FFF0B9');return;}
- if(kind==='artifact-zhaxian'||kind==='artifact-sword-array'){panel('artifact-sword-halo-'+f.id,x-r,y-r,r*2,r*2,'#6DC2B055','#F8E7AE',.6*p,0,r);for(let i=0;i<6;i++){const a=i*Math.PI/3+run.time*3;panel('artifact-sword-'+f.id+'-'+i,x+Math.cos(a)*r*.58-8,y+Math.sin(a)*r*.58-35,16,70,'#CBF3E8','#FFF8D5',p,a*180/Math.PI,3,slash);}return;}
  if(kind==='elite-intro'){const spread=1-p;panel('elite-intro-ring-'+f.id,x-r*(.4+spread*.6),y-r*.35*(.4+spread*.6),r*2*(.4+spread*.6),r*.7*(.4+spread*.6),'#93704233','#F0D391',p*.7,0,r*.4);for(let i=0;i<4;i++){const a=i*Math.PI/2+run.time;panel('elite-entry-seal-'+f.id+'-'+i,x+Math.cos(a)*r*.58-9,y+Math.sin(a)*r*.3-14,18,28,'#D7B76A','#FFE6AA',p,a*180/Math.PI,3,diamond);}text('elite-intro-label-'+f.id,'精 英 来 袭',x-r,y-r*.32,r*2,r*.6,31,'#FFE2A8');return;}
  if(kind==='elite-hit'){for(let i=0;i<3;i++){const a=i*Math.PI/3-.5;panel('elite-hit-mark-'+f.id+'-'+i,x+Math.cos(a)*r*.35-20,y+Math.sin(a)*r*.32-2,40,4,'#FBE7BD','#FFF7DE',p*.85,a*180/Math.PI,2,slash);}return;}
  if(kind==='elite-slam'){panel('elite-slam-wave-'+f.id,x-r,y-r*.32,r*2,r*.64,'#A5764733','#F1CC8C',p*.8,0,r*.32);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;panel('elite-slam-chip-'+f.id+'-'+i,x+Math.cos(a)*r*(1-p*.4)-5,y+Math.sin(a)*r*.35*(1-p*.4)-9,10,18,'#BB9965','#F6DCA2',p,a*180/Math.PI,2,diamond);}return;}
@@ -185,17 +194,20 @@ function rawEffect(f:PathEffect,run:PathRun,cx:number,cy:number,panel:Panel,text
  if(kind==='rock-warning'){const urgency=1-p,inner=r*(.18+.82*p);panel('rock-warning-'+f.id,x-r,y-r,r*2,r*2,'#8A343944','#FFCA9A',.5+urgency*.35,0,r);panel('rock-countdown-'+f.id,x-inner,y-inner,inner*2,inner*2,'#A4514544','#FFF0BC',.55+urgency*.35,0,inner);for(let i=0;i<5;i++){const a=i*Math.PI*2/5+f.id,dx=Math.cos(a)*r*.47,dy=Math.sin(a)*r*.47;panel('rock-crack-'+f.id+'-'+i,x+dx-3,y+dy-14,6,28,'#DB9B76','#FFE0AA',.55+urgency*.35,a*180/Math.PI,2,slash);}panel('rock-center-'+f.id,x-7,y-7,14,14,'#F1BF8B','#FFF2CA',.68+urgency*.3,0,7,diamond);return;}
  if(kind==='boss-summon'){const size=r*(.55+.45*p);panel('summon-warning-'+f.id,x-size,y-size*.55,size*2,size*1.1,'#804C7366','#E7B9DE',.35+.35*p,0,size*.55);panel('summon-core-'+f.id,x-r*.22,y-r*.22,r*.44,r*.44,'#C994D099','#FFE4D9',p,0,r*.22);for(let i=0;i<4;i++){const a=i*Math.PI/2+run.time*3;panel('summon-rune-'+f.id+'-'+i,x+Math.cos(a)*r*.7-6,y+Math.sin(a)*r*.38-9,12,18,'#E4B9DD','#FFF2DA',p,a*180/Math.PI,4,diamond);}text('summon-label-'+f.id,'召',x-r*.35,y-r*.36,r*.7,r*.7,Math.max(24,r*.48),'#FFF0D4');return;}
  if(kind==='sword-hit'||kind==='sword-pierce-hit'||kind==='orbit-slash'){
-  const reach=Math.min(55,Math.max(26,r*1.4)),angle=Math.atan2(f.ty,f.tx)*180/Math.PI;
-  panel('sword-hit-mark-'+f.id,x-reach*.6,y-2,reach*1.2,4,kind==='sword-pierce-hit'?'#EEDBAA':'#D7F5ED',undefined,.78,angle,1,slash);
-  panel('sword-hit-flash-'+f.id,x-5,y-5,10,10,'#F6FFF3',undefined,.65,45,1,diamond);
+  e.push(...swordImpact(String(f.id),x,y-SWORD_VFX.flightLift,Math.atan2(f.ty,f.tx)*180/Math.PI,r,1-p,kind==='sword-pierce-hit',kind==='orbit-slash'));
   return;
  }
  if(kind==='sword-cast'||kind==='sword-array'){
-  const count=kind==='sword-array'?12:Math.max(1,Math.min(5,[1,2,3,4,5,5,5][run.lv('sword-count')])),a0=Math.atan2(run.castTargetY-run.y,run.castTargetX-run.x),show=Math.min(1,(1-p)*7)*Math.min(1,p*5);
-  for(let i=0;i<count;i++){const a=a0+(i-(count-1)/2)*(kind==='sword-array'?.45:.28),ring=kind==='sword-array'?r*.62:r*.35,xx=x-Math.cos(a0)*ring+Math.cos(a+Math.PI/2)*(i-(count-1)/2)*12,yy=y-Math.sin(a0)*ring+Math.sin(a+Math.PI/2)*(i-(count-1)/2)*12;e.push(...swordElements('array-sword-'+f.id+'-'+i,xx,yy,a*180/Math.PI,.6,kind!=='sword-array',kind==='sword-array',show));}
+  const age=f.total-f.ttl,count=Math.min(kind==='sword-array'?5:3,[1,2,3,4,6,8,11][run.lv('sword-count')]),a0=Math.atan2(run.castTargetY-run.y,run.castTargetX-run.x);
+  if(age<SWORD_VFX.windup){
+   for(let i=0;i<count;i++){const side=(i-(count-1)/2)*20,xx=x-Math.cos(a0)*36-Math.sin(a0)*side,yy=y-SWORD_VFX.flightLift-Math.sin(a0)*36+Math.cos(a0)*side;e.push(...swordElements('array-sword-'+f.id+'-'+i,xx,yy,a0*180/Math.PI,.86,false,false,.65+.35*smooth(age/SWORD_VFX.windup)));}
+  }else{
+   const fade=clamp(1-(age-SWORD_VFX.windup)/.13),xx=x+Math.cos(a0)*32,yy=y-SWORD_VFX.flightLift+Math.sin(a0)*32;
+   for(let i=0;i<3;i++)panel('sword-launch-'+f.id+'-'+i,xx-18,yy-2,36-i*7,4,'#D9FFFF',undefined,fade*(i?.55:.9),a0*180/Math.PI+(i-1)*32,0,slash);
+  }
   return;
  }
- if(kind==='sword-split'){for(let i=0;i<6;i++){const a=i*Math.PI/3;panel('split-lotus-'+f.id+'-'+i,x+Math.cos(a)*r*.38-14,y+Math.sin(a)*r*.38-2,28,4,'#E8FCF5',undefined,p*.7,a*180/Math.PI,2,slash);}return;}
+ if(kind==='sword-split'){for(let i=0;i<6;i++){const a=i*Math.PI/3;panel('split-lotus-'+f.id+'-'+i,x+Math.cos(a)*r*.38-14,y-SWORD_VFX.flightLift+Math.sin(a)*r*.38-2,28,4,'#E8FCF5',undefined,p*.7,a*180/Math.PI,2,slash);}return;}
  if(kind==='arrival'||kind==='level'){
   // A ground projection reads as light on the arena, without covering its painted details.
   const gold=kind==='level',age=f.total-f.ttl,spread=smooth(age/f.total);
