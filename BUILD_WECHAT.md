@@ -9,13 +9,23 @@
 3. 打开“项目 → 构建发布”，新建构建任务，平台选择“微信小游戏”。
 4. 名称 `qingyun-sect`；参与构建场景仅勾选 `Home.scene`，设为启动场景。选择**竖屏 portrait**。设计分辨率 750×1334，Fit Width 开、Fit Height 关（代码也设置 FIXED_WIDTH）。
 5. 保留已配置的小游戏 AppID，输出目录选 `build/wechatgame`，执行构建。命令行正式构建可使用 `CocosCreator.exe --project E:\qingyun --build "configPath=E:\qingyun\tools\wechat-build-release.json"`；配置将未使用的 3D 物理后端切为内置实现，给微信 4 MB 主包留出余量。
-6. Creator 构建完成后，先执行 `node tools/optimize-wechat-textures.cjs`，再执行 `npm run prepare:wechat`。纹理优化需要可用的 `sharp` 包；本机可先设置 `$env:QINGYUN_SHARP = 'C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\sharp'`。优化仅作用于生成包：图集重编码为调色板 PNG，原有场景 JPEG 以质量 45 编码，新四张探索地图缩至宽 640 像素并以质量 40 编码；源美术与 UUID 不变。可在分包整理前后重复执行，始终从源图编码。分包整理脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
+6. Creator 构建完成后，先执行 `node tools/optimize-wechat-textures.cjs`，再执行 `npm run prepare:wechat`。纹理优化需要可用的 `sharp` 包；本机可先设置 `$env:QINGYUN_SHARP = 'C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\sharp'`。优化仅作用于生成包：图集重编码为调色板 PNG，原有场景 JPEG 以质量 45 编码，新四张探索地图缩至宽 640 像素并以质量 40 编码；其余大于等于 100,000 字节的源图使用 PNG 调色板或 JPEG 质量 65 编码，源美术与 UUID 不变。所有图片先按源图 `.meta` 的 UUID 对应到 `assets` 或 `subpackages` 中的生成文件，始终从源图编码；源图和参数不变时，重复执行得到相同字节，源图或参数更新后会重新生成。缺少可信源图时停止并提示修复，不会反复压缩已有的有损产物。可在分包整理前后执行；若之后另做无损 PNG 压缩，重新执行本步骤后也需重做无损步骤。独立回归命令为 `node tools/test-wechat-texture-idempotence.cjs`，使用临时素材，不会改动正式资源或构建包。分包整理脚本整理 `main`、`internal` 和四个自定义资源包，更新 `game.json` 与 Creator 的资源包配置，并将各美术包的 `index.js` 写入分包入口 `game.js`。入口必须执行 Cocos 的前置模块注册，否则真机虽能下载分包，`loadBundle` 仍会报 `Unable to instantiate virtual:///prerequisite-imports/...`。
 7. 执行 `npm run verify:wechat`，确认四个美术分包都有图片，且运行入口已注册 Cocos 前置模块。随后在微信开发者工具选择“小游戏 → 导入”，目录可选**生成的构建目录** `build/wechatgame`，即含 `game.js`、`game.json` 和 `project.config.json` 的目录；也可直接导入项目根目录，其 `miniprogramRoot` 已指向 `build/wechatgame/`。构建目录自身的 `miniprogramRoot` 保持 `./`。如果提示找不到 `game.json`，先确认已完成第 5、6 步，再重新打开项目并编译。每次外部重建后，先用开发者工具 CLI `quit --project E:\qingyun\build\wechatgame` 退出旧项目，再执行上传或预览，避免 IDE 沿用上一次的包体缓存。上传报告的各分包大小须与本地 `npm run prepare:wechat` 输出一致。
 8. 2026-10-05 的 0.7.26 构建主包 2,811,903 字节、全部文件 29,546,012 字节。先在开发者工具的包体分析确认主包低于 4 MB，再预览；仍需在 iOS/Android 真机检查刘海、挖孔、胶囊、底部手势区、资源分包加载、内存与帧率。SafeAreaAdapter 自动计算安全边距。
 
 若执行纹理优化后总包仍接近 30 MiB，可在第 6 步的纹理优化之后、分包体积校验之前补充运行 `python tools/optimize-wechat-png-lossless.py build/wechatgame temp/logs/wechat-lossless.json`（Python 需安装 `zopfli`）。此步骤只重编码生成 PNG 的 IDAT 压缩流，逐字节验证解压内容不变，保留全部其他元数据，不降低画质。默认达到 29.9 MiB 后停止，仍需通过整理与分包校验。2026-10-24 的本地使用记录见 [剑修主动技能验收](docs/sword-active-vfx-20261024.md)。
 
+## 微信好友榜开放数据域
+
+`prepare:wechat` 会编译 `wechat/open-data/index.ts`，将独立入口写入微信要求的 `build/wechatgame/open-data/index.js` 并设置 `game.json.openDataContext`；该脚本与主包、分包一起参与体积校验。重复整理会清除旧的开放数据域 `game.js`，避免重复打包。`verify:wechat` 同时核对开放数据域入口与数据协议。不要只复制 Cocos 主脚本而遗漏此整理步骤。
+
+玩家自己的当前宗门境界及总战力使用单个托管 key `qingyun.sectRanking.v1` 上报；好友数据仅在开放数据域调用 `wx.getFriendCloudStorage`、排序与绘制。后台隐私指引应按实际使用声明朋友关系接口。验收需使用至少两个微信账号：各自进入并同步宗门后核对昵称、境界、总战力、培养或离宗后更新、分页及拒绝授权／网络失败后的刷新。浏览器回调模拟与 Cocos WebGL 验证不等同于真实好友关系链验收。
+
+榜单使用 `ui/friend-ranking-atlas-v1` 的透明金玉装饰图集。开放数据域复用 `art-home` 已打包的同一原生图集及战力火焰图片，不额外复制一份；准备脚本在缺少新图集时会要求重新构建。每页固定 5 位，首页为前三名领奖台与第 4、5 名卡片。好友头像从 `avatarUrl` 加载，本人头像由微信用户信息接口读取；图像未取得或解码失败时显示中性剪影，刷新可重试。`node tools/test-friend-ranking-cocos.mjs` 可对新生成的 `build/web-friend-ranking-review` 验证实际共享画布、微信头像回调模拟与资源释放。
+
 ## 真实环境待验项目
+
+发布前除 `npm run typecheck` 和 `npm test` 外，还需用当前源码生成一个 Cocos Web 构建，并启动 `npm run preview`。将 `$env:COCOS_REVIEW_URL` 设置为该新构建的完整本地 URL（例如 `http://127.0.0.1:4173/build/web-self-audit-20261026/index.html`），按第 6 步设置可用的 `QINGYUN_SHARP`，然后运行 `npm run test:release`。该命令依次检查真实 Cocos 启动失败/重试、按需资源与暂停绘制、隔离纹理压缩幂等，以及默认 `build/wechatgame` 微信分包。默认回归不依赖已有 Cocos 构建；发布专项必须指向新构建，不能用历史构建替代。
 
 - Home.scene 无 Missing Script，GameApp 生成 Canvas、UICamera、HomeUI。
 - 每个美术分包只调用一次 `assetManager.loadBundle`，再从该 Bundle 加载多张图片；真机若缺图，优先检查控制台的分包加载错误，以及对应分包 `game.js` 是否包含 `virtual:///prerequisite-imports/<包名>`。
@@ -201,3 +211,9 @@ Node 24 类型检查、全部回归模块、Creator 3.8.8 微信构建、纹理�
 已从最新工作区重新构建并上传微信开发版 0.7.63 至 AppID `wxb140176ffc55da43`。类型检查、57 个回归模块、Creator 3.8.8 正式构建、六分包及首屏 WebGL 检查通过，上传前后源文件和包清单哈希一致。微信回执主包 3,085,313 字节、总包 31,328,747 字节。完整记录见 [0.7.63 发布记录](docs/releases/0.7.63.md)。
 
 本版分包整理后需追加无损 PNG 压缩，再重新执行整理与校验：分包入口会增加体积，压缩目标应以整理后的目录为准。无损步骤节省 421,438 字节，保留解压像素流及其他 PNG 元数据。
+
+## 0.7.64 开发版上传（2026-10-31）
+
+已从当前工作区重新构建并上传微信开发版 0.7.64 至 AppID `wxb140176ffc55da43`，微信 CLI 返回 `√ upload`。包含探索机会最多 5 次、半小时恢复与转发补充、旧存档兼容，以及展示微信头像、宗门境界和总战力的新版好友榜。已修正开放数据域必须使用 `index.js` 的入口要求，并增加对应回归检查。
+
+类型检查、66 个回归模块、实际 Cocos 发布专项、六分包与 29 个生成 JavaScript 语法检查通过；上传前后源码和包清单哈希一致。微信回执主包 3,101,179 字节、总包 31,305,457 字节。详见 [0.7.64 发布记录](docs/releases/0.7.64.md) 和 [上传回执](docs/releases/wechat-upload-0.7.64.json)。

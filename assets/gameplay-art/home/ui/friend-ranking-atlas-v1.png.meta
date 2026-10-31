@@ -2,24 +2,18 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809",
+  "uuid": "dd7ef4d8-260d-432d-9ec3-70bf33bba374",
   "files": [
-    ".jpg",
-    ".json"
+    ".json",
+    ".png"
   ],
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809@6c48a",
-      "displayName": "gameplay-atlas",
+      "uuid": "dd7ef4d8-260d-432d-9ec3-70bf33bba374@6c48a",
+      "displayName": "friend-ranking-atlas-v1",
       "id": "6c48a",
       "name": "texture",
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {},
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
@@ -28,14 +22,20 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809",
+        "imageUuidOrDatabaseUri": "dd7ef4d8-260d-432d-9ec3-70bf33bba374",
         "visible": false
-      }
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809@f9941",
-      "displayName": "gameplay-atlas",
+      "uuid": "dd7ef4d8-260d-432d-9ec3-70bf33bba374@f9941",
+      "displayName": "friend-ranking-atlas-v1",
       "id": "f9941",
       "name": "spriteFrame",
       "ver": "1.0.12",
@@ -66,7 +66,7 @@
         "pivotY": 0.5,
         "meshType": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809@6c48a",
+        "imageUuidOrDatabaseUri": "dd7ef4d8-260d-432d-9ec3-70bf33bba374@6c48a",
         "vertices": {
           "rawPosition": [
             -768,
@@ -127,8 +127,8 @@
   },
   "userData": {
     "type": "sprite-frame",
-    "hasAlpha": false,
     "fixAlphaTransparencyArtifacts": false,
-    "redirect": "f0fd14ad-b59d-4242-9e61-0c50cc0b2809@6c48a"
+    "hasAlpha": true,
+    "redirect": "dd7ef4d8-260d-432d-9ec3-70bf33bba374@6c48a"
   }
 }

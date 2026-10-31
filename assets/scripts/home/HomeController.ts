@@ -21,22 +21,28 @@ import {roguePreparationShell} from '../rogue/RoguePreparation';
 import {explorationShell} from '../ui/ExplorationPresentation';
 import {explorationRouteDetail} from '../ui/ExplorationRouteDetail';
 import {EXPLORATION_DISPLAY_ORDER,EXPLORATION_ROUTES} from '../progression/ExplorationData';
+import {MAX_EXPLORATION_CHANCES} from '../progression/ExplorationChances';
 import { COLORS as C, Element, IconName } from '../ui/HomeView';
-import { DiscipleStore, SaveStorage } from '../disciple/DiscipleStore';
+import { DiscipleStore, SaveStorage, SAVE_KEY } from '../disciple/DiscipleStore';
 import { ActivityState, PATHS, RECRUIT_RULES, TRAITS } from '../disciple/DiscipleData';
 import { discipleModal, DiscipleModal, disciplePage, RosterFilter, RosterPathFilter, RosterStateFilter, RosterSort, SORTS, sortedRoster } from '../disciple/DiscipleView';
-import { AlchemyStore } from '../alchemy/AlchemyStore';
+import { AlchemyStore, ALCHEMY_KEY } from '../alchemy/AlchemyStore';
 import { MAX_ALCHEMY_BATCH, PILL_QUALITIES, PillQuality, RecipeId, RECIPES, qualityChances, remainingSeconds, timeLabel } from '../alchemy/AlchemyData';
 import {materialName,MaterialId} from '../alchemy/MaterialData';
 import { alchemyPage } from '../alchemy/AlchemyView';
 import { WorldStorage, WORLD_KEY } from '../progression/WorldStorage';
-import { AdventureStore } from '../progression/AdventureStore';
+import { AdventureStore, ADVENTURE_KEY } from '../progression/AdventureStore';
 import { adventurePage, breakthroughPage, breakthroughOutcomeView, BreakthroughOutcome, BREAKTHROUGH_RITUAL_MS, incomeLabel } from '../progression/AdventureView';
 import {alchemyResultView,exploreResultView} from '../ui/FormalOutgame';
 import {readyToBreakthrough,realmName,breakthroughChance,realmIndex,REALM_NAMES} from '../progression/RealmData';
 import {EQUIPMENT_SLOTS,EquipmentSlot} from '../progression/EquipmentData';
 import {approvedEquipment} from '../disciple/DiscipleEquipmentPage';
 import {EquipmentBreakthrough,EQUIPMENT_BREAKTHROUGH_MS,equipmentBreakthroughPhase,equipmentBreakthroughView} from '../disciple/EquipmentBreakthrough';
+import {requestExplorationShare} from '../app/ExplorationShare';
+import {FriendRanking} from '../social/FriendRanking';
+import {SectRanking} from '../social/FriendRankingData';
+import {friendRankingView} from '../social/FriendRankingView';
+import type {MajorRealm} from '../progression/RealmData';
 
 export interface ReturnContext {source:'DISCIPLE_CULTIVATION';discipleId:string;requiredItemId?:string;requiredRecipeId?:RecipeId;page?:'TRAINING'|'GROWTH'}
 const RETURN_CONTEXT_KEY='qingyun.ui.return.v1';
@@ -129,6 +135,14 @@ export class HomeController {
     return {disciple,realm:realmName(this.adventure.cultivation(disciple.id)),hp:stats.maxHp,attack:stats.attack,defense:stats.defense};
   }
   readonly rogue:RogueController;recipePage=0;
+  readonly friends:FriendRanking;
+  friendsOpen=false;
+  private lastRankingSync=0;
+  sectRanking():SectRanking{
+    let realm:MajorRealm='qi_refining',power=0;
+    for(const d of this.disciples.state.disciples){const current=this.adventure.cultivation(d.id).majorRealm;if(realmIndex(current)>realmIndex(realm))realm=current;power+=combatPower(this.rogue.store.snapshot(d.id));}
+    return {realm,power};
+  }
   exploreMap=0;dungeonStage=0;battleTarget='';trainingId='';training=false;
   breakthroughOpen=false;breakthroughPill:PillQuality|null=null;breakthroughResult:BreakthroughOutcome|null=null;breakthroughAt=0;private breakthroughRevealAt=0;private breakthroughPaintAt=0;
   private lastWorldTime='';private lastEffectState='';
@@ -144,6 +158,24 @@ export class HomeController {
   private rememberExploreSelection(){try{this.world.setItem(EXPLORE_SELECTION_KEY,JSON.stringify({map:this.exploreMap,route:this.adventure.exploreRoute}));return true;}catch{this.showToast('游历路线未能保存，请检查存档空间。');return false;}}
   clockNow=Date.now();
   private lastAlchemySecond=-1;
+  explorationSharing=false;
+  private explorationShareClaim='';
+  private async shareExplorationChance(){
+    if(this.explorationSharing)return;
+    if(this.adventure.notice||this.disciples.notice||this.alchemy.notice){this.showToast(this.adventure.notice||this.disciples.notice||this.alchemy.notice);return;}
+    if(this.adventure.explorationChances().count===MAX_EXPLORATION_CHANCES){this.explorationShareClaim='';this.showToast(`探索机会已满，最多存储 ${MAX_EXPLORATION_CHANCES} 次。`);return;}
+    if(!this.explorationShareClaim){
+      this.explorationSharing=true;this.onChange();
+      const result=await requestExplorationShare();this.explorationSharing=false;
+      if(result!=='returned'){this.showToast(result==='unavailable'?'请在微信小游戏中转发，浏览器预览不增加探索机会。':result==='failed'?'转发未能打开，请稍后重试。':'转发未完成，可重新尝试。');return;}
+      this.explorationShareClaim=this.actionId('explore:share','chance');
+    }
+    const now=Date.now();this.clockNow=now;
+    if(this.adventure.explorationChances(now).count===MAX_EXPLORATION_CHANCES){this.explorationShareClaim='';this.showToast(`探索机会已恢复至 ${MAX_EXPLORATION_CHANCES} 次。`);return;}
+    const reward=this.adventure.grantExplorationChance(now,this.explorationShareClaim);
+    if(reward.ok){this.explorationShareClaim='';this.showToast(reward.value);}
+    else this.showToast('机会未能保存，点击转发按钮重试领取。'+reward.message);
+  }
   screen: GameModule = GameModule.HOME;
   selectedId = '';
   pathFilter:RosterPathFilter='全部';
@@ -170,7 +202,10 @@ export class HomeController {
     this.alchemy = new AlchemyStore(world);
     this.adventure = new AdventureStore(world,this.disciples,this.alchemy);
     const rogueStore=new RogueStore(this.adventure);this.rogue=new RogueController(rogueStore,()=>this.onChange(),text=>this.showToast(text));
+    this.friends=new FriendRanking(()=>this.onChange());
     this.adventure.externalBusy=id=>rogueStore.state.pending?.discipleId===id;
+    // Preferences may retry a failed first write, but must always carry the full startup snapshot.
+    if(!this.adventure.notice&&!this.disciples.notice&&!this.alchemy.notice)world.prepareInitialSnapshot({[SAVE_KEY]:JSON.stringify(this.disciples.state),[ALCHEMY_KEY]:JSON.stringify(this.alchemy.state),[ADVENTURE_KEY]:JSON.stringify(this.adventure.state)});
     if(this.adventure.state.battle&&!this.adventure.notice)this.adventure.run(()=>{this.adventure.state.battle=null;this.adventure.state.formation=[];return '旧回合制战斗已归档，弟子归宗。';});
     this.alchemy.activityGuard=id=>this.adventure.notice||(this.adventure.occupied(id)?'该弟子正在探索或试炼，请选择空闲弟子。':'');
     this.disciples.mutationGuard=()=>this.adventure.notice||this.alchemy.notice;
@@ -198,6 +233,7 @@ export class HomeController {
   }
 
   isActionAllowed(action:string) {
+    if(this.friendsOpen)return ['friends:close','friends:prev','friends:next','friends:refresh','blocked'].includes(action);
     if(this.equipmentBreakthrough&&Date.now()<this.equipmentBreakthrough.at+EQUIPMENT_BREAKTHROUGH_MS)return action==='blocked';
     if(this.pendingScreen)return action==='page:cancel'||action==='page:retry';
     if(this.journalOpen)return action==='journal:close'||action==='explore:collect'||action==='blocked';
@@ -252,6 +288,10 @@ export class HomeController {
     if(action==='page:cancel'){this.pendingScreen=null;this.lockUntil=0;this.onChange();return;}
     if(action==='page:retry'){this.retryPageAssets();return;}
     if(action==='blocked')return;
+    if(action==='friends:open'){if(this.screen!==GameModule.HOME)return;this.friendsOpen=true;this.friends.open(this.sectRanking());this.toast='';this.onChange();return;}
+    if(action==='friends:close'){this.friendsOpen=false;this.friends.close();this.onChange();return;}
+    if(action==='friends:prev'||action==='friends:next'){this.friends.page(action==='friends:prev'?-1:1);return;}
+    if(action==='friends:refresh'){this.friends.refresh(this.sectRanking());return;}
     if(action.startsWith('help:open:')){
       const parts=action.split(':'),topic=parts[2] as GuideTopic;if(!GUIDE_TOPICS.includes(topic))return;
       const page=Number(parts[3]??0),pages=guidePages(topic,this.guideContext());if(!Number.isInteger(page)||page<0||page>=pages.length)return;
@@ -347,6 +387,8 @@ export class HomeController {
     }
     if(action==='explore:route-close'||action==='explore:route-confirm'){if(this.modal&&!this.modal.kind&&this.modal.explorationRoute)this.activate('close');return;}
     if(action==='explore:requirement'){this.showToast(this.adventure.explorationRequirement(this.exploreMap,this.adventure.state.squad[0]));return;}
+    if(action==='explore:share'){if(this.screen===GameModule.EXPLORATION)void this.shareExplorationChance();return;}
+    if(action==='explore:chance-empty'){this.showToast('探索机会不足，每半小时恢复 1 次，也可点击上方转发获得。');return;}
     if(action==='explore:start'){const r=this.adventure.startExplore(this.exploreMap,Date.now(),this.adventure.exploreRoute,`explore:start:${this.adventure.state.explored+1}`);if(!r.ok){report(r);return;}this.exploreAt=Date.now();this.clockNow=this.exploreAt;this.exploreSwitch=null;this.lockUntil=this.exploreAt+950;this.toast='';this.onChange();return;}
     if(action==='explore:collect'){
       const job=this.adventure.state.expedition,firstArtifact=this.adventure.state.nextArtifactSerial;
@@ -512,10 +554,11 @@ export class HomeController {
     }
     this.onChange();
   }
-  tick(now: number) {
+  tick(now: number, combatReady=true) {
     const previousNow=this.clockNow;
     this.clockNow=now;
-    this.rogue.tick(now,this.screen===GameModule.DUNGEON);
+    if(this.friends.available&&now-this.lastRankingSync>=2000&&!this.adventure.notice&&!this.disciples.notice&&!this.alchemy.notice){this.lastRankingSync=now;this.friends.sync(this.sectRanking(),now);}
+    if(combatReady)this.rogue.tick(now,this.screen===GameModule.DUNGEON);else this.rogue.last=now;
     if(this.pendingScreen&&this.pageReady(this.pendingScreen))this.commitModule();
     if(this.lockUntil&&now>=this.lockUntil){this.lockUntil=0;this.onChange();}
     let changed = false;
@@ -531,7 +574,8 @@ export class HomeController {
     if(this.trainingRise&&now>=this.trainingRise.at+1300){this.trainingRise=null;changed=true;}
     if(this.breakthroughResult&&now<this.breakthroughAt+BREAKTHROUGH_RITUAL_MS&&now-this.breakthroughPaintAt>=50){this.breakthroughPaintAt=now;changed=true;}
     if(this.breakthroughResult&&now>=this.breakthroughAt+BREAKTHROUGH_RITUAL_MS&&this.breakthroughRevealAt!==this.breakthroughAt){this.breakthroughRevealAt=this.breakthroughAt;changed=true;}
-    const worldTime=`${this.screen===GameModule.HOME?Math.floor(now/60000):''}/${this.adventure.state.expedition&&[GameModule.HOME,GameModule.EXPLORATION].includes(this.screen)?Math.max(0,Math.ceil((this.adventure.state.expedition.endsAt-now)/1000)):''}`;
+    const chances=this.adventure.explorationChances(now);
+    const worldTime=`${this.screen===GameModule.HOME?Math.floor(now/60000):''}/${this.adventure.state.expedition&&[GameModule.HOME,GameModule.EXPLORATION].includes(this.screen)?Math.max(0,Math.ceil((this.adventure.state.expedition.endsAt-now)/1000)):''}/${this.screen===GameModule.EXPLORATION?chances.count+':'+Math.max(0,Math.ceil((chances.nextRecoveryAt-now)/1000)):''}`;
     if(worldTime!==this.lastWorldTime){this.lastWorldTime=worldTime;changed=true;}
     if(this.alchemy.state.job && !this.rogue.run && this.screen!==GameModule.DISCIPLE){
       const seconds=remainingSeconds(this.alchemy.state.job,now);
@@ -542,6 +586,7 @@ export class HomeController {
     if (changed) this.onChange();
   }
   layout(): Element[] {
+    if(this.friendsOpen)return friendRankingView(this.friends,this.sectRanking(),this.height,this.top,this.bottom);
     if(this.rogue?.run){const items=this.rogue.layout(this.top,this.height-this.bottom,this.height);if(this.toast)items.push({id:'rogue-toast',kind:'panel',x:115,y:this.height*.72,w:520,h:68,fill:'#18383BEF',stroke:'#C7A45B',radius:12},{id:'rogue-toast-text',kind:'text',text:this.toast,x:128,y:this.height*.72,w:494,h:68,size:21,color:'#F7F3E8',align:'center'});return items;}
     // The ritual owns the frame: rendering the underlying training page here
     // doubled its draw calls and kept a full interactive navigation tree alive.
@@ -570,6 +615,7 @@ export class HomeController {
     panel('back',0,0,750,H,'#B7CDD0',undefined,'#B7CDD0',0);
     panel('sky',0,0,750,top+155,'#AFC9D0',undefined,'#AFC9D0',0);
     if(this.screen===GameModule.HOME){
+      const ranking=this.sectRanking();
       const job=this.alchemy.state.job,trip=this.adventure.state.expedition;
       const alchemySeconds=job?remainingSeconds(job,this.clockNow):0;
       const alchemyReady=!!job&&!alchemySeconds,exploreReady=!!trip&&this.clockNow>=trip.endsAt;
@@ -582,12 +628,12 @@ export class HomeController {
       const nextLabel=alchemyReady?'丹炉已完成 · 前往领取':exploreReady?'游历归来 · 前往领取':breakable?breakable.name+'可突破 · 前往':canReturn?'返回'+returnName+'培养':trialBlocked?'突破前 · 通关'+this.adventure.breakthroughTrial(trialBlocked.id)!.name:guideLabel;
       e.push(...homePresentation({
         height:H,top,bottom:this.bottom,sectName:DATA.sectName,
-        sectRealm:REALM_NAMES[this.disciples.state.disciples.reduce((highest,d)=>realmIndex(this.adventure.cultivation(d.id).majorRealm)>realmIndex(highest)?this.adventure.cultivation(d.id).majorRealm:highest,this.adventure.cultivation(this.disciples.state.disciples[0].id).majorRealm)],
-        combatPower:this.disciples.state.disciples.reduce((sum,d)=>sum+combatPower(this.rogue.store.snapshot(d.id)),0),
+        sectRealm:REALM_NAMES[ranking.realm],
+        combatPower:ranking.power,
         stones:this.alchemy.state.stones,herbs:this.alchemy.state.herbs,tokens:this.disciples.state.tokens,
         disciples:this.disciples.state.disciples.length,capacity:RECRUIT_RULES.capacity,recruitCost:RECRUIT_RULES.cost,
         alchemyStatus:job?(alchemyReady?'丹成 · 待领取':timeLabel(alchemySeconds)):'丹炉空闲',
-        explorationStatus:trip?(exploreReady?'归来 · 待领取':timeLabel(Math.ceil((trip.endsAt-this.clockNow)/1000))):'待派遣',
+        explorationStatus:trip?(exploreReady?'归来 · 待领取':timeLabel(Math.ceil((trip.endsAt-this.clockNow)/1000))):'机会 '+this.adventure.explorationChances(this.clockNow).count+'/'+MAX_EXPLORATION_CHANCES,
         income:incomeLabel(this.adventure,this.clockNow),breakthroughReady:!!breakable,alchemyReady,explorationReady:exploreReady,
         next:nextAction?{label:nextLabel,action:nextAction}:undefined,
       }));
@@ -597,7 +643,7 @@ export class HomeController {
       if(this.screen===GameModule.DUNGEON&&!this.rogue.run&&this.rogue.menu==='setup')e.push(...roguePreparationShell(top,H));
       else if(landscapeModule){
         const title=this.screen===GameModule.ALCHEMY?'炼丹房':this.screen===GameModule.EXPLORATION?'山河游历':this.rogue.menu==='disciples'?'出战弟子':this.rogue.menu==='artifacts'?'宗门法宝':this.rogue.menu==='pills'?'秘境行囊':'秘境试炼';
-        e.push(...(this.screen===GameModule.EXPLORATION?explorationShell(top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.adventure.state.expedition?.map??this.exploreMap,this.alchemy.state.materials.spirit_crystal,this.adventure.state.expedition?undefined:contentBottom):moduleShell(title,top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.screen===GameModule.DUNGEON&&this.rogue.menu!=='setup'?'rogue:back':'nav:home')));
+        e.push(...(this.screen===GameModule.EXPLORATION?explorationShell(top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.adventure.state.expedition?.map??this.exploreMap,this.alchemy.state.materials.spirit_crystal,this.adventure.state.expedition?undefined:contentBottom,this.adventure.explorationChances(this.clockNow),this.clockNow,this.explorationSharing,!!this.explorationShareClaim):moduleShell(title,top,H,this.alchemy.state.stones,this.alchemy.state.herbs,this.screen===GameModule.DUNGEON&&this.rogue.menu!=='setup'?'rogue:back':'nav:home')));
       }
       if(this.screen===GameModule.DUNGEON)e.push(...this.rogue.layout(top,contentBottom,H));
       else if(this.training&&this.breakthroughOpen)e.push(...breakthroughPage(this.adventure,this.trainingId,top-52,H-this.bottom,this.breakthroughPill,H,contentBottom));

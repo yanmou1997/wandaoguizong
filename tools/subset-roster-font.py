@@ -15,6 +15,8 @@ sources = list((root / 'assets/scripts/disciple').glob('*.ts')) + [
     root / 'assets/scripts/home/HomePresentation.ts',
     root / 'assets/scripts/home/PlayerGuide.ts',
     root / 'assets/scripts/ui/CombatPowerBadge.ts',
+    root / 'assets/scripts/ui/ExplorationPresentation.ts',
+    root / 'assets/scripts/social/FriendRankingView.ts',
     root / 'assets/scripts/rogue/RoguePreparation.ts',
     root / 'assets/scripts/rogue/DungeonConfig.ts',
 ]
@@ -22,7 +24,8 @@ characters = set('0123456789 ‹›▾◇·/：，。')
 # Preserve existing release glyphs while adding the equipment view's copy.
 target = root / 'assets/gameplay-art/home/fonts/qingyun-roster-text.ttf'
 if target.exists():
-    characters.update(chr(code) for code in TTFont(target).getBestCmap())
+    with TTFont(target) as previous_font:
+        characters.update(chr(code) for code in previous_font.getBestCmap())
 for source in sources:
     characters.update(source.read_text(encoding='utf-8'))
 font = TTFont(root / 'temp/fonts/LXGWWenKaiLite-Regular.ttf')

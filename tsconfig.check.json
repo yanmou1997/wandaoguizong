@@ -4,5 +4,5 @@
     "strict": true, "experimentalDecorators": true, "skipLibCheck": true,
     "types": [], "lib": ["ES2020", "DOM"]
   },
-  "include": ["assets/scripts/**/*.ts", "preview/**/*.ts", "node_modules/@cocos/creator-types/engine.d.ts"]
+  "include": ["assets/scripts/**/*.ts", "preview/**/*.ts", "wechat/**/*.ts", "node_modules/@cocos/creator-types/engine.d.ts"]
 }

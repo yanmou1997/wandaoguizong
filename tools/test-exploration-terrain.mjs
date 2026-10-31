@@ -63,12 +63,13 @@ for(const height of [1200,1334,1624,1800]){
  }
 }
 const h=new HomeController(1624,185,65);h.adventure.state.squad=['d1'];h.adventure.state.training.d1=cultivationFromLevel(22);
-const at=1800000000000;
+let at=1800000000000;
 const render=(map,route,now=at,height=700)=>{
  const mapTop=450,mapBottom=mapTop+height;
  return exploreMapScene(h.adventure,map,route,now,0,.2,{mapTop,mapBottom,titleY:220,tabsY:120,showTitle:false,showTabs:false,backgroundRect:{x:0,y:mapTop-60,w:750,h:height+120},backgroundCrop:EXPLORE_SCENE_CROP});
 };
 for(let map=0;map<8;map++)for(let route=0;route<3;route++){
+ at+=30*60*1000;
  const scene=render(map,route),labels=scene.elements.filter(e=>/^explore-node-\d+$/.test(e.id));
  assert.equal(labels.length,[3,5,7][route]);
  assert.ok(!scene.elements.some(e=>e.id==='explore-landscape-title'||e.id.startsWith('map-')));

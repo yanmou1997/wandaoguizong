@@ -1,0 +1,132 @@
+{
+  "version": "0.7.64",
+  "appid": "wxb140176ffc55da43",
+  "uploadedAt": "2026-10-30T17:06:05.470Z",
+  "uploadExitCode": 0,
+  "receipt": "wechat-upload-0.7.64.json",
+  "creatorVersion": "3.8.8",
+  "creatorExitCodes": {
+    "wechat": 36,
+    "web": 36
+  },
+  "validationNodeVersion": "v24.19.0",
+  "sourceFileCount": 773,
+  "sourceSnapshotSha256": "1126ade38556498c9451fa5cb1af9bbb820d201329db64b078f5e08949793502",
+  "sourceUnchangedAcrossBuildAndUpload": true,
+  "businessScriptSha256": "07c3ec9c99dbafa499f71e2d767a997cea33275854415ce81fe83776d58da201",
+  "openDataScriptSha256": "4d76539d66649a2812e5ca5b1ae5c06e55c9dc78b79a0ee35453fab260f683cb",
+  "packageFileCount": 438,
+  "packageManifestSha256": "2b784f26460cd259400def3558daab57972dcb5fb6d0e695fd63fea80c11d681",
+  "packageUnchangedAcrossUpload": true,
+  "localPackageSize": {
+    "main": 3111826,
+    "total": 31323362,
+    "packages": [
+      {
+        "name": "internal",
+        "root": "subpackages/internal/",
+        "size": 731477
+      },
+      {
+        "name": "main",
+        "root": "subpackages/main/",
+        "size": 1233908
+      },
+      {
+        "name": "art-home",
+        "root": "subpackages/art-home/",
+        "size": 9155721
+      },
+      {
+        "name": "art-world",
+        "root": "subpackages/art-world/",
+        "size": 10377481
+      },
+      {
+        "name": "art-sprites",
+        "root": "subpackages/art-sprites/",
+        "size": 6432349
+      },
+      {
+        "name": "art-furnace",
+        "root": "subpackages/art-furnace/",
+        "size": 280600
+      }
+    ]
+  },
+  "uploadedPackageSize": {
+    "total": 31305457,
+    "packages": [
+      {
+        "name": "TOTAL",
+        "size": 31305457
+      },
+      {
+        "name": "main",
+        "size": 3101179
+      },
+      {
+        "name": "/subpackages/art-furnace/",
+        "size": 280076
+      },
+      {
+        "name": "/subpackages/art-home/",
+        "size": 9155197
+      },
+      {
+        "name": "/subpackages/art-sprites/",
+        "size": 6431825
+      },
+      {
+        "name": "/subpackages/art-world/",
+        "size": 10376957
+      },
+      {
+        "name": "/subpackages/internal/",
+        "size": 730783
+      },
+      {
+        "name": "/subpackages/main/",
+        "size": 1229440
+      }
+    ]
+  },
+  "losslessPng": {
+    "savedBytes": 451282,
+    "method": "Zopfli 3 iterations; identical filtered pixels and non-IDAT chunks"
+  },
+  "checks": {
+    "typecheck": true,
+    "regressionModules": 66,
+    "generatedJavaScriptSyntaxFiles": 29,
+    "freshCocosStartup": true,
+    "freshCocosGameplayLoading": true,
+    "textureIdempotence": true,
+    "friendRankingCocosSharedCanvasAndMockAvatars": true,
+    "wechatBundles": true
+  },
+  "regressionArtifactRetry": {
+    "reason": "Windows UNKNOWN error while opening a historical screenshot for writing",
+    "passedBeforeInterruption": 55,
+    "retriedModules": [
+      "./test-final-browser.mjs",
+      "./test-trial-browser.mjs",
+      "./test-moonforest-browser.mjs",
+      "./test-bone-browser.mjs",
+      "./test-exploration-browser.mjs",
+      "./test-outgame-ui.mjs",
+      "./test-preview-assets.mjs",
+      "./test-home.mjs",
+      "./test-combat-power-browser.mjs",
+      "./capture-cultivation.mjs",
+      "./test-disciple-phone-review.mjs"
+    ],
+    "artifactOutput": "temp/release-0.7.64/regression-artifacts",
+    "allModulesPassed": true
+  },
+  "freshCocosReviewUrl": "http://127.0.0.1:4173/build/web-release-0.7.64/index.html",
+  "logs": "temp/release-0.7.64",
+  "openDataEntry": "open-data/index.js",
+  "uploadPreparationFix": "The first WeChat compilation required index.js in the openDataContext directory; the packaging script and entry regression checks were corrected before the successful upload.",
+  "deviceValidation": "Real WeChat friend data and iOS/Android device testing were not performed during this upload."
+}

@@ -1,48 +1,30 @@
 import assert from 'node:assert/strict';
-import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
-await build({entryPoints:['assets/scripts/ui/StartupView.ts'],bundle:true,platform:'node',format:'esm',outfile:'temp/startup-test.mjs'});
-const {StartupProgress,startupView}=await import('../temp/startup-test.mjs');
-const progress=new StartupProgress();
-for(let i=0;i<1000;i++)progress.tick(.016,.5,false,false);
-assert.ok(progress.value<.68&&!progress.done,'slow requests never fake completion');
-const previous=progress.value;progress.tick(.1,0,false,true);assert.equal(progress.value,previous);
-for(let i=0;i<50;i++)progress.tick(.016,1,true,false);
-assert.equal(progress.done,true);
-for(const h of [1125,1334,1623]){
- const items=startupView(h,.6,'画卷未能载入，请重新连接');
- const retry=items.find(e=>e.id==='startup-retry'),message=items.find(e=>e.id==='startup-state');
- assert.ok(retry&&message,'failed loading exposes its cause and recovery action');
- assert.ok(message.y+message.h<=retry.y,'failure message does not overlap retry');
- assert.ok(retry.x>=0&&retry.x+retry.w<=750&&retry.y>=0&&retry.y+retry.h<=h,'retry remains inside the screen');
-}
-const out='docs/screenshots/startup-scroll-20261017';
+// Release-only engine coverage. Run after a fresh Cocos build; default preview checks live separately.
+const url=process.argv[2]??process.env.COCOS_REVIEW_URL;
+assert.ok(url,'Provide the URL of a fresh Cocos build as an argument or COCOS_REVIEW_URL.');
+const out='temp/startup-cocos-review';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const errors=[];
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  page.on('pageerror',e=>errors.push(e.message));
- let fail=true;
- await page.route('**/assets/gameplay-art/home/backgrounds/sect-home-v2.jpg',async route=>{await new Promise(r=>setTimeout(r,700));await (fail?route.abort():route.continue());});
- await page.goto('http://127.0.0.1:4173/');
- await page.locator('#opening-retry').waitFor({state:'visible'});
- assert.equal(await page.locator('#controls').evaluate(e=>e.inert),true);
- assert.equal(await page.locator('html').getAttribute('data-ready'),null);
- await page.screenshot({path:`${out}/preview-retry.png`});
- fail=false;await page.locator('#opening-retry').click();
- await page.waitForSelector('html[data-ready="true"]');
- assert.equal(await page.locator('#controls').evaluate(e=>e.inert),false);
- await page.waitForTimeout(400);
- await page.screenshot({path:`${out}/preview-home.png`});
- await page.goto(process.argv[2]??process.env.COCOS_REVIEW_URL??'http://127.0.0.1:4173/build/web-startup-review/index.html');
+ await page.goto(url);
  await page.waitForFunction(()=>typeof System!=='undefined');
  await page.evaluate(async()=>{window.reviewCC=await System.import('cc');});
  await page.waitForFunction(()=>{const cc=window.reviewCC;const visit=n=>n?(n.getComponent?.('GameApp')??n.children.map(visit).find(Boolean)):undefined;const app=visit(cc.director.getScene());if(app?.startup?.done){window.reviewApp=app;return true;}return false;},null,{timeout:60000});
+ assert.equal(await page.evaluate(()=>{const a=reviewApp;return a.fontLoadingComplete&&!!a.brushFont&&!!a.rosterFont&&!!a.fireFont&&!!a.powerFont;}),true,'startup includes all four fonts even when image bundles load on demand');
+ await page.waitForTimeout(500);
  // Exercise actual Cocos loading UI with a held required sprite and real frame updates.
  await page.evaluate(()=>{
-  const a=reviewApp;window.savedGuide=a.sprites.get('guide');a.sprites.delete('guide');a.startup.done=false;a.startup.value=.99;a.startup.completeFor=0;a.startupAttemptAt=Date.now();a.invalidatePageCache();a.render();
+  const a=reviewApp,name=a.requiredNames('home').find(name=>a.sprites.has(name));
+  if(!name)throw Error('No loaded required home sprite is available for the startup hold');
+  window.startupHeldAsset={name,frame:a.sprites.get(name),ensureAssets:a.ensureAssets,fontReady:a.fontLoadingComplete};
+  // Prevent the lazy loader from silently replacing the deliberately removed sprite during this check.
+  if(typeof a.ensureAssets==='function')a.ensureAssets=()=>{};
+  a.sprites.delete(name);a.failedSprites.delete(name);a.startup.done=false;a.startup.value=.99;a.startup.completeFor=0;a.startupAttemptAt=Date.now();a.invalidatePageCache();a.render();
   window.startupNodeRefs=new Map(a.pageCache.get('startup').nodes);
   window.startupGraphicsSnapshot=()=>{
    const app=reviewApp,entry=app.pageCache.get('startup');
@@ -64,8 +46,9 @@ try{
     geometry:entry.items.filter(e=>e.kind==='panel'&&e.points).map(e=>read(e.id)),
     fill:read('startup-progress-fill'),
    };
-  };
+ };
  });
+ await page.waitForTimeout(80);
  const loadingBefore=await page.evaluate(()=>startupGraphicsSnapshot());
  await page.waitForTimeout(500);
  const loadingAfter=await page.evaluate(()=>startupGraphicsSnapshot());
@@ -100,7 +83,10 @@ try{
  await page.screenshot({path:`${out}/cocos-timeout.png`});
  await page.setViewportSize({width:375,height:600});await page.waitForTimeout(200);
  await page.screenshot({path:`${out}/cocos-short.png`});
- await page.evaluate(()=>{const a=reviewApp;a.sprites.set('guide',savedGuide);a.startupAttemptAt=Date.now();a.render();});
+ await page.evaluate(()=>{const a=reviewApp,held=startupHeldAsset;a.sprites.set(held.name,held.frame);a.fontLoadingComplete=false;a.startupAttemptAt=Date.now();a.render();});
+ await page.waitForTimeout(250);
+ assert.equal(await page.evaluate(()=>reviewApp.startup.done),false,'all home sprites still wait for required fonts');
+ await page.evaluate(()=>{const a=reviewApp,held=startupHeldAsset;a.fontLoadingComplete=held.fontReady;if(typeof held.ensureAssets==='function')a.ensureAssets=held.ensureAssets;a.renderPending=true;});
  await page.waitForFunction(()=>reviewApp.startup.done);
  const fade=await page.evaluate(()=>{const a=reviewApp;a.invalidatePageCache();a.render();return {age:Date.now()-a.startupRevealAt,opacity:a.content.getComponent(reviewCC.UIOpacity)?.opacity};});
  assert.ok(fade.age<360&&fade.opacity<255,'late resource callbacks preserve the active fade');
@@ -112,22 +98,22 @@ try{
  const recovery=await browser.newPage({viewport:{width:390,height:844}});
  recovery.on('pageerror',e=>errors.push(e.message));
  let offline=true;
- await recovery.route('**/assets/art-home/config.json*',route=>offline?route.abort():route.continue());
- await recovery.goto(process.argv[2]??process.env.COCOS_REVIEW_URL??'http://127.0.0.1:4173/build/web-startup-review/index.html');
+ await recovery.route('**/assets/art-home/config*.json*',route=>offline?route.abort():route.continue());
+ await recovery.goto(url);
  await recovery.waitForFunction(()=>typeof System!=='undefined');
  await recovery.evaluate(async()=>{window.reviewCC=await System.import('cc');});
  await recovery.waitForFunction(()=>{const visit=n=>n?(n.getComponent?.('GameApp')??n.children.map(visit).find(Boolean)):undefined;const app=visit(reviewCC.director.getScene());if(app?.startupFailure()){window.reviewApp=app;return true;}return false;},null,{timeout:60000});
  assert.equal(await recovery.evaluate(()=>reviewApp.startup.done),false);
  await recovery.screenshot({path:`${out}/cocos-network-error.png`});
  offline=false;
- const point=await recovery.evaluate(()=>{const a=reviewApp,e=a.startupItems().find(e=>e.action==='page:retry'),r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x+(e.x+e.w/2)/750*r.width,y:r.y+(e.y+e.h/2)/a.model.height*r.height};});
+ const point=await recovery.evaluate(()=>{const a=reviewApp,retry=a.model.retryPageAssets;window.startupRetryCalls=0;a.model.retryPageAssets=()=>{window.startupRetryCalls++;return retry();};const e=a.startupItems().find(e=>e.action==='page:retry'),r=document.querySelector('canvas').getBoundingClientRect();return {x:r.x+(e.x+e.w/2)/750*r.width,y:r.y+(e.y+e.h/2)/a.model.height*r.height};});
  await recovery.mouse.click(point.x,point.y);
  await recovery.waitForFunction(()=>reviewApp.startup.done,null,{timeout:60000});
  await recovery.waitForTimeout(500);
  assert.equal(await recovery.evaluate(()=>reviewApp.startupFailure()),'');
- assert.equal(await recovery.evaluate(()=>reviewApp.assetGeneration),1,'one tap starts one retry generation');
+ assert.equal(await recovery.evaluate(()=>startupRetryCalls),1,'one tap invokes the retry action once');
  await recovery.close();
  assert.deepEqual(errors,[]);
- fs.writeFileSync(`${out}/cocos-verification.json`,JSON.stringify({url:process.argv[2]??process.env.COCOS_REVIEW_URL??'http://127.0.0.1:4173/build/web-startup-review/index.html',nodes:loadingAfter.count,labels:loadingAfter.labelCount,artwork:loadingAfter.artwork,reusedNodes:loadingAfter.sameNodes,progressWidths:[progressRefresh.low.width,progressRefresh.high.width],browserErrors:errors.length},null,2)+'\n');
- console.log('PASS startup: real progress, failure retry, blocked input, decoded Cocos artwork, node reuse, moving geometry, translucent overlays, progress width refresh, timeout/short viewport/fade cleanup.');
+ fs.writeFileSync(`${out}/cocos-verification.json`,JSON.stringify({url,nodes:loadingAfter.count,labels:loadingAfter.labelCount,artwork:loadingAfter.artwork,reusedNodes:loadingAfter.sameNodes,progressWidths:[progressRefresh.low.width,progressRefresh.high.width],browserErrors:errors.length},null,2)+'\n');
+ console.log('PASS Cocos startup: required home sprite/font readiness, decoded artwork, node reuse, moving geometry, translucent overlays, progress width refresh, timeout/short viewport/fade cleanup and real bundle network retry.');
 }finally{await browser.close();}

@@ -14,6 +14,17 @@ assert.equal(builtProject.compileType, 'game', '构建产物必须为微信小�
 assert.ok(sourceProject.appid, '源项目缺少小游戏 AppID');
 assert.equal(builtProject.appid, sourceProject.appid, '构建产物 AppID 必须与源项目一致，避免上传到其他小游戏');
 console.log(`PASS upload target: ${builtProject.appid}`);
+assert.equal(gameConfig.openDataContext,'open-data','微信好友榜开放数据域未声明，请重新 prepare:wechat');
+const rankingEntry=join(output,gameConfig.openDataContext,'index.js');
+assert.ok(existsSync(rankingEntry),'微信好友榜开放数据域 index.js 入口缺失');
+assert.ok(!existsSync(join(output,gameConfig.openDataContext,'game.js')),'请移除旧的开放数据域 game.js，避免重复打包');
+const rankingScript=readFileSync(rankingEntry,'utf8');
+assert.ok(rankingScript.includes('getFriendCloudStorage')&&rankingScript.includes('qingyun.sectRanking.v1'),'好友榜缺少微信关系链或宗门战力数据协议');
+const rankingAtlasMeta=JSON.parse(readFileSync(resolve('assets/gameplay-art/home/ui/friend-ranking-atlas-v1.png.meta'),'utf8'));
+const rankingAtlasPath=join(output,'subpackages/art-home/native',rankingAtlasMeta.uuid.slice(0,2),rankingAtlasMeta.uuid+'.png');
+assert.ok(existsSync(rankingAtlasPath)&&rankingScript.includes(rankingAtlasMeta.uuid),'好友榜装饰图集必须与主域复用同一原生图片');
+assert.ok(rankingScript.includes('getUserInfo')&&rankingScript.includes('avatarUrl'),'好友榜未接入本人或好友的微信头像');
+console.log('PASS friend ranking: 开放数据域脚本与宗门榜单协议已打包');
 
 // The IDE resolves game.json/game.js relative to each project's miniprogramRoot.
 const sourceGameRoot = resolve(sourceProject.miniprogramRoot ?? '.');
@@ -107,10 +118,10 @@ assert.ok(existsSync(join(output,'subpackages/art-home/native',cultivatorUuid.sl
 assert.ok(!Object.values(homeConfig.paths).some(entry=>entry[0]==='audio/combat-beast'),'已移除职业音效仍在资源清单中');
 assert.ok(!existsSync(join(output,'subpackages/art-home/native/33/3332cada-f23a-4f64-83dd-c3cd9081be2f.wav')),'已移除职业音效仍占用包体');
 console.log('PASS retired assets: 两张专用图集及职业音效均已排除');
-for(const art of ['ornaments']){
-  assert.ok(Object.values(homeConfig.paths).some(entry=>entry[0]===`ui/cultivation/${art}/texture`),`修行页素材 ${art} 未进入微信分包`);
+for(const retiredPath of ['character/guide','ui/cultivation/ornaments','ui/roster/paper-control']){
+  assert.ok(!Object.values(homeConfig.paths).some(entry=>entry[0]===retiredPath||entry[0].startsWith(retiredPath+'/')),`废弃素材 ${retiredPath} 仍在微信分包中`);
 }
-for (const art of ['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control']) {
+for (const art of ['talent','alchemy','fortune','card-frame','header','recruit','jade-control']) {
   assert.ok(Object.values(homeConfig.paths).some(entry => entry[0] === `ui/roster/${art}/texture`),
     `弟子名册正式美术 ${art} 未进入微信资源包`);
 }
@@ -139,6 +150,15 @@ console.log('PASS disciple art: 四件法宝使用的共享模型图与书法字
 
 const worldRoot = join(output, 'subpackages/art-world');
 const worldConfig = JSON.parse(readFileSync(join(worldRoot, 'config.json'), 'utf8'));
+assert.ok(!Object.values(worldConfig.paths).some(entry=>entry[0]==='gameplay-atlas'||entry[0].startsWith('gameplay-atlas/')),'旧回合制图集仍在微信分包中');
+for(const [bundle,uuid,extension] of [
+  ['art-home','9d793eec-bb4e-46f7-aa1b-1fe4345b978f','.png'],
+  ['art-home','023ef116-53d2-4200-9466-70d82e665d97','.jpg'],
+  ['art-home','bd1d35f2-e3b3-4b5b-9f31-9dd992eb8e28','.png'],
+  ['art-world','f0fd14ad-b59d-4242-9e61-0c50cc0b2809','.jpg'],
+]){
+  for(const root of ['assets','subpackages'])assert.ok(!existsSync(join(output,root,bundle,'native',uuid.slice(0,2),uuid+extension)),`废弃图片 ${uuid} 仍占用微信包体`);
+}
 for(const [bundle,config,art,extension,stage] of [
   ['art-world',worldConfig,'black-wind-fortress','.jpg','第二关'],['art-sprites',spriteConfig,'xuanfeng-tiger','.png','第二关'],
   ['art-world',worldConfig,'chixiao-sky-arena','.jpg','第三关'],['art-sprites',spriteConfig,'chixiao-dragon','.png','第三关'],

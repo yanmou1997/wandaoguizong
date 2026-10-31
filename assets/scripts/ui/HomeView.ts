@@ -9,6 +9,8 @@ export interface Element {
   layer?:'SceneBackground'|'Portrait'|'PortraitAmbientFX'|'ContentBackground'|'ContentText'|'FunctionalUI'|'Decoration'|'TransitionFX'|'SystemSafeArea';
   /** Fade the bottom of a portrait into the scene over this many design pixels. */
   fadeBottom?:number;
+  /** A shared open-data canvas; friend records are never copied into the main model. */
+  openData?:boolean;
   fill?: string; stroke?: string; radius?: number; text?: string;
   skin?:'paper'|'jade'|'gold';
   disabled?:boolean;hit?:{x:number;y:number;w:number;h:number};
@@ -17,7 +19,8 @@ export interface Element {
   size?: number; color?: string; align?: 'left' | 'center';
   font?: 'brush' | 'serif' | 'roster' | 'fire' | 'power';
   bold?: boolean;
-  image?: `explorePortrait${number}` | BossSkillArt | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'moonForest' | 'moonFoxAtlas' | 'moonSpirit' | 'blackWindArena' | 'windTiger' | 'chixiaoArena' | 'chixiaoDragon' | 'chixiaCavern' | 'boneEmperor' | 'ninefoldArena' | 'tianshuGolem' | 'thunderAbyssArena' | 'heavenlyThunderKun' | 'guixuGateArena' | 'formlessLord' | 'formlessLordRage' | 'astralSentinel' | 'voidHound' | 'lavaHound' | 'infernalGuard' | 'trialScene' | 'startupScene' | 'sect' | 'homeHeader' | 'recruitPlaque' | 'guide' | 'discipleLandscape' | 'breakthroughCeremony' | 'breakthroughCultivator' | 'artifactAtlas' | 'gameplayAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'explorationMoonwood' | 'explorationAncientArray' | 'explorationThunderSea' | 'explorationHeavenGate' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'combatInkAtlas' | 'battleCalligraphy' | 'healingLotus' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
+  /** Texture identifiers shared by the preview and Cocos renderers. */
+  image?: 'friendRankingAtlas' | `explorePortrait${number}` | BossSkillArt | 'equipmentAtlas' | 'explorationOrnaments' | 'explorationArtifacts' | DisciplePortrait | RosterArtName | 'moonForest' | 'moonFoxAtlas' | 'moonSpirit' | 'blackWindArena' | 'windTiger' | 'chixiaoArena' | 'chixiaoDragon' | 'chixiaCavern' | 'boneEmperor' | 'ninefoldArena' | 'tianshuGolem' | 'thunderAbyssArena' | 'heavenlyThunderKun' | 'guixuGateArena' | 'formlessLord' | 'formlessLordRage' | 'astralSentinel' | 'voidHound' | 'lavaHound' | 'infernalGuard' | 'trialScene' | 'startupScene' | 'sect' | 'homeHeader' | 'recruitPlaque' | 'discipleLandscape' | 'breakthroughCeremony' | 'breakthroughCultivator' | 'artifactAtlas' | 'explorationQingyun' | 'explorationForest' | 'explorationRuins' | 'explorationAbyss' | 'explorationMoonwood' | 'explorationAncientArray' | 'explorationThunderSea' | 'explorationHeavenGate' | 'arenaGround' | 'spriteAtlas' | 'enemyAtlas' | 'combatInkAtlas' | 'battleCalligraphy' | 'healingLotus' | 'furnaceScene' | 'alchemyFlame' | 'alchemyItems'; icon?: IconName; action?: string;
   /** Camera moves only the artwork inside its fixed clipping viewport. */
   camera?:{at:number;duration:number;scale:number;dx:number;dy:number};
   crop?: { x:number; y:number; w:number; h:number };

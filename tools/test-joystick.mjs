@@ -5,13 +5,12 @@ const ccMock=`
 export class Component {}
 export class Vec3 { constructor(x,y,z){this.x=x;this.y=y;this.z=z;} }
 export class UITransform {}
+export class ImageAsset {}
 export const _decorator={ccclass:()=>target=>target,property:()=>()=>{}};
 export const input={},Input={},Node={},Canvas={},Camera={},Layers={},view={},ResolutionPolicy={},Color={},Graphics={},Label={},Font={},BitmapFont=class {},Sprite={},SpriteFrame={},Texture2D={},resources={},UIOpacity={},tween={},Tween={stopAllByTarget(){}},isValid={},sys={},Rect={},Size={},Vec2={},AudioSource={},AudioClip={},game={},Game={},Mask={},assetManager={},profiler={hideStats(){}};
 `;
 const stubs={
-  DiscipleAppearance:'export const DISCIPLE_PORTRAITS=[];',
   StartupView:'export class StartupProgress {} export const startupView=()=>[];',
-  RosterArt:'export const ROSTER_ART={};',
   CompactGraphics:'export class CompactGraphics {}',
   RogueRenderer:'export class RogueRenderer {}',
   SelectionMotion:'export const selectionMotion=()=>({});',
@@ -25,7 +24,9 @@ const stubs={
 };
 const output=await build({stdin:{contents:"export {GameApp} from './assets/scripts/app/GameApp.ts';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,plugins:[{name:'mock-cocos',setup(builder){
   builder.onResolve({filter:/^cc$/},()=>({path:'cc',namespace:'mock'}));
-  builder.onResolve({filter:/^\.\.\//},args=>({path:args.path.split('/').at(-1).replace(/\.ts$/,''),namespace:'stub'}));
+  // Mock only the declared Cocos-facing dependencies. Pure helpers such as
+  // GameplayAssets and CombatFrameCache must keep their real implementation.
+  builder.onResolve({filter:/^\.\.\//},args=>{const name=args.path.split('/').at(-1).replace(/\.ts$/,'');return Object.hasOwn(stubs,name)?{path:name,namespace:'stub'}:undefined;});
   builder.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:ccMock,loader:'js'}));
   builder.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:stubs[args.path],loader:'js'}));
 }}]});

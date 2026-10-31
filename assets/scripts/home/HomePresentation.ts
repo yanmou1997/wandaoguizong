@@ -57,6 +57,8 @@ export function homePresentation(s:HomePresentationState):Element[] {
   const iy=Math.max(hy+210,s.top+80);
   panel('home-help',30,iy,214,53,'#174D4BEF','#D5BD83',9,'help:open:journey');
   text('home-help-label','入门指南  ?',30,iy,214,53,26,'#FFF0CB','center').font='roster';
+  panel('home-friends',260,iy,132,53,'#174D4BEF','#D5BD83',9,'friends:open');
+  text('home-friends-label','好友榜',260,iy,132,53,25,'#FFF0CB');
   panel('income-shadow',413,iy+5,310,54,'#12394477','#00000000',12);
   const income=panel('income-entry',408,iy,316,53,'#F7EDDBF5','#B88C4D',9,'income');income.strokeWidth=2.7;
   panel('income-inset',414,iy+5,304,43,'#FFFFFF00','#DDC699',6);

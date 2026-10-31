@@ -5,6 +5,7 @@ import {qualityChances} from '../alchemy/AlchemyData';
 import {talentCultivationMultiplier} from '../progression/RealmData';
 import {dungeonBalance} from '../rogue/DungeonBalance';
 import {ARTIFACT_QUALITY_NAMES} from '../progression/ArtifactData';
+import {MAX_EXPLORATION_CHANCES} from '../progression/ExplorationChances';
 
 export const PLAYER_GUIDE_KEY='qingyun.ui.playerGuide.v1';
 export const GUIDE_TOPICS=['journey','attributes','equipment','combat'] as const;
@@ -20,7 +21,7 @@ export function guidePages(topic:GuideTopic,context:GuideContext={}):GuidePage[]
  if(topic==='journey')return [
   {title:'先认识弟子，再派人收集资源',cards:[
    {title:'01  看弟子 · 决定分工',body:'开局已有四名弟子，可以直接培养。\n天赋高适合修行，炼丹高适合主炉；\n气运高适合游历，也要结合特性。',note:'弟子详情中，点「?」可查看属性说明。'},
-   {title:'02  去游历 · 带回材料',body:'进入「山河游历」，选择空闲弟子。\n先从低境界、低风险的路线开始；\n倒计时结束后，记得领取归来奖励。',note:'游历带回修为、灵石、灵草及法宝等。'},
+   {title:'02  去游历 · 带回材料',body:`选择空闲弟子，每次出发消耗 1 次机会。\n最多存 ${MAX_EXPLORATION_CHANCES} 次，每半小时恢复 1 次；\n也可转发小游戏补充 1 次探索机会。`,note:'游历归来后，记得领取材料、修为与法宝。'},
   ],label:'先去认识弟子',action:'nav:disciple'},
   {title:'把资源变成修为，逐步提升境界',cards:[
    {title:'03  炼聚气丹 · 帮弟子修行',body:'在「炼丹房」选择炼丹高的空闲弟子，\n炼制聚气丹；完成后先领取丹药。\n回到弟子详情，进入「修行培养」服用。',note:'炼丹可能失败，材料仍会消耗。'},

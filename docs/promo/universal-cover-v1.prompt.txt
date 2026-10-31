@@ -1,0 +1,9 @@
+Game: 万道归宗录
+Asset: universal-cover-v1.png
+Generated with: built-in image_gen tool
+Date: 2026-10-30
+Dimensions: 941 x 1672 pixels (approximately 9:16)
+Purpose: reusable text-free cover artwork, with room for a title in the upper sky.
+
+Final prompt:
+Use case: stylized-concept. Create an original high quality Chinese xianxia mobile game cover illustration, vertical 9:16 portrait, full bleed. A magnificent jade-roofed immortal sect palace rises on floating mountains above a vast luminous sea of clouds, graceful stone bridges, waterfalls, distant spires and pines. In the lower central foreground, a sword cultivator in flowing ivory and dark teal robes stands facing the realm, holding a beautiful sword with a restrained blue-white aura. The world feels grand, mysterious and inviting, with polished detailed painterly Chinese fantasy game key art, clear visual hierarchy, atmospheric depth, soft sunrise, ivory, jade teal and antique gold. Major forms stay within the central safe area for versatile cropping. The upper quarter contains clean atmospheric sky and mist suitable for adding a title later. No text, calligraphy, lettering, logos, watermark, frame, UI, montage panels or typography.

@@ -8,9 +8,10 @@ import {discipleArt} from '../disciple/DiscipleDossier';
 import {timeLabel} from '../alchemy/AlchemyData';
 import {alchemyIconCrop,alchemyIconImage} from '../alchemy/AlchemyIcons';
 import {ExplorationCanvas,exploreInsets,exploreCutout,explorationScrollMarker,EXPLORE_INK as INK,EXPLORE_MUTED as MUTED} from './ExplorationTheme';
+import {ExplorationChances,MAX_EXPLORATION_CHANCES} from '../progression/ExplorationChances';
 
 /** The frame stays anchored while the travel painting can unfold on short screens. */
-export function explorationShell(top:number,height:number,stones:number,herbs:number,map:number,crystals=0,preparationBottom?:number):Element[]{
+export function explorationShell(top:number,height:number,stones:number,herbs:number,map:number,crystals=0,preparationBottom?:number,chances?:ExplorationChances,now=Date.now(),sharing=false,retryShare=false):Element[]{
  const p=new ExplorationCanvas(),inset=exploreInsets(top,height);
  p.panel('module-scene-bg',0,0,750,height,'#CCDCD8');
  if(preparationBottom!==undefined){
@@ -40,11 +41,20 @@ export function explorationShell(top:number,height:number,stones:number,herbs:nu
  p.image('module-crystal-icon',alchemyIconImage('spirit_crystal'),502,y+3,35,35,alchemyIconCrop('spirit_crystal'));
  p.text('module-crystal-label','淬灵晶',544,y+6,72,32,22,'#E9DFC4','roster','left');
  p.text('module-crystal',String(crystals),622,y+4,91,36,27,'#FFF3D6','roster','left');
+ if(chances){
+  const full=chances.count===MAX_EXPLORATION_CHANCES,rowY=y+52;
+  p.panel('explore-chances-panel',25,rowY,700,44,'#F6EFDEFA','#BC9D63',undefined,7);
+  p.text('explore-chances-count','探索机会 '+chances.count+'/'+MAX_EXPLORATION_CHANCES,39,rowY+7,181,31,24,INK,'roster','left');
+  p.text('explore-chances-recovery',full?'每半小时恢复 1 次':timeLabel(Math.max(0,Math.ceil((chances.nextRecoveryAt-now)/1000)))+' 后恢复 1 次',224,rowY+8,281,30,22,MUTED);
+  p.panel('explore-share',521,rowY+2,201,40,full?'#65796B':sharing?'#476C61':'#315F55','#C3AD78',sharing?'blocked':'explore:share',6);
+  p.text('explore-share-label',sharing?'转发中…':full?'机会已满':retryShare?'重试领取 +1':'转发 +1 次',525,rowY+6,193,31,23,'#FFF0C8','roster');
+ }
  return p.e;
 }
 
 function prepareGeometry(top:number,bottom:number){
- const inset=exploreInsets(top,bottom),available=bottom-inset.bodyTop;
+ const inset=exploreInsets(top,bottom);inset.bodyTop+=52;
+ const available=bottom-inset.bodyTop;
  const compact=available<1080,cardH=compact?Math.max(186,available*.205):Math.min(282,available*.215);
  const footerY=bottom-(compact?134:151),companionH=compact?126:202,summaryH=64;
  const companionY=footerY-companionH-22,summaryY=companionY-summaryH-7,routeY=summaryY-cardH-7;
@@ -118,14 +128,16 @@ function prepareExplore(store:AdventureStore,top:number,bottom:number,now:number
  p.button('explore-traveler-choose',traveler?'更换':'选择',544,companionY+(compact?22:37),174,87,'squad:0',false,29);
  const busy=traveler&&store.busy(traveler.id),requirement=traveler?store.explorationRequirement(map,traveler.id):'';
  p.ornament('explore-footer-cloud','cloud',-28,footerY+13,806,142,.7);
- p.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':'启程游历',42,footerY,666,compact?131:145,!traveler||busy?'squad:0':requirement?'explore:requirement':'explore:start',false,compact?43:49);
+ const empty=store.explorationChances(now).count===0;
+ p.button('explore-main',!traveler?'选择游历弟子':busy?'更换空闲弟子':requirement?'境界不足':empty?'探索机会不足':'启程游历',42,footerY,666,compact?131:145,!traveler||busy?'squad:0':requirement?'explore:requirement':empty?'explore:chance-empty':'explore:start',false,compact?43:49);
  return [explorationScrollMarker('prepare',inset.bodyTop,bottom,bottom-inset.bodyTop),...p.e];
 }
 
 /** Real terrain and controls share one uncompressed coordinate system. */
 export function formalExplore(store:AdventureStore,top:number,bottom:number,now:number,map:number,exploreAt=0):Element[]{
  if(!store.state.expedition)return prepareExplore(store,top+52,bottom,now,map);
- const insets=exploreInsets(top+52,bottom),p=new ExplorationCanvas(insets.bodyTop,true),footer=new ExplorationCanvas();
+ const insets=exploreInsets(top+52,bottom);insets.bodyTop+=52;
+ const p=new ExplorationCanvas(insets.bodyTop,true),footer=new ExplorationCanvas();
  const job=store.state.expedition,selected=job.map,routeIndex=job.route,route=EXPLORATION_ROUTES[routeIndex];
  const traveler=store.disciples.find(job.ids[0]),seconds=Math.max(0,Math.ceil((job.endsAt-now)/1000));
  const visibleH=insets.bodyBottom-insets.bodyTop;

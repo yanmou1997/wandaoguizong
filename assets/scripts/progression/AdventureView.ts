@@ -1,9 +1,8 @@
-import {paintedExplore,paintedDungeon} from '../ui/PaintedGameplay';
+import {paintedExplore} from '../ui/PaintedGameplay';
 import {trainingScene} from './FormalTraining';
-import { COLORS as C, Element, IconName } from '../ui/HomeView';
+import { COLORS as C, Element } from '../ui/HomeView';
 import { AdventureStore } from './AdventureStore';
-import { DUNGEONS, Fighter, income, MAPS, overcomes, xpNeeded } from './AdventureData';
-import { timeLabel } from '../alchemy/AlchemyData';
+import { income } from './AdventureData';
 import {CultivationPage} from '../disciple/CultivationPage';
 import {ink,jade} from '../disciple/DiscipleTheme';
 import {BREAKTHROUGH_PILL_BONUS,breakthroughChance,breakthroughBaseChance,readyToBreakthrough,nextRealm,realmName,REALM_NAMES} from './RealmData';
@@ -11,34 +10,11 @@ import {traitModifiers} from '../disciple/TraitData';
 import {PillQuality,PILL_QUALITIES} from '../alchemy/AlchemyData';
 import {approvedBreakthrough,approvedSuccess} from '../disciple/PrototypeDisciple';
 export type TrainingRise={from:string;to:string;before:{maxHp:number;attack:number};after:{maxHp:number;attack:number};at:number};
-export function adventurePage(store:AdventureStore,screen:string,top:number,bottom:number,now:number,map:number,stage:number,target:string,trainingId:string,impactIds:string[]=[],impactAt=0,exploreAt=0,trainingAt=0,trainingRise:TrainingRise|null=null,trainingXpFrom=0,trainingProgressFrom=0,actualHeight=bottom+32,contentBottom=bottom):Element[]{
+export function adventurePage(store:AdventureStore,screen:string,top:number,bottom:number,now:number,map:number,_stage:number,_target:string,trainingId:string,_impactIds:string[]=[],_impactAt=0,exploreAt=0,trainingAt=0,trainingRise:TrainingRise|null=null,trainingXpFrom=0,trainingProgressFrom=0,actualHeight=bottom+32,contentBottom=bottom):Element[]{
  if(screen==='exploration')return paintedExplore(store,top,bottom,now,map,exploreAt);
- if(screen==='dungeon')return paintedDungeon(store,top,bottom,stage,target,impactIds,impactAt);
  if(screen==='training')return trainingScene(store,trainingId,top,bottom,now,trainingAt,trainingRise,trainingXpFrom,trainingProgressFrom,actualHeight,contentBottom);
- const e:Element[]=[],start=top+153,s=(bottom-start-16)/900,Y=(n:number)=>start+n*s,fs=Math.min(1,s);
- const panel=(id:string,x:number,y:number,w:number,h:number,fill=C.paper,action?:string,stroke=C.gold)=>{e.push({id,kind:'panel',x,y:Y(y),w,h:h*s,fill,stroke,radius:12,action});};
- const text=(id:string,t:string,x:number,y:number,w:number,h=34,size=24,color=C.text)=>e.push({id,kind:'text',text:t,x,y:Y(y),w,h:h*s,size:Math.max(18,size*fs),color,align:'center'});
- const button=(id:string,t:string,x:number,y:number,w:number,action:string,fill=C.jade,h=60)=>{
-  panel(id,x,y,w,h,fill,action);e[e.length-1].gradient=[fill,'#254D4B'];
-  e[e.length-1].points=[.07,0,.93,0,1,.5,.93,1,.07,1,0,.5];
-  text(id+'-label',t,x,y,w,h,25,C.cream);
- };
- const icon=(id:string,name:IconName,x:number,y:number,size:number,color=C.gold)=>e.push({id,kind:'icon',icon:name,x,y:Y(y),w:size*s,h:size*s,color});
- panel('adventure-paper',16,0,718,900,'#F7F3E8F5');
- const banner=(title:string,subtitle:string)=>{text('adventure-title',title,36,12,678,56,36,C.ink);text('adventure-subtitle',subtitle,36,68,678,32,21,'#7C8E7C');panel('adventure-rule',60,110,630,1,'#D4C9AD',undefined,'#D4C9AD');};
- const slots=(kind:'squad'|'formation',y:number)=>{
-  const count=kind==='squad'?3:5,width=kind==='squad'?216:126,step=kind==='squad'?227:136;
-  const team=store.state[kind];
-  for(let i=0;i<count;i++){
-   const d=store.disciples.find(team[i]),x=42+i*step;
-   panel(kind+'-slot-'+i,x,y,width,100,d?'#E2E9DF':'#F0EEE3',`${kind}:${i}`,'#BFB794');
-   text(kind+'-seat-'+i,(kind==='formation'?(i<2?'前排':'后排'):'同行')+' · '+(i+1),x,y+5,width,24,17,C.darkGold);
-   text(kind+'-name-'+i,d?.name??'＋ 选弟子',x,y+32,width,32,24,C.ink);
-   text(kind+'-level-'+i,d?`${realmName(store.cultivation(d.id))} · ${d.path}`:'点击轮换',x,y+70,width,22,17,'#6E8476');
-  }
- };
-
- return e;
+ const start=top+153;
+ return [{id:'adventure-paper',kind:'panel',x:16,y:start,w:718,h:bottom-start-16,fill:'#F7F3E8F5',stroke:C.gold,radius:12}];
 }
 export function incomeLabel(store:AdventureStore,now:number){const n=income(store.state.incomeAt,now);return `静修收益 · ${n} 分钟 · 领取`;}
 

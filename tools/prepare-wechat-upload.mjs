@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import {prepareStartup} from './prepare-startup.mjs';
+import {prepareFriendRanking} from './prepare-friend-ranking.mjs';
 
 const output = resolve(process.argv[2] ?? 'build/wechatgame');
 const gameConfigPath = join(output, 'game.json');
@@ -109,6 +110,7 @@ function fileSize(directory) {
 }
 
 prepareStartup(output);
+prepareFriendRanking(output);
 
 const mainBytes = readdirSync(output).reduce((size, name) => {
   if (name === 'subpackages') return size;

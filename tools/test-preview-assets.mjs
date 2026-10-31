@@ -9,16 +9,16 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
  page.on('console',message=>{if(message.type()==='error'&&!message.text().startsWith('Failed to load resource:'))errors.push(message.text());});
- const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/character/guide.png','home/artifacts/artifact-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
- paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control','paper-control'].map(name=>`home/ui/roster/${name}.png`));
- paths.push('home/ui/cultivation/ornaments.jpg','world/disciple-equipment-atlas.png','home/alchemy/alchemy-flame-v2.png','home/ui/power-flame-b.png','home/fonts/power-gold.png');
+ const paths=[...Array.from({length:36},(_,i)=>`home/disciple/portraits/p${String(i+1).padStart(2,'0')}.jpg`),'home/backgrounds/sect-home-v2.jpg','home/artifacts/artifact-atlas.png','sprites/combat-ink-atlas.png','sprites/battle-calligraphy.png'];
+ paths.push(...['talent','alchemy','fortune','card-frame','header','recruit','jade-control'].map(name=>`home/ui/roster/${name}.png`));
+ paths.push('world/disciple-equipment-atlas.png','home/alchemy/alchemy-flame-v2.png','home/ui/power-flame-b.png','home/fonts/power-gold.png');
  for(const view of ['','?view=disciple','?disciple=d1','?view=training']){
   await page.goto('http://127.0.0.1:4173/'+view,{waitUntil:'networkidle'});
   await page.waitForSelector('html[data-ready="true"]');
   if(await page.locator('button[data-id="modal-help-close"]').count()){await page.locator('button[data-id="modal-help-close"]').click();await page.waitForFunction(()=>Date.now()>=home.lockUntil);}
   const loaded=await page.evaluate(async paths=>Promise.all(paths.map(path=>new Promise(resolve=>{const image=new Image();image.onload=()=>resolve({path,width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>resolve({path,width:0,height:0});image.src='/assets/gameplay-art/'+path;}))),paths);
   assert.ok(loaded.every(image=>image.width>0&&image.height>0),JSON.stringify(loaded));
-  assert.ok(await page.evaluate(()=>home.layout().some(item=>item.kind==='image'&&(['sect','guide'].includes(item.image)||/^disciplePortrait\d+$/.test(item.image)))),view);
+  assert.ok(await page.evaluate(()=>home.layout().some(item=>item.kind==='image'&&(item.image==='sect'||/^disciplePortrait\d+$/.test(item.image)))),view);
  }
  await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
  await page.waitForSelector('html[data-ready="true"]');

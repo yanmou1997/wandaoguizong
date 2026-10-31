@@ -12,6 +12,7 @@ import {migrateRetiredArtifactId,SAVE_SCHEMA_VERSION} from './SaveSchema';
 import {ARTIFACTS,ARTIFACT_QUALITIES,ARTIFACT_QUALITY_NAMES,artifactDefinition,rollArtifact} from './ArtifactData';
 import {EXPLORATION_AREAS,EXPLORATION_ROUTES,Expedition,ExplorationEvent,eventTitle,luckArtifactMultiplier,luckOpportunityMultiplier,rollMaterial} from './ExplorationData';
 import {emptyMaterials,MATERIALS,materialName,MaterialId} from '../alchemy/MaterialData';
+import {EXPLORATION_RECOVERY_MS,MAX_EXPLORATION_CHANCES,initialExplorationChances,recoveredExplorationChances,validExplorationChances} from './ExplorationChances';
 export const ADVENTURE_KEY='qingyun.adventure.v1';
 const integer=(x:unknown,max=1e9):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=max;
 const ids=(a:unknown,max:number):a is string[]=>Array.isArray(a)&&a.length<=max&&a.every(x=>typeof x==='string'&&/^d[1-9]\d*$/.test(x))&&new Set(a).size===a.length;
@@ -50,6 +51,7 @@ function addEquipmentCrystals(job:Expedition){
  job.reward.materials.spirit_crystal=total;
 }
 function valid(s:AdventureSave):boolean{
+ if(!s||!validExplorationChances(s.explorationChances))return false;
  if(!s||s.version!==SAVE_SCHEMA_VERSION||!integer(s.explored)||!integer(s.cleared,3)||!integer(s.incomeAt,Number.MAX_SAFE_INTEGER)||!teamIds(s.formation,5)||!teamIds(s.squad,3)||typeof s.music!=='boolean'||typeof s.sound!=='boolean'||!s.training||typeof s.training!=='object'||Array.isArray(s.training)||!integer(s.nextArtifactSerial)||s.nextArtifactSerial<1||!Array.isArray(s.artifacts)||!s.artifacts.every(a=>/^a[1-9]\d*$/.test(a.uid)&&!!artifactDefinition(a.id)&&ARTIFACT_QUALITIES.includes(a.quality)&&integer(a.obtainedAt,Number.MAX_SAFE_INTEGER))||new Set(s.artifacts.map(a=>a.uid)).size!==s.artifacts.length||s.artifacts.some(a=>Number(a.uid.slice(1))>=s.nextArtifactSerial))return false;
  if(!Object.entries(s.training).every(([id,t])=>/^d[1-9]\d*$/.test(id)&&t&&MAJOR_REALMS.includes(t.majorRealm)&&((t.majorRealm==='immortal'&&t.stage===undefined)||(t.majorRealm!=='immortal'&&REALM_STAGES.includes(t.stage!)))&&integer(t.cultivationExp)&&integer(t.cultivationExpRequired)&&integer(t.cultivationOverflow)&&t.cultivationExpRequired===(t.stage?stageRequirement(t.majorRealm,t.stage):0)&&t.cultivationExp<=t.cultivationExpRequired&&typeof t.breakthroughInsightBonus==='number'&&t.breakthroughInsightBonus>=0&&t.breakthroughInsightBonus<=.25))return false;
  const j=s.expedition;
@@ -70,7 +72,10 @@ export class AdventureStore {
    if(s?.version===2){const old=s.expedition;s={...s,version:SAVE_SCHEMA_VERSION,artifacts:[],nextArtifactSerial:1,training:Object.fromEntries(Object.entries(s.training??{}).map(([id,t]:[string,any])=>[id,{...t,cultivationOverflow:0}])),squad:(s.squad??[]).slice(0,1),expedition:old?this.migrateExpedition(old):null};}
    s=migrateRetiredArtifacts(shortenExistingExpedition(s));
    if(s?.expedition?.reward?.materials&&Array.isArray(s.expedition.events)&&s.expedition.events.every((e:any)=>e&&e.materials))addEquipmentCrystals(s.expedition);
-   if(!valid(s))throw Error();this.state=s;}
+   if(s&&s.explorationChances===undefined)s.explorationChances=initialExplorationChances();
+   // The previous 2-chance cap stopped its timer at full; keep those chances and resume recovery.
+   if(s?.explorationChances?.count===2&&s.explorationChances.nextRecoveryAt===0)s.explorationChances.nextRecoveryAt=now+EXPLORATION_RECOVERY_MS;
+   if(!valid(s))throw Error();this.state=s;this.state.explorationChances=recoveredExplorationChances(s.explorationChances,now);}
    const occupied=[...(this.state.expedition?.ids??[]),...(this.state.battle?.friends.map(f=>f.id)??[]),...(alchemy.state.job&&alchemy.busy(alchemy.state.job.discipleId)?[alchemy.state.job.discipleId]:[])];
    if(occupied.some(id=>!disciples.find(id))||new Set(occupied).size!==occupied.length||!this.artifactRelationsValid())throw Error();
   }catch{this.notice='宗门存档异常，原记录已保留；请勿覆盖存档。';}
@@ -118,6 +123,13 @@ export class AdventureStore {
   while(team.length<=slot)team.push('');team[slot]=id;return id?'弟子已就位。':'已清空该席位。';
  });}
  exploreRoute=1;
+ explorationChances(now=Date.now()){return recoveredExplorationChances(this.state.explorationChances,now);}
+ grantExplorationChance(now=Date.now(),actionId:string){return this.run(()=>{
+  this.require(integer(now,Number.MAX_SAFE_INTEGER),'时间异常');this.require(typeof actionId==='string'&&!!actionId,'转发记录无效。');
+  const chances=this.explorationChances(now);this.require(chances.count<MAX_EXPLORATION_CHANCES,`探索机会已满，最多存储 ${MAX_EXPLORATION_CHANCES} 次。`);
+  chances.count++;if(chances.count===MAX_EXPLORATION_CHANCES)chances.nextRecoveryAt=0;
+  this.state.explorationChances=chances;return '探索机会 +1';
+ },actionId);}
  explorationRequirement(map:number,id=this.state.squad[0]){
   if(!integer(map,EXPLORATION_AREAS.length-1))return '游历地点无效。';
   const d=this.disciples.find(id);if(!d)return '请先选择一名游历弟子。';
@@ -129,6 +141,9 @@ export class AdventureStore {
   this.require(!this.state.expedition,'已有弟子在外，归来领取后再派遣。');const d=this.disciples.find(this.state.squad[0]);this.require(d&&!this.busy(d.id),'请先选择一名空闲弟子。');
   const area=EXPLORATION_AREAS[map],r=EXPLORATION_ROUTES[route],duration=r.minutes*60000,events:ExplorationEvent[]=[];
   const requirement=this.explorationRequirement(map,d.id);this.require(!requirement,requirement);
+  const chances=this.explorationChances(now);this.require(chances.count>0,'探索机会不足，每半小时恢复 1 次，也可转发小游戏获得。');
+  if(chances.count===MAX_EXPLORATION_CHANCES)chances.nextRecoveryAt=now+EXPLORATION_RECOVERY_MS;
+  chances.count--;this.state.explorationChances=chances;
   const unit=()=>Math.max(0,Math.min(.999999999,this.random()));
   const lowRealm=Math.max(0,area.realmIndex-realmIndex(this.cultivation(d.id).majorRealm));
   let futureXp=area.xp*r.rewardMultiplier,stopped=false;

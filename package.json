@@ -1,6 +1,6 @@
 {
   "name": "qingyun-sect",
-  "version": "0.7.63",
+  "version": "0.7.64",
   "private": true,
   "engines": {
     "node": ">=20"
@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.check.json --noEmit",
     "preview": "node tools/preview.mjs",
     "test": "node tools/check.mjs",
+    "test:release": "node tools/test-startup.mjs && node tools/test-gameplay-loading-cocos.mjs && node tools/test-wechat-texture-idempotence.cjs && node tools/verify-wechat-bundles.mjs",
     "prepare:wechat": "node tools/prepare-wechat-upload.mjs",
     "verify:wechat": "node tools/verify-wechat-bundles.mjs"
   },
