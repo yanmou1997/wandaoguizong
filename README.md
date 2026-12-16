@@ -1,18 +1,39 @@
-# 青云仙宗
+# 万道归宗 · 微信小游戏版（青云仙宗）
 
-Cocos Creator 3.8.8 / TypeScript 微信小游戏，竖屏 750×1334。正式秘境为八关单弟子实时 Roguelike。旧五人回合战斗逻辑仅为历史代码，已从所有正式入口断开；旧战斗记录会在载入时清理。
+这是一个用 **Cocos Creator 3.8.8 + TypeScript** 制作的竖屏修仙小游戏。玩家经营宗门、培养弟子，再派一名弟子进入实时 Roguelike 秘境。本仓库是 **微信小游戏版 0.7.64**，不包含另行开发的 Steam / Godot 版。
 
-## 运行
+## 先跑起来
 
-在 Cocos Creator 3.8.8 导入本目录，预览 `assets/scenes/Home.scene`。微信构建入口和 AppID 设置见 [BUILD_WECHAT.md](BUILD_WECHAT.md)。Node.js 20+ 可运行共享逻辑的浏览器预览：
+只想看玩法，可以先用本地浏览器预览，不用配置微信 AppID，也不用安装 Cocos Creator。
 
-```powershell
-npm ci
-npm run typecheck
-npm run preview
-```
+1. 下载或克隆本仓库，在含有 `package.json` 的目录打开终端。需要 Node.js 20 或更高版本。
+2. 运行：
 
-另开终端执行 `npm test`。浏览器地址：http://127.0.0.1:4173/；单人副本可直接打开 `/?view=dungeon`。浏览器预览使用与 Cocos 共用的存档、规则和界面数据，不是微信真机构建。
+   ```sh
+   npm ci
+   npm run preview
+   ```
+
+3. 打开 [宗门首页](http://127.0.0.1:4173/) 或 [直接进入秘境预览](http://127.0.0.1:4173/?view=dungeon)。预览使用与 Cocos 版共用的存档、规则和界面数据，但不能替代微信真机验收。
+
+要运行 Cocos 版，用 Cocos Creator 3.8.8 导入仓库，预览 `assets/scenes/Home.scene`。要构建微信小游戏，参见 [微信构建说明](BUILD_WECHAT.md)，使用你自己的小游戏 AppID 及相应权限。
+
+## 开发者可以从这里看起
+
+| 想看什么 | 从哪里开始 |
+| --- | --- |
+| 副本、Boss 和数值如何组织 | [副本数值配置](assets/scripts/rogue/DungeonBalance.ts)、[第四关设计与验证](docs/nascent-soul-dungeon-20261020.md) |
+| 如何验证突破条件、存档和资源加载 | [突破回归测试](tools/test-breakthrough-trial.mjs)、[回归测试入口](tools/check.mjs) |
+| 微信好友榜、分包和上传前校验 | [开放数据域入口](wechat/open-data/index.ts)、[微信构建说明](BUILD_WECHAT.md) |
+| 版本发生了什么变化 | [0.7.64 微信开发版记录](docs/releases/0.7.64.md) |
+
+`npm run typecheck` 可做 TypeScript 类型检查。`npm test` 包含浏览器回归，其中部分脚本依赖 Windows 上的 Chrome 安装路径；在其他系统运行前请先检查这些路径。`npm run test:release` 还需要按构建说明准备 Cocos 和微信构建产物。
+
+## 许可与素材
+
+仓库目前公开供查看，尚未为项目源码和资源发布统一的开源许可证。请不要把公开可见当作允许复制、修改后分发或商用的授权；已有独立许可的内容仍按原许可处理。
+
+部分字体已有 SIL Open Font License 1.1 许可，例如 [Lora](docs/licenses/OFL-Lora.txt) 和 [Ma Shan Zheng](docs/licenses/OFL-MaShanZheng.txt)。字体许可不覆盖项目代码、图像或音频。
 
 ## 当前玩法
 
