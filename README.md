@@ -31,7 +31,7 @@
 
 ## 许可与素材
 
-仓库目前公开供查看，尚未为项目源码和资源发布统一的开源许可证。请不要把公开可见当作允许复制、修改后分发或商用的授权；已有独立许可的内容仍按原许可处理。
+[许可清单](LICENSE-CODE.md)列出的六个原创 TypeScript 文件（境界、特质、装备、法宝、探索和副本数值）按 MIT 许可证发布，其余内容不因仓库公开而自动纳入这项许可。整款游戏、美术、音频、名称与标识、第三方内容和 Steam / Godot 版不在这项授权范围内。
 
 部分字体已有 SIL Open Font License 1.1 许可，例如 [Lora](docs/licenses/OFL-Lora.txt) 和 [Ma Shan Zheng](docs/licenses/OFL-MaShanZheng.txt)。字体许可不覆盖项目代码、图像或音频。
 
